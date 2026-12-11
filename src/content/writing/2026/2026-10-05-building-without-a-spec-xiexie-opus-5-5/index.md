@@ -14,7 +14,7 @@ With newer models like [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5
 
 ## It started with wanting somewhere to practise
 
-My [first prompt in Claude Artifacts](https://claude.ai/share/a275cbc9-9cd3-434b-80c9-196e3e572d14) began:
+My [first prompt in Claude Artifacts](https://claude.ai/share/a275cbc9-9cd3-434b-80c9-196e3e572d14) began with this:
 
 > I want a web app (for learning, a bit light, a bit whimsical, a bit fun) for practicing how to write Chinese characters.
 
