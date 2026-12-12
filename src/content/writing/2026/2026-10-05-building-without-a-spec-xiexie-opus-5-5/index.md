@@ -8,9 +8,7 @@ status: published
 category: AI in practice
 ---
 
-![Illustrated cover showing a small, precise marker opening a vast archive of instructions](./cover.png)
-
-Writing Chinese has always been difficult for me I can speak it, but reading takes more effort, and writing is where I really struggle. I wanted somewhere to practice, starting again with characters I learnt in primary school. That was how [写写 Xiě Xiě](/projects/xiexie) began.
+Writing Chinese has always been difficult for me. I can speak it, but reading takes more effort, and writing is where I really struggle. I wanted somewhere to practice, starting again with characters I learnt in primary school. That was how [写写 Xiě Xiě](/projects/xiexie) began.
 
 With newer models like [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5), building something like this feels different from the usual way of building software. I did not start with Figma screens, a written spec, or a formal test plan. I started with a rough idea and talked it through as we went, while the model handled more of the building, testing, and checking. It made small, niche tools feel much more practical to build, and left me questioning a few assumptions about how we build products.
 
