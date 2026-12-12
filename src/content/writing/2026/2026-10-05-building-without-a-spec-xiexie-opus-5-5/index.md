@@ -2,7 +2,7 @@
 slug: building-without-a-spec-xiexie-opus-5-5
 title: Building without a spec: notes from making 写写 with Opus 5.5
 date: 2026-10-05
-excerpt: I wanted somewhere to practise Chinese handwriting again. Building 写写 with Claude Opus 5.5 made me rethink how we build software, from specs and mockups to testing and deciding what stays.
+excerpt: Building a place to practise Chinese handwriting with Claude Opus 5.5 changed how I think about building software, from specs and mockups to testing and shipping.
 tags: [ai, agentic-coding, product, learning, applied-ai, homegrown]
 status: published
 category: AI in practice
