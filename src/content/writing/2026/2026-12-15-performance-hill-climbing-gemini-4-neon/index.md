@@ -40,7 +40,7 @@ I already had PixelPress handling heavy exports reliably, including a 5-slide de
 
 > are there other sort of optimisations that one can make for speed? think big and dream big - i want to aim for a 50% improvement in speed. i believe this can be done and you should try to do so too.
 
-I pointed Neon at my folder of real heavy PDFs and let it profile. In **6 prompts and roughly 80 active minutes**, it hit and passed the goal: cutting compression time by **50% to 53% on a single worker**, and **61% to 68% across three workers**, bringing the 482 MB working board down from **72.05 s to 23.20 s** while producing slightly smaller output files. Because Neon's first benchmark ran in native Python (faster to run locally since Pyodide runs in the browser), I asked it to re-run the numbers inside the actual Pyodide WebAssembly runtime to make sure the speedup held up for real users.
+I pointed Neon at my folder of real heavy PDFs and let it profile. In **6 prompts and roughly 80 active minutes**, it hit and passed the goal: cutting compression time by **50% to 53% on a single worker**, and **61% to 68% across three workers**, bringing processing time on the 482 MB working board down from **72.05 s to 23.20 s** while producing slightly smaller output files. Because Neon's first benchmark ran in native Python (faster to run locally since Pyodide runs in the browser), I asked it to re-run the numbers inside the actual Pyodide WebAssembly runtime to make sure the speedup held up for real users.
 
 ![Before-and-after horizontal bar chart showing PixelPress compression time inside Pyodide WebAssembly across three real PDFs](./pixelpress-hill-climb-results.png "PixelPress compression time before and after Neon's optimisations (6 prompts, ~80 min).")
 
