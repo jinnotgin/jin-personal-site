@@ -12,7 +12,7 @@ Whenever a new AI model drops, I find benchmarks only tell me so much. My usual 
 
 When [GPT 6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) launched, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a favourites feature, which meant the backend could no longer overwrite a stateless JSON file on every refresh. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
 
-Once the favourites work was done, I decided to take on bigger things with GPT 6.3 Astra. I put it to work across both repositories to see what it could handle, from a visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
+Once the favourites work was done, I decided to take on bigger things with GPT 6.3 Astra. I put it to work across both repositories to tackle a visual redesign, add new features, and fix live production data pipelines.
 
 Spoiler: Astra is noticeably fast and surprisingly good at visual work, though you still end up spending plenty of time sweating the small UX details afterwards.
 
@@ -99,7 +99,7 @@ One small moment from the first session showed how casual multi-model orchestrat
 
 Because I was running these sessions through [T3 Code](https://t3.codes), a meta-harness that coordinates models across different providers in separate threads, Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that [Cloudflare Pages](https://pages.cloudflare.com/) builds had been silently failing across the previous three commits, checked the build logs through `wrangler`, and fixed the deploy by pinning Node 22.
 
-T3 Code also lets me remote-control the agents running on my laptop straight from my phone, which made for a new kind of coding workflow: I could browse the live site on my iPhone, screenshot a small issue, send it straight to an agent, and be notified on my phone when the fix is done. Mixing models across devices and inside the pipeline itself no longer feels unusual.
+Side note: T3 Code also lets me remote-control the agents running on my laptop straight from my phone, which made for a new kind of coding workflow: I could browse the live site on my iPhone, screenshot a small issue, send it straight to an agent, and be notified on my phone when the fix is done. Mixing models across devices and inside the pipeline itself no longer feels unusual.
 
 ## What I walked away thinking about
 
@@ -111,6 +111,6 @@ Testing GPT 6.3 Astra on a live project left me with a much clearer picture of w
 - **Automated tests still miss how an app feels on a real phone.** To Astra's credit, it was upfront about this, repeatedly noting *"Physical iPhone verification remains outstanding"* even when all 70 tests were green. Almost every annoying interaction bug only showed up once I actually opened the site on my own phone.
 - **Remote coding agents open up a different way of working.** Steering agents running on my laptop from my phone felt like a genuinely new experience: spotting a small bug while using the app in daily life and sending it off to be fixed on the spot. Taking that a step further, running those agents inside isolated remote containers in the cloud makes a lot of sense too: the same on-the-go workflow, with better security boundaries than giving an agent access to a personal laptop.
 
-If I am honest, revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and real user feedback are already in place.
+Revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and real user feedback are already in place.
 
 The refreshed [Now In Singapore](https://nowinsg.com) is live now. If you are looking for something to do this weekend, give it a browse!
