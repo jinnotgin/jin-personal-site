@@ -10,15 +10,15 @@ category: AI in practice
 
 Whenever a new AI model drops, I find benchmarks only tell me so much. My usual way of testing what a model can really do is to [play with it on real work](/writing/play-is-how-you-learn-what-isnt-settled). Previously I tried that by building something from scratch (greenfield), like [写写](/writing/building-without-a-spec-xiexie-opus-5-5); this time, I wanted to revisit an existing, older project (brownfield) and modernise it.
 
-When [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) arrived, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a favourites feature, which meant the backend could no longer overwrite a stateless JSON file on every refresh. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
+When [GPT 6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) arrived, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a favourites feature, which meant the backend could no longer overwrite a stateless JSON file on every refresh. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
 
-Once that persistence layer was in place, I decided not to stop at favourites. I used the rest of the modernisation to see what GPT-6.3 Astra could handle across both repositories, from visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
+Once that persistence layer was in place, I decided not to stop at favourites. I used the rest of the modernisation to see what GPT 6.3 Astra could handle across both repositories, from visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
 
 Spoiler: Astra is noticeably fast and surprisingly good at visual work, though you still end up spending plenty of time sweating the small UX details afterwards.
 
 ## Fast, visual, and surprisingly good at drawing in code
 
-The first thing I noticed about GPT-6.3 Astra was its speed. It felt noticeably quicker than [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) or [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/). Working through visual concepts, multi-viewport screenshots, and code changes happened quickly enough that iteration felt conversational rather than stop-start.
+The first thing I noticed about GPT 6.3 Astra was its speed. It felt noticeably quicker than [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) or [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/). Working through visual concepts, multi-viewport screenshots, and code changes happened quickly enough that iteration felt conversational rather than stop-start.
 
 I started with a specific complaint about the mobile experience: each event card filled almost the entire screen, making it hard to scan what was happening this weekend at a glance. Pointing to apps like Fever and Meetup, I asked Astra to shift mobile to a compact list (just a small thumbnail, title, and date, tapping in for details), rethink what that meant for desktop, and visualise concepts first before touching any app code.
 
@@ -32,11 +32,11 @@ Still, its visual styling landed where most models default: neat, scannable, and
 
 That push shifted the whole direction. Keeping the compact mobile list and bottom sheet, Astra moved desktop to a playful grid and leaned into a weekend-magazine aesthetic: a checkered butter-yellow header, pink highlighter strokes, pastel card accents, and a custom sunglasses-wearing sun.
 
-![Comparison of Iteration 2's four-column playful grid and the live three-column grid](./iteration-2-and-live.png "Iteration 2 brought the playful weekend-magazine mood back; later rounds refined it into the live three-column grid.")
+![Comparison of Iteration 2's playful desktop grid and the live layout](./iteration-2-and-live.png "Iteration 2 (left) brought the playful weekend-magazine mood back; later rounds refined it into the live layout (right).")
 
 What genuinely surprised me next was Astra's generated imagery. When I asked if the sun had to be the only header visual, Astra proposed a rotating Singapore-themed collection. One prompt later, it generated **13 original illustrations directly in SVG code**, covering all 11 event categories plus rotating artwork for "All Categories": shophouses, kopi and kaya toast, the Singapore Flyer, lanterns, a market stall, vinyl and gig tickets, theatre masks, an artist palette, a framed gallery, a sketchbook, the sun mascot, a running shoe, and sparkle doodles.
 
-![Contact sheet of all 13 custom Singapore SVG illustrations generated by GPT-6.3 Astra](./astra-svg-illustrations.png "All 13 header illustrations written directly as lightweight SVG code by GPT-6.3 Astra, without touching an image generator.")
+![Contact sheet of all 13 custom Singapore SVG illustrations generated by GPT 6.3 Astra](./astra-svg-illustrations.png "All 13 header illustrations written directly as lightweight SVG code by GPT 6.3 Astra, without touching an image generator.")
 
 No image generator was involved. Each illustration is a tiny 1 to 3 KB inline SVG with a consistent stroke weight, warm pastel palette, and unmistakable local touches. Seeing a coding model produce a coherent, lightweight illustration system in code, at that speed, genuinely impressed me.
 
@@ -50,7 +50,7 @@ A model can lay down a strong layout in minutes, yet small rough edges pile up q
 - **Tuning density and hierarchy.** Four desktop cards per row felt cramped, so I capped the grid at three columns. I also kept "Get tickets" secondary to the main event link, dropped redundant venue homepages, and aligned multi-venue lists without orange bullet indents.
 - **Chasing tiny paper cuts.** Real phone and desktop use turned up stray autofocus rings, a hardcoded pink dialog shadow, cards stuck in hover state, mismatched desktop filter borders, and a hover venue label sitting 12px too high.
 
-![Side-by-side comparison of an early mobile detail sheet iteration and the live enriched detail sheet](./detail-sheet-before-after.png "Early iteration on the left (yellow header, perforated stamp over the image, single link) versus the live detail sheet on the right (neutral drag handle, swipeable five-photo gallery, opening hours, MRT badges, and navigation action).")
+![Side-by-side comparison of an early mobile detail sheet iteration and the live enriched detail sheet](./detail-sheet-before-after.png "Early mobile detail sheet (left) versus the cleaner, enriched live version (right).")
 
 Speedy visual generation lowers the cost of getting to 80%, which is wonderful. The last 20% of UX tuning, knowing what feels cramped, busy, or slightly off by a few pixels, still took steady back-and-forth.
 
@@ -81,7 +81,7 @@ The heaviest test started from real annoyances I noticed while browsing the live
 
 I pointed Astra at both the frontend and backend repos to investigate. Before writing code, it audited all 295 live events: 21% pointed to six editorial roundup sites, 27.5% shared a URL with another event (like Super Mario Christmas linking to VivoCity's homepage), and none had social links or galleries.
 
-Rather than throwing an expensive model at the problem, Astra kept the enrichment pipeline mostly deterministic: HTML parsing, algorithmic link scoring, and local duplicate checks. It used a single multimodal call to select up to five gallery photos together, and cheap [GPT-6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close link ties.
+Rather than throwing an expensive model at the problem, Astra kept the enrichment pipeline mostly deterministic: HTML parsing, algorithmic link scoring, and local duplicate checks. It used a single multimodal call to select up to five gallery photos together, and cheap [GPT 6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close link ties.
 
 More importantly, it did not blindly overwrite production. It built a staged backfill workflow (stage, review, apply, verify, rollback) and ran a 10-record trial first. That trial immediately caught a bad "upgrade": replacing the Punggol Digital District Opening Festival's official page with a minister's speech transcript that happened to repeat the full event title. The full 291-record review caught more oddities, including a hotel listing pointing to a bank and a police survey pointing to a 2019 climate survey.
 
@@ -103,7 +103,7 @@ T3 Code also lets me remote-control the agents running on my laptop straight fro
 
 ## What I walked away thinking about
 
-Testing GPT-6.3 Astra on a live project left me with a much clearer picture of where it helps, and where I still need to stay closely involved.
+Testing GPT 6.3 Astra on a live project left me with a much clearer picture of where it helps, and where I still need to stay closely involved.
 
 - **Speed changes how much you are willing to try.** When mocking up concepts, drawing 13 custom Singapore SVGs in code, and working across multiple repositories happens this quickly, it is much easier to explore ideas I would normally have parked for "someday".
 - **Good first drafts do not replace UX tuning.** Getting to something good-looking in ten minutes makes it tempting to stop there. In reality, half the craft still came from using the site myself and pushing back on what felt noisy, cramped, or slightly off.
