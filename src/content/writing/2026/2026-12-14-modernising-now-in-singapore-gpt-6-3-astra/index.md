@@ -85,7 +85,7 @@ Rather than throwing an expensive model at the problem, Astra kept the enrichmen
 
 More importantly, it did not blindly overwrite production. It built a staged backfill workflow (stage, review, apply, verify, rollback) and ran a 10-record trial first. That trial immediately caught a bad "upgrade": replacing the Punggol Digital District Opening Festival's official page with a minister's speech transcript that happened to repeat the full event title. The full 291-record review caught more oddities, including a hotel listing pointing to a bank and a police survey pointing to a 2019 climate survey.
 
-I pushed for a general fix rather than a one-off exclusion, which led to a deterministic incumbent-versus-challenger rule in code: a working event page matching the venue and edition cannot be displaced by a news piece or speech just for repeating the title, and temporary timeouts will not wipe it out.
+I pushed for a general fix rather than a one-off exclusion, so Astra added stricter replacement rules in code: a working event page matching the venue and edition cannot be replaced by a news piece or speech just for repeating the title.
 
 | Event | Before | After |
 | --- | --- | --- |
