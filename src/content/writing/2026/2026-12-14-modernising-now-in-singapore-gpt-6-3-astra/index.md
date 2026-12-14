@@ -70,10 +70,12 @@ Even here, real mobile testing caught layout issues that needed tuning: a silent
 
 Several smaller UX features turned into great tests of how Astra reasons rather than just obeys:
 
-- **Bottom sheet and photo swiping.** Astra built scroll-aware swipe-to-dismiss and finger-following photo swipes without adding a gesture library. When sideways swipes later felt sticky, I wondered if my diagonal thumb movement clashed with the pull-down fix and asked it to verify rather than just agree. It tested eight swipe paths and told me straight: I was only partly right, as diagonal sensitivity had already existed before.
-- **Filter feedback and discoverability.** When users missed the filters or could not tell they had applied, Astra spotted that the controls looked like static labels and found an orphaned 600ms `triggerFakeLoading()` helper in Git history. When I pointed out a wide-monitor flaw in its first proposal, it admitted the gap and switched to staging category choices until you press "Apply filters", paired with borderless dividers and chevrons.
+- **Bottom sheet and photo swiping.** Astra built scroll-aware swipe-to-dismiss and finger-following photo swipes without adding a gesture library. When swiping between photos later got stuck, I wondered if my diagonal thumb movement clashed with the pull-down fix and asked it to check rather than just agree. It tested eight swipe paths and told me straight: I was only partly right, as diagonal sensitivity had already existed before.
+- **Filter feedback and discoverability.** When users missed the filters or were unsure they had applied, Astra noticed the controls looked like plain labels and added subtle dividers and chevrons. It also suggested a brief loading state when filters change; when I pointed out that desktop users would already see results shifting behind the menu, it agreed and switched to waiting until you press "Apply filters".
 - **Auto-clearing expired favourites.** Because favourites act as a planning list, we added quiet cleanup in Singapore time once an event's final day passes, leaving undated picks untouched.
-- **An iOS PWA status-bar flash.** When the installed PWA briefly flashed purple before snapping white, Astra traced it to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live on [Cloudflare Pages](https://pages.cloudflare.com/).
+- **An iOS PWA status-bar flash.** When the installed PWA briefly flashed purple before snapping white, Astra traced it to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live.
+
+![Two cropped iPhone screenshots sent during testing showing an orange autofocus ring on the close button and a cream iOS PWA status bar above the plum header](./iphone-bugs-real.png "Real phone screenshots I sent to Astra while testing on iOS: the stray autofocus ring on the close button and the mismatched PWA status bar.")
 
 ## Fixing bad links and thin media across two repos
 
@@ -81,19 +83,28 @@ The heaviest test started from real annoyances I noticed while browsing the live
 
 I pointed Astra at both the frontend and backend repos to investigate. Before writing code, it audited all 295 live events: 21% pointed to six editorial roundup sites, 27.5% shared a URL with another event (like Super Mario Christmas linking to VivoCity's homepage), and none had social links or galleries.
 
-Rather than throwing an expensive model at the problem, Astra kept the enrichment pipeline mostly deterministic: HTML parsing, algorithmic link scoring, local duplicate checks, and [Sharp](https://sharp.pixelplumbing.com/) WebP resizing. It used a single multimodal call to select up to five gallery photos together, and cheap [GPT-6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close link ties.
+Rather than throwing an expensive model at the problem, Astra kept the enrichment pipeline mostly deterministic: HTML parsing, algorithmic link scoring, and local duplicate checks. It used a single multimodal call to select up to five gallery photos together, and cheap [GPT-6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close link ties.
 
 More importantly, it did not blindly overwrite production. It built a staged backfill workflow (stage, review, apply, verify, rollback) and ran a 10-record trial first. That trial immediately caught a bad "upgrade": replacing the Punggol Digital District Opening Festival's official page with a minister's speech transcript that happened to repeat the full event title. The full 291-record review caught more oddities, including a hotel listing pointing to a bank and a police survey pointing to a 2019 climate survey.
 
 I pushed for a general fix rather than a one-off exclusion, which led to a deterministic incumbent-versus-challenger rule in code: a working event page matching the venue and edition cannot be displaced by a news piece or speech just for repeating the title, and temporary timeouts will not wipe it out.
 
-Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 variants in [Cloudflare R2](https://developers.cloudflare.com/r2/). Total [OpenRouter](https://openrouter.ai/) LLM cost for the whole production batch: **US$0.082**.
+| Event | Before | After |
+| --- | --- | --- |
+| Super Mario Christmas at VivoCity | Generic VivoCity homepage, 1 thumbnail | Dedicated campaign page, 4 gallery photos |
+| Singapore Card Show | Generic EXPO calendar, 1 thumbnail | Official event page, tickets, Instagram |
+| Christmas Train Show | General venue calendar, 1 thumbnail | Dedicated event page, 5 gallery photos |
+| Punggol Digital District Opening Festival | Working official event page | Protected in code from a speech transcript |
 
-## Handing off to another model without breaking stride
+Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 variants in [Cloudflare R2](https://developers.cloudflare.com/r2/).
 
-One small moment from the first session showed how casual multi-model workflows have become. When Astra merged the UI redesign and pushed, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
+## Handing work off to another model
 
-Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that Cloudflare Pages builds had been silently failing across the previous three commits, checked the Cloudflare build logs through `wrangler`, and fixed the deploy by pinning Node 22. Mixing models both to build the software and inside the pipeline itself no longer feels unusual.
+One small moment from the first session showed how casual multi-model orchestration workflows have become. When Astra merged the UI redesign and pushed, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
+
+Because I was running these sessions through [T3 Code](https://t3.codes), a meta-harness that coordinates multiple models across threads, Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that [Cloudflare Pages](https://pages.cloudflare.com/) builds had been silently failing across the previous three commits, checked the build logs through `wrangler`, and fixed the deploy by pinning Node 22.
+
+T3 Code also lets me remote-control the agents running on my laptop straight from my phone, which made for a new kind of coding workflow: I could browse the live site on my iPhone, screenshot a small issue, send it straight to an agent, and be notified on my phone when the fix is done. Mixing models across devices and inside the pipeline itself no longer feels unusual.
 
 ## What I walked away thinking about
 
@@ -103,7 +114,8 @@ Testing GPT-6.3 Astra on a live project left me with a much clearer picture of w
 - **Good first drafts do not replace UX tuning.** Getting to something good-looking in ten minutes makes it tempting to stop there. In reality, half the craft still came from using the site myself and pushing back on what felt noisy, cramped, or slightly off.
 - **When a site is already live, caution matters more than speed.** I was most impressed by how Astra handled existing data: checking live listings first, testing a small batch before updating production, and keeping final link decisions in deterministic code instead of letting an LLM guess.
 - **Automated tests still miss how an app feels on a real phone.** To Astra's credit, it was upfront about this, repeatedly noting *"Physical iPhone verification remains outstanding"* even when all 70 tests were green. Almost every annoying interaction bug only showed up once I actually opened the site on my own phone.
+- **Remote coding agents open up a different way of working.** Steering agents running on my laptop from my phone closed the gap between spotting a rough edge in daily use and shipping a fix. Taking that a step further, running those agents inside isolated remote containers in the cloud makes a lot of sense too: the same on-the-go workflow, with better security boundaries than giving an agent access to a personal laptop.
 
-If I am honest, revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and picky user feedback are already in the way.
+If I am honest, revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and real user feedback are already in place.
 
-For now, the refreshed site is live and running. If you are looking for something to do this weekend, give [Now In Singapore](https://nowinsg.com) a browse.
+The refreshed [Now In Singapore](https://nowinsg.com) is live now. If you are looking for something to do this weekend, give it a browse.
