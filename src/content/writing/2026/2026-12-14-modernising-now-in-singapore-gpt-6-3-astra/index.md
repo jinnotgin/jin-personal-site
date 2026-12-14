@@ -1,16 +1,16 @@
 ---
 slug: modernising-now-in-singapore-gpt-6-3-astra
-title: Modernising an old project: notes from working with GPT-6.3 Astra
+title: Testing GPT-6.3 Astra by modernising an old project
 date: 2026-12-14
-excerpt: Exploring GPT-6.3 Astra by modernising Now In Singapore across two live repos: fast visual iteration, 13 hand-coded Singapore SVGs, cross-repo enrichment, and the UX tuning that still needs a human eye.
+excerpt: Putting a new model through a real codebase showed where its speed and visual craft shine, and where human UX judgement still takes over.
 tags: [ai, agentic-coding, product, learning, applied-ai, homegrown]
 status: published
 category: AI in practice
 ---
 
-Whenever a new AI model drops, I find benchmarks only tell me so much. My usual way of testing what a model can really do is to [play with it on real work](/writing/play-is-how-you-learn-what-isnt-settled), either by starting a small tool from scratch like [写写 with Claude Opus 5.5](/writing/building-without-a-spec-xiexie-opus-5-5), or by revisiting an older project and modernising it.
+Whenever a new AI model drops, I find benchmarks only tell me so much. My usual way of testing what a model can really do is to [play with it on real work](/writing/play-is-how-you-learn-what-isnt-settled). Previously I tried that by building something from scratch (greenfield), like [写写](/writing/building-without-a-spec-xiexie-opus-5-5); this time, I wanted to revisit an existing, older project (brownfield) and modernise it.
 
-When GPT-6.3 Astra arrived, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a saved-events feature, which meant the backend could no longer overwrite a stateless JSON file on every scrape. It needed proper persistence, stable IDs for events and venues (via Cloudflare D1), and a cumulative active feed.
+When [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) arrived, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a saved-events feature, which meant the backend could no longer overwrite a stateless JSON file on every scrape. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
 
 With that persistence layer freshly in place, Astra came along. Instead of stopping at bookmarks, I used the rest of the modernisation as a playground to see what GPT-6.3 Astra was actually good at across both repositories, from visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
 
@@ -54,7 +54,7 @@ Once the core redesign was moving, I kept adding real features to see where Astr
 
 ### Local map discovery with OneMap Grey
 
-The old location filter only offered broad regions and a basic "Near me" option. While exploring a map-and-radius picker, I asked Astra to add a loading skeleton and look at better map providers. It evaluated CARTO, Stadia, MapTiler, and OpenFreeMap, then recommended Singapore's **OneMap Grey** for a thoughtful local reason: muted streets keep event pins legible while preserving coloured MRT lines, station codes, and familiar neighbourhood names, with no API key to manage.
+The old location filter only offered broad regions and a basic "Near me" option. While exploring a map-and-radius picker, I asked Astra to add a loading skeleton and look at better map providers. It evaluated CARTO, Stadia, MapTiler, and OpenFreeMap, then recommended Singapore's **[OneMap](https://www.onemap.gov.sg/) Grey** for a thoughtful local reason: muted streets keep event pins legible while preserving coloured MRT lines, station codes, and familiar neighbourhood names, with no API key to manage.
 
 ![Live screenshot of the Where filter open on the Map tab showing OneMap Grey tiles and a 3 km radius circle around Haji Lane](./feature-map-picker.png "The live Map picker using OneMap Grey tiles, coloured MRT lines, a 3 km radius selector, and event dots across Singapore.")
 
@@ -67,7 +67,7 @@ Several smaller UX features turned into great tests of how Astra reasons rather 
 - **Mobile bottom sheet and true photo swiping.** Astra added scroll-aware swipe-to-dismiss without adding a gesture library, then upgraded event galleries to true finger-following swipes with subtle dots instead of arrows blocking the photo. When swiping sideways later felt sticky, I guessed diagonal thumb swipes might have been broken by the pull-down fix and asked Astra to ground and validate my claim because I was not sure either. Instead of agreeing blindly, it tested eight identical swipe paths across both views and reported back that I was only partially right: the pull-down change had added interference, though diagonal sensitivity pre-existed.
 - **Making filters discoverable and legible.** When users said they could not tell whether filters were interactive or had been applied, Astra inspected the live site and pinpointed why: "When", "Where", and "Type" looked like static summary labels rather than controls. It also dug through Git history and found an orphaned 600ms `triggerFakeLoading()` helper left behind from an earlier redesign. When its first suggestion was to keep instant filtering behind the dropdown and play the animation after pressing Done, I asked whether someone on a wide monitor would already see the list changing behind the menu. Astra immediately admitted that was a weakness in its proposal and switched to staging category selections until the user presses "Apply filters", paired with lighter borderless dividers and dropdown chevrons.
 - **Quietly cleaning up saved events.** Since Saved is meant to be a planning list, we added automatic cleanup in Singapore time once an event's final day passes, keeping undated events intact and dropping the old "Past events" clutter.
-- **Chasing down an iOS PWA quirk.** After updating the PWA icons and plum theme, the iOS status bar flashed purple for a split second before turning white. That brief flash was enough for Astra to trace the issue to a WebKit bug triggered by our header's `backdrop-filter` blur, remove the blur, match the underlying page background, and verify the live CSS after Cloudflare deployed.
+- **Chasing down an iOS PWA quirk.** After updating the PWA icons and plum theme, the iOS status bar flashed purple for a split second before turning white. That brief flash was enough for Astra to trace the issue to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by our header's `backdrop-filter` blur, remove the blur, match the underlying page background, and verify the live CSS after [Cloudflare Pages](https://pages.cloudflare.com/) deployed.
 
 ## Going across two repos for links, galleries, and guarded production data
 
@@ -79,29 +79,29 @@ What I liked most was its restraint with AI inside the pipeline. Rather than thr
 
 - deterministic HTML parsing to pull outbound links, website images, and social links
 - algorithmic ranking to score candidate destinations
-- local duplicate image checks and Sharp WebP resizing
+- local duplicate image checks and [Sharp](https://sharp.pixelplumbing.com/) WebP resizing
 - one multimodal call to pick up to five gallery images together
-- cheap GPT-6 Luna calls only to break close ties between similarly ranked links (roughly US$0.000056 per call)
+- cheap [GPT-6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close ties between similarly ranked links (roughly US$0.000056 per call)
 
 Just as importantly, it did not blindly overwrite production. It built a staged backfill workflow (stage, review, apply, verify, rollback) and ran a 10-record sample first. That sample immediately caught a bad "upgrade": it proposed replacing the Punggol Digital District Opening Festival's real official event page with a minister's speech transcript that happened to repeat the full festival name. In the wider 291-record staged review, it also filtered out unrelated ticket offers, publisher profiles, a hotel listing pointing to a bank, and a police survey pointing to a 2019 climate survey.
 
 When I asked for a general fix rather than a one-off exclusion, and checked whether code or an LLM was making the call, Astra implemented a deterministic incumbent-versus-challenger protection rule in code. An existing event page that matches the venue, edition, and purpose cannot be displaced by a speech or news article just for repeating the title, and a temporary timeout will not wipe it out. Code holds the final say.
 
-Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 image variants in R2. The total recorded OpenRouter LLM spend for the entire production enrichment was **US$0.082**.
+Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 image variants in [Cloudflare R2](https://developers.cloudflare.com/r2/). The total recorded [OpenRouter](https://openrouter.ai/) LLM spend for the entire production enrichment was **US$0.082**.
 
 ## Handing off to another model without breaking stride
 
 One small moment from the first session showed how casual multi-model workflows have become. When Astra merged the UI redesign and pushed, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
 
-Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that Cloudflare Pages builds had been silently failing across the previous three commits, checked the Cloudflare build logs through `wrangler`, and fixed the deploy by pinning Node 22. Mixing models both to build the software and inside the pipeline itself no longer feels unusual.
+Astra launched a separate [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that Cloudflare Pages builds had been silently failing across the previous three commits, checked the Cloudflare build logs through `wrangler`, and fixed the deploy by pinning Node 22. Mixing models both to build the software and inside the pipeline itself no longer feels unusual.
 
-## What modernising with GPT-6.3 Astra made me rethink
+## What testing GPT-6.3 Astra made me rethink
 
-Building 写写 from scratch with Opus 5.5 showed me how quickly greenfield prototypes can move without upfront specs. Modernising Now In Singapore with GPT-6.3 Astra brought out a different set of lessons:
+Putting GPT-6.3 Astra to work on a live project rather than a toy benchmark brought out a clear set of takeaways:
 
 - **Speed and visual craft are a real step up, especially for SVG and layout exploration.** Being able to mock up real-data concepts, generate 13 cohesive Singapore SVG illustrations in pure code, and work across two live repos at Astra's pace changes how freely you can experiment on an existing codebase.
 - **Visual UX tuning is still where human taste earns its keep.** Fast first drafts make it tempting to ship too early. Yet removing clutter, calming down loud accents, aligning mobile and desktop filter treatments, and catching 12-pixel alignment quirks still took dozens of small rounds of looking closely and saying what felt off.
-- **Brownfield judgement matters as much as raw coding ability.** Auditing 295 live records first, staging a 10-record trial that caught the Punggol downgrade, and enforcing link protection in deterministic code rather than LLM guesswork showed where strong engineering habits still anchor AI-built systems.
+- **Judgement on an existing codebase matters as much as raw coding ability.** Auditing 295 live records first, staging a 10-record trial that caught the Punggol downgrade, and enforcing link protection in deterministic code rather than LLM guesswork showed where strong engineering habits still anchor AI-built systems.
 - **Emulation checks mechanics; a real thumb still checks feel.** Across all six sessions, Astra was refreshingly candid, often closing green 70-test runs with *"Physical iPhone verification remains outstanding."* Nearly every subtle interaction flaw (the iOS status bar flash, autofocus orange rings, diagonal thumb swipes, cramped mobile filters) only surfaced when I opened the live site on my actual phone.
 
-Modernising an old project turned out to be an even better way to understand a new model than starting from a blank page. A greenfield prototype shows what a model can imagine; a live, messy app shows how it thinks when real data, real users, and real constraints are already in the room. If you want to see where all that tuning landed, you can browse what is on this weekend at [Now In Singapore](https://nowinsg.com).
+Modernising an old project turned out to be an even better way to understand a new model than starting from a blank page. A fresh prototype shows what a model can imagine; a live, messy app shows how it thinks when real data, real users, and real constraints are already in the room. If you want to see where all that tuning landed, you can browse what is on this weekend at [Now In Singapore](https://nowinsg.com).
