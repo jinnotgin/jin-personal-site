@@ -66,14 +66,12 @@ The old location filter only offered broad regions and a basic "Near me" option.
 
 Even here, real mobile testing caught layout issues that needed tuning: a silent Safari failure when map tiles failed to load (fixed by opening the dialog immediately and lazy-loading the map), and keeping the radius controls and "Show events" button pinned cleanly on 320px screens.
 
-### Swipe gestures, filter clarity, and everyday polish
+### Thinking for itself instead of blindly executing
 
-Several smaller UX features turned into great tests of how Astra reasons rather than just obeys:
+Two mobile issues stood out for how Astra pushed back and dug for the real cause:
 
-- **Bottom sheet and photo swiping.** Astra built scroll-aware swipe-to-dismiss and finger-following photo swipes without adding a gesture library. When swiping between photos later got stuck, I wondered if my diagonal thumb movement clashed with the pull-down fix and asked it to check rather than just agree. It tested eight swipe paths and told me straight: I was only partly right, and that issue had already been there before the fix, I had just not noticed it.
-- **Filter feedback and discoverability.** When I gave feedback that the filters were easy to miss and it was hard to tell when they had applied, Astra noticed the controls looked like plain labels and added subtle dividers and chevrons. It also suggested a brief loading state when filters change; when I pointed out that desktop users would already see results shifting behind the menu, it agreed and switched to waiting until you press "Apply filters".
-- **Auto-clearing expired favourites.** Because favourites act as a planning list, I added quiet cleanup in Singapore time once an event's final day passes, leaving undated picks untouched.
-- **An iOS PWA status-bar bug.** When the installed PWA header colour did not extend fully into the status bar, Astra traced it to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live.
+- **Bottom sheet and photo swiping.** Astra built a custom up-down swipe to dismiss the bottom sheet, then added left-right photo swiping without a gesture library. The two clashed at first, so I asked for a fix on the vertical swipe. When photo swipes later got stuck, I blamed that fix for breaking imperfect, diagonal swipes. Rather than reverting or patching it, Astra pushed back, generated tests across different swipe paths, and showed that diagonal swipes had never really worked to begin with; I had just never run into it before. It turned out to be right.
+- **An iOS PWA status-bar bug.** When the installed PWA header colour stopped short of the status bar, Astra did not just throw CSS workarounds at the symptom. It traced the issue to an actual [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live.
 
 ![Two cropped iPhone screenshots sent during testing showing an orange autofocus ring on the close button and a cream iOS PWA status bar above the plum header](./iphone-bugs-real.png "Real phone screenshots I sent to Astra while testing on iOS: the stray autofocus ring on the close button and the mismatched PWA status bar.")
 
