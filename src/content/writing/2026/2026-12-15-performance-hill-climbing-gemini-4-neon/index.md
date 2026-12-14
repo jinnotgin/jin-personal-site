@@ -62,7 +62,7 @@ What happened next showed the exact difference between an ordinary refactor prom
 
 Once Neon built a reproducible benchmark harness (`perf-eval.mjs`, comparing the baseline commit across four workloads) and had permission to delete code, the architecture changed completely:
 
-- **Deleted `diff-dom` altogether:** Replaced the general-purpose diffing library with a 132-line in-place DOM morpher that preserves rendered Mermaid diagrams, live HTML iframes, and copy state.
+- **Replaced `diff-dom` with a custom in-place updater:** Swapped out the general-purpose diffing library for its own 132-line DOM updater that updates nodes in place while preserving rendered Mermaid diagrams, live HTML iframes, and copy state.
 - **Deleted the duplicate parser:** Gated math rules through a render flag on one shared `markdown-it` singleton instead of compiling two parsers.
 - **Made syntax highlighting lazy and bounded:** Loaded zero grammars for pure-prose replies, defaulted to common languages only, and skipped synchronous highlighting on huge or minified blocks (over 20,000 characters, 600 lines, or 2,000-character lines) so they never freeze the tab.
 - **Switched to incremental streaming:** Replaced full-document rescans with an incremental markdown scanner, append-only commits for completed blocks, chunked appends for long open code fences, and direct fast paths for plain prose and streaming tables.
@@ -83,7 +83,7 @@ Before shipping, I ran a follow-up differential test pass (fuzzing hundreds of s
 Testing Gemini 4 Neon on two slow, real-world bottlenecks left me with four practical lessons:
 
 - **Test new models without prejudice.** Reputation in AI lags reality by months. It was easy to write off Gemini 4 Neon based on earlier Gemini coding experiences or its mid-tier positioning. Watching Theo ignore the consensus and put it on a hard problem first reminded me how much you miss if you judge a model by its last generation.
-- **Ambitious goals change what a model attempts.** Lauren Tan's point about "delusional" prompts played out almost word for word on PromptPal. Without the nudge, Neon proposed safe singletons; told to aim past 50% and delete code if needed, it threw out `diff-dom` and cut CPU by over 90%.
+- **Ambitious goals change what a model attempts.** Lauren Tan's point about "delusional" prompts played out almost word for word on PromptPal. Without the nudge, Neon proposed safe singletons; told to aim past 50% and delete code if needed, it replaced `diff-dom` with its own lightweight updater and cut CPU by over 90%.
 - **Hill-climbing only works if you check the ruler.** A reproducible benchmark stops the agent from stopping at its first plausible idea, but you still have to verify that the benchmark matches reality. Pushing Neon out of native Python into real Pyodide WebAssembly, and remembering that PromptPal's Node shim was not a real browser, kept the numbers honest.
 - **Aggressive fast paths still need edge-case testing.** When a model climbs hard for performance, it invents clever shortcuts that standard unit tests rarely exercise. Budget time at the end to fuzz those shortcuts against the original behaviour so you keep the speed without shipping quiet regressions.
 
