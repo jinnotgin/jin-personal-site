@@ -10,9 +10,11 @@ category: AI in practice
 
 Whenever a new AI model drops, I find benchmarks only tell me so much. My usual way of testing what a model can really do is to [play with it on real work](/writing/play-is-how-you-learn-what-isnt-settled). Previously I tried that by building something from scratch (greenfield), like [写写](/writing/building-without-a-spec-xiexie-opus-5-5); this time, I wanted to revisit an existing, older project (brownfield) and modernise it.
 
-When [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) arrived, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a saved-events feature, which meant the backend could no longer overwrite a stateless JSON file on every scrape. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
+When [GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) arrived, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a favourites feature, which meant the backend could no longer overwrite a stateless JSON file on every refresh. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
 
-With that persistence layer freshly in place, Astra came along. Instead of stopping at bookmarks, I used the rest of the modernisation as a playground to see what GPT-6.3 Astra was actually good at across both repositories, from visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
+Once that persistence layer was in place, I decided not to stop at favourites. I used the rest of the modernisation to see what GPT-6.3 Astra could handle across both repositories, from visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
+
+Spoiler: Astra is noticeably fast and surprisingly good at visual work, though you still end up spending plenty of time sweating the small UX details afterwards.
 
 ## Fast, visual, and surprisingly good at drawing in code
 
@@ -20,13 +22,17 @@ The first thing I noticed about GPT-6.3 Astra was its speed. Working through vis
 
 I started with a simple complaint about the mobile experience: each event card filled almost the entire screen, making it hard to scan what was happening this weekend at a glance. Before touching any app code, I asked Astra to rethink both mobile and desktop layouts and visualise concepts first.
 
+![Original May 2026 Now In Singapore desktop and mobile layout showing heavy borders and a single card filling the phone screen](./before-may-2026.png "The original May 2026 layout: playful, but each event card took up nearly the whole mobile viewport.")
+
 It pulled real archived Now In Singapore listings and generated side-by-side visual mockups directly for review, followed by screenshots across five viewports from a 320px phone up to a 1440px desktop.
+
+![Astra's first iteration showing a compact mobile list and desktop split view](./iteration-1-compact.png "Iteration 1 solved the scanning problem right away, though the look felt a little too safe.")
 
 Still, its first instinct landed where most models default: neat, scannable, and a little too safe. I pushed back twice. First I asked for a middle ground between "bog-standard" and the older, quirkier brutalist look. When the split-view revision still felt too polite, I told it that the design was still too clean and modern, and did not lean enough into the relaxed, playful mood from before.
 
 That push shifted the whole direction. Astra switched desktop to a card grid with hover venue reveals, kept mobile as compact scannable rows with a bottom sheet, and leaned into a weekend-magazine aesthetic: a checkered butter-yellow header, pink highlighter strokes, pastel card accents, and a custom sunglasses-wearing sun.
 
-![Four-stage visual evolution of Now In Singapore from May 2026 to the live December 2026 grid](./evolution-desktop.png "From the May 2026 neubrutalist cards, through Astra's safe split-view first draft and playful four-column push, to the final live three-column grid.")
+![Comparison of Iteration 2's four-column playful grid and the live three-column grid](./iteration-2-and-live.png "Iteration 2 brought the playful weekend-magazine mood back; later rounds refined it into the live three-column grid.")
 
 What genuinely surprised me next was Astra's generated imagery. When I asked if the sun had to be the only header visual, Astra proposed a rotating Singapore-themed collection. One prompt later, it generated **13 original illustrations directly in SVG code**, covering all 11 event categories plus rotating artwork for "All Categories": shophouses, kopi and kaya toast, the Singapore Flyer, lanterns, a market stall, vinyl and gig tickets, theatre masks, an artist palette, a framed gallery, a sketchbook, the sun mascot, a running shoe, and sparkle doodles.
 
@@ -40,9 +46,9 @@ That said, getting an impressive visual direction quickly did not mean the UI wo
 
 A model can lay down a strong layout in minutes, yet small rough edges pile up quickly once you actually tap through the app on a phone:
 
-- **Cleaning up overworked details.** In the playful grid pass, Astra put a bright yellow bar on top of the mobile bottom sheet and a perforated-stamp date badge cutting into the event photo. Both looked clever in isolation and cluttered in practice, so we replaced them with a neutral drag-handle header and a clean date above the title.
-- **Adjusting density and hierarchy.** Four desktop cards per row felt slightly tight, so we capped the grid at three columns for larger photos. We also kept "Get tickets" secondary to the main event website, dropped redundant venue-homepage shortcuts, and aligned multi-venue lists cleanly without orange bullet indentation.
-- **Fixing tiny visual paper cuts.** Across real testing, I spotted autofocus orange outlines appearing on close buttons and sheets, a desktop detail dialog whose shadow was hardcoded to pink instead of matching the clicked card, cards getting stuck in hover mode after closing details, desktop filters still wearing heavy borders after mobile went borderless, and a desktop hover location label sitting 12 pixels too high above the thumbnail edge.
+- **Cutting overworked touches.** Astra initially added a bright yellow bar on top of the mobile bottom sheet and a perforated-stamp date badge cutting over the event photo. Both looked clever in isolation and noisy in practice, so we replaced them with a neutral drag-handle header and a clean date line.
+- **Tuning density and hierarchy.** Four desktop cards per row felt cramped, so we capped the grid at three columns. We also kept "Get tickets" secondary to the main event link, dropped redundant venue homepages, and aligned multi-venue lists without orange bullet indents.
+- **Chasing tiny paper cuts.** Real phone and desktop use turned up stray autofocus rings, a hardcoded pink dialog shadow, cards stuck in hover state, mismatched desktop filter borders, and a hover venue label sitting 12px too high.
 
 ![Side-by-side comparison of an early mobile detail sheet iteration and the live enriched detail sheet](./detail-sheet-before-after.png "Early iteration on the left (yellow header, perforated stamp over the image, single link) versus the live detail sheet on the right (neutral drag handle, swipeable five-photo gallery, opening hours, MRT badges, and navigation action).")
 
@@ -64,30 +70,24 @@ Even here, real mobile testing caught layout issues that needed tuning: a silent
 
 Several smaller UX features turned into great tests of how Astra reasons rather than just obeys:
 
-- **Mobile bottom sheet and true photo swiping.** Astra added scroll-aware swipe-to-dismiss without adding a gesture library, then upgraded event galleries to true finger-following swipes with subtle dots instead of arrows blocking the photo. When swiping sideways later felt sticky, I guessed diagonal thumb swipes might have been broken by the pull-down fix and asked Astra to ground and validate my claim because I was not sure either. Instead of agreeing blindly, it tested eight identical swipe paths across both views and reported back that I was only partially right: the pull-down change had added interference, though diagonal sensitivity pre-existed.
-- **Making filters discoverable and legible.** When users said they could not tell whether filters were interactive or had been applied, Astra inspected the live site and pinpointed why: "When", "Where", and "Type" looked like static summary labels rather than controls. It also dug through Git history and found an orphaned 600ms `triggerFakeLoading()` helper left behind from an earlier redesign. When its first suggestion was to keep instant filtering behind the dropdown and play the animation after pressing Done, I asked whether someone on a wide monitor would already see the list changing behind the menu. Astra immediately admitted that was a weakness in its proposal and switched to staging category selections until the user presses "Apply filters", paired with lighter borderless dividers and dropdown chevrons.
-- **Quietly cleaning up saved events.** Since Saved is meant to be a planning list, we added automatic cleanup in Singapore time once an event's final day passes, keeping undated events intact and dropping the old "Past events" clutter.
-- **Chasing down an iOS PWA quirk.** After updating the PWA icons and plum theme, the iOS status bar flashed purple for a split second before turning white. That brief flash was enough for Astra to trace the issue to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by our header's `backdrop-filter` blur, remove the blur, match the underlying page background, and verify the live CSS after [Cloudflare Pages](https://pages.cloudflare.com/) deployed.
+- **Bottom sheet and photo swiping.** Astra built scroll-aware swipe-to-dismiss and finger-following photo swipes without adding a gesture library. When sideways swipes later felt sticky, I wondered if my diagonal thumb movement clashed with the pull-down fix and asked it to verify rather than just agree. It tested eight swipe paths and told me straight: I was only partly right, as diagonal sensitivity had already existed before.
+- **Filter feedback and discoverability.** When users missed the filters or could not tell they had applied, Astra spotted that the controls looked like static labels and found an orphaned 600ms `triggerFakeLoading()` helper in Git history. When I pointed out a wide-monitor flaw in its first proposal, it admitted the gap and switched to staging category choices until you press "Apply filters", paired with borderless dividers and chevrons.
+- **Auto-clearing expired favourites.** Because favourites act as a planning list, we added quiet cleanup in Singapore time once an event's final day passes, leaving undated picks untouched.
+- **An iOS PWA status-bar flash.** When the installed PWA briefly flashed purple before snapping white, Astra traced it to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live on [Cloudflare Pages](https://pages.cloudflare.com/).
 
-## Going across two repos for links, galleries, and guarded production data
+## Fixing bad links and thin media across two repos
 
-The heaviest engineering test spanned both the frontend and backend repos at once. I asked Astra to investigate four gaps: choosing official event pages over generic roundup articles, pulling better photos directly from event sites, extracting social accounts, and supporting multi-photo galleries.
+The heaviest test started from real annoyances I noticed while browsing the live site: too many listings linked to generic roundup articles or mall homepages instead of the actual event page, thumbnails were hit-or-miss single images, and there were no social accounts or photo galleries.
 
-Before writing a line of code, Astra audited all 295 live events in production and laid out the baseline: 21% linked to six editorial roundup sites, 27.5% shared a URL with another event, and none had social fields or galleries. It backed that up with real listings, such as Super Mario Christmas pointing to VivoCity's generic homepage and a BTS pop-up pointing to a broad STB press release.
+I pointed Astra at both the frontend and backend repos to investigate. Before writing code, it audited all 295 live events: 21% pointed to six editorial roundup sites, 27.5% shared a URL with another event (like Super Mario Christmas linking to VivoCity's homepage), and none had social links or galleries.
 
-What I liked most was its restraint with AI inside the pipeline. Rather than throwing an expensive model at every step, it followed the backend's existing cost-conscious design:
+Rather than throwing an expensive model at the problem, Astra kept the enrichment pipeline mostly deterministic: HTML parsing, algorithmic link scoring, local duplicate checks, and [Sharp](https://sharp.pixelplumbing.com/) WebP resizing. It used a single multimodal call to select up to five gallery photos together, and cheap [GPT-6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close link ties.
 
-- deterministic HTML parsing to pull outbound links, website images, and social links
-- algorithmic ranking to score candidate destinations
-- local duplicate image checks and [Sharp](https://sharp.pixelplumbing.com/) WebP resizing
-- one multimodal call to pick up to five gallery images together
-- cheap [GPT-6 Luna](https://openai.com/index/introducing-gpt-6-sol-and-luna/) calls only to break close ties between similarly ranked links (roughly US$0.000056 per call)
+More importantly, it did not blindly overwrite production. It built a staged backfill workflow (stage, review, apply, verify, rollback) and ran a 10-record trial first. That trial immediately caught a bad "upgrade": replacing the Punggol Digital District Opening Festival's official page with a minister's speech transcript that happened to repeat the full event title. The full 291-record review caught more oddities, including a hotel listing pointing to a bank and a police survey pointing to a 2019 climate survey.
 
-Just as importantly, it did not blindly overwrite production. It built a staged backfill workflow (stage, review, apply, verify, rollback) and ran a 10-record sample first. That sample immediately caught a bad "upgrade": it proposed replacing the Punggol Digital District Opening Festival's real official event page with a minister's speech transcript that happened to repeat the full festival name. In the wider 291-record staged review, it also filtered out unrelated ticket offers, publisher profiles, a hotel listing pointing to a bank, and a police survey pointing to a 2019 climate survey.
+I pushed for a general fix rather than a one-off exclusion, which led to a deterministic incumbent-versus-challenger rule in code: a working event page matching the venue and edition cannot be displaced by a news piece or speech just for repeating the title, and temporary timeouts will not wipe it out.
 
-When I asked for a general fix rather than a one-off exclusion, and checked whether code or an LLM was making the call, Astra implemented a deterministic incumbent-versus-challenger protection rule in code. An existing event page that matches the venue, edition, and purpose cannot be displaced by a speech or news article just for repeating the title, and a temporary timeout will not wipe it out. Code holds the final say.
-
-Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 image variants in [Cloudflare R2](https://developers.cloudflare.com/r2/). The total recorded [OpenRouter](https://openrouter.ai/) LLM spend for the entire production enrichment was **US$0.082**.
+Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 variants in [Cloudflare R2](https://developers.cloudflare.com/r2/). Total [OpenRouter](https://openrouter.ai/) LLM cost for the whole production batch: **US$0.082**.
 
 ## Handing off to another model without breaking stride
 
@@ -95,13 +95,15 @@ One small moment from the first session showed how casual multi-model workflows 
 
 Astra launched a separate [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that Cloudflare Pages builds had been silently failing across the previous three commits, checked the Cloudflare build logs through `wrangler`, and fixed the deploy by pinning Node 22. Mixing models both to build the software and inside the pipeline itself no longer feels unusual.
 
-## What testing GPT-6.3 Astra made me rethink
+## What I walked away thinking about
 
-Putting GPT-6.3 Astra to work on a live project rather than a toy benchmark brought out a clear set of takeaways:
+Testing GPT-6.3 Astra on a live project left me with a much clearer picture of where it helps, and where I still need to stay closely involved.
 
-- **Speed and visual craft are a real step up, especially for SVG and layout exploration.** Being able to mock up real-data concepts, generate 13 cohesive Singapore SVG illustrations in pure code, and work across two live repos at Astra's pace changes how freely you can experiment on an existing codebase.
-- **Visual UX tuning is still where human taste earns its keep.** Fast first drafts make it tempting to ship too early. Yet removing clutter, calming down loud accents, aligning mobile and desktop filter treatments, and catching 12-pixel alignment quirks still took dozens of small rounds of looking closely and saying what felt off.
-- **Judgement on an existing codebase matters as much as raw coding ability.** Auditing 295 live records first, staging a 10-record trial that caught the Punggol downgrade, and enforcing link protection in deterministic code rather than LLM guesswork showed where strong engineering habits still anchor AI-built systems.
-- **Emulation checks mechanics; a real thumb still checks feel.** Across all six sessions, Astra was refreshingly candid, often closing green 70-test runs with *"Physical iPhone verification remains outstanding."* Nearly every subtle interaction flaw (the iOS status bar flash, autofocus orange rings, diagonal thumb swipes, cramped mobile filters) only surfaced when I opened the live site on my actual phone.
+- **Speed changes how much you are willing to try.** When mocking up concepts, drawing 13 custom Singapore SVGs in code, and working across two repositories happens this quickly, it is much easier to explore ideas I would normally have parked for "someday".
+- **Good first drafts do not replace visual UX tuning.** Getting to something good-looking in ten minutes makes it tempting to stop there. In reality, half the craft still came from using the site myself and pushing back on what felt noisy, cramped, or slightly off.
+- **Working on existing code tests a different kind of judgement.** Auditing 295 live listings before coding, running a 10-record trial that caught the Punggol link downgrade, and keeping final link decisions in plain code rather than LLM guesswork mattered far more here than raw code generation speed.
+- **Automated tests still miss how an app feels on a real phone.** To Astra's credit, it was upfront about this, repeatedly noting *"Physical iPhone verification remains outstanding"* even when all 70 tests were green. Almost every annoying interaction bug only showed up once I actually opened the site on my own phone.
 
-Modernising an old project turned out to be an even better way to understand a new model than starting from a blank page. A fresh prototype shows what a model can imagine; a live, messy app shows how it thinks when real data, real users, and real constraints are already in the room. If you want to see where all that tuning landed, you can browse what is on this weekend at [Now In Singapore](https://nowinsg.com).
+If I am honest, revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and picky user feedback are already in the way.
+
+For now, the refreshed site is live and running. If you are looking for something to do this weekend, give [Now In Singapore](https://nowinsg.com) a browse.
