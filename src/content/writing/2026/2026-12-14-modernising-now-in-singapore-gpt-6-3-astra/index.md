@@ -1,6 +1,6 @@
 ---
 slug: modernising-now-in-singapore-gpt-6-3-astra
-title: Testing GPT-6.3 Astra by modernising an old project
+title: Testing GPT 6.3 Astra by modernising an old project
 date: 2026-12-14
 excerpt: Putting a new model through a real codebase showed where its speed and visual craft shine, and where human UX judgement still takes over.
 tags: [ai, agentic-coding, product, learning, applied-ai, homegrown]
