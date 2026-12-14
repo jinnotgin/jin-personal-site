@@ -40,7 +40,7 @@ What genuinely surprised me next was Astra's generated imagery. When I asked if 
 
 No image generator was involved. Each illustration is a tiny 1 to 3 KB inline SVG with a consistent stroke weight, warm pastel palette, and unmistakable local touches. Seeing a coding model produce a coherent, lightweight illustration system in code, at that speed, genuinely impressed me.
 
-## Impressive first passes still need plenty of visual UX tuning
+## Impressive first passes still need plenty of UX tuning
 
 That said, getting an impressive visual direction quickly did not mean the UI work was finished. Looking back through the six sessions, a huge portion of our time went into visual and interaction tuning afterwards.
 
@@ -52,7 +52,7 @@ A model can lay down a strong layout in minutes, yet small rough edges pile up q
 
 ![Side-by-side comparison of an early mobile detail sheet iteration and the live enriched detail sheet](./detail-sheet-before-after.png "Early iteration on the left (yellow header, perforated stamp over the image, single link) versus the live detail sheet on the right (neutral drag handle, swipeable five-photo gallery, opening hours, MRT badges, and navigation action).")
 
-Speedy visual generation lowers the cost of getting to 80%, which is wonderful. The last 20% of visual UX tuning, knowing what feels cramped, busy, or slightly off by a few pixels, still took steady back-and-forth.
+Speedy visual generation lowers the cost of getting to 80%, which is wonderful. The last 20% of UX tuning, knowing what feels cramped, busy, or slightly off by a few pixels, still took steady back-and-forth.
 
 ## Using new features to test what Astra could handle
 
@@ -100,8 +100,8 @@ Astra launched a separate [Claude Opus 5.5](https://www.anthropic.com/claude-opu
 Testing GPT-6.3 Astra on a live project left me with a much clearer picture of where it helps, and where I still need to stay closely involved.
 
 - **Speed changes how much you are willing to try.** When mocking up concepts, drawing 13 custom Singapore SVGs in code, and working across two repositories happens this quickly, it is much easier to explore ideas I would normally have parked for "someday".
-- **Good first drafts do not replace visual UX tuning.** Getting to something good-looking in ten minutes makes it tempting to stop there. In reality, half the craft still came from using the site myself and pushing back on what felt noisy, cramped, or slightly off.
-- **Working on existing code tests a different kind of judgement.** Auditing 295 live listings before coding, running a 10-record trial that caught the Punggol link downgrade, and keeping final link decisions in plain code rather than LLM guesswork mattered far more here than raw code generation speed.
+- **Good first drafts do not replace UX tuning.** Getting to something good-looking in ten minutes makes it tempting to stop there. In reality, half the craft still came from using the site myself and pushing back on what felt noisy, cramped, or slightly off.
+- **When a site is already live, caution matters more than speed.** I was most impressed by how Astra handled existing data: checking live listings first, testing a small batch before updating production, and keeping final link decisions in deterministic code instead of letting an LLM guess.
 - **Automated tests still miss how an app feels on a real phone.** To Astra's credit, it was upfront about this, repeatedly noting *"Physical iPhone verification remains outstanding"* even when all 70 tests were green. Almost every annoying interaction bug only showed up once I actually opened the site on my own phone.
 
 If I am honest, revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and picky user feedback are already in the way.
