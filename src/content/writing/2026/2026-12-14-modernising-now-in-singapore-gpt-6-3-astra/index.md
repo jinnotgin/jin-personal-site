@@ -95,7 +95,7 @@ I pushed for a general fix rather than a one-off exclusion, so Astra added stric
 
 ## Handing work off to another model
 
-One small moment from the first session showed how casual multi-model orchestration workflows have become. When Astra merged the UI redesign and pushed, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
+One small moment from the first session showed how casual multi-model orchestration workflows have become. When Astra merged the UI redesign, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
 
 Because I was running these sessions through [T3 Code](https://t3.codes), a meta-harness that coordinates models across different providers in separate threads, Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that [Cloudflare Pages](https://pages.cloudflare.com/) builds had been silently failing across the previous three commits, checked the build logs through `wrangler`, and fixed the deploy by pinning Node 22.
 
