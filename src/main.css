@@ -200,16 +200,20 @@
     letter-spacing: 0;
     line-height: 1.1;
     color: var(--color-ink);
-    text-wrap: balance;
+  }
+
+  @media (min-width: 760px) {
+    h1,
+    h2,
+    h3,
+    h4 {
+      text-wrap: balance;
+    }
   }
 
   h1 {
     font-family: var(--font-display);
     letter-spacing: 0;
-  }
-
-  p {
-    text-wrap: pretty;
   }
 
   a {
