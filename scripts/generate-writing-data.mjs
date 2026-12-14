@@ -113,7 +113,7 @@ const MEDIA_GLOB_EXT = '{avif,webp}'
 
 function renderWritingPostSource(source, { contentDir }) {
 	const sourceGlob = `../../../src/content/writing/${contentDir}/**/*.${SOURCE_GLOB_EXT}`
-	const mediaGlob = `../../../.generated/media/content/writing/${contentDir}/**/*.${MEDIA_GLOB_EXT}`
+	const mediaGlob = `../../media/content/writing/${contentDir}/**/*.${MEDIA_GLOB_EXT}`
 	return `import type { WritingPostSource } from '@/data/types'
 
 const sourceAssets = import.meta.glob('${sourceGlob}', {
@@ -136,7 +136,7 @@ function rekey(map: Record<string, string>, from: string, to: string): Record<st
 
 export const assets: Record<string, string> = {
 	...rekey(sourceAssets, '../../../src/', '../'),
-	...rekey(mediaAssets, '../../../.generated/', '../../.generated/'),
+	...rekey(mediaAssets, '../../media/', '../../.generated/media/'),
 }
 
 export const postSource: WritingPostSource = ${JSON.stringify(source, null, 2)}
@@ -181,7 +181,7 @@ export const projectsIndex: ProjectMeta[] = ${JSON.stringify(projects, null, 2)}
 
 function renderProjectSource(source, { slug }) {
 	const sourceGlob = `../../src/content/projects/${slug}/**/*.${SOURCE_GLOB_EXT}`
-	const mediaGlob = `../../.generated/media/content/projects/${slug}/**/*.${MEDIA_GLOB_EXT}`
+	const mediaGlob = `../media/content/projects/${slug}/**/*.${MEDIA_GLOB_EXT}`
 	return `import type { ProjectSource } from '@/data/types'
 
 const sourceAssets = import.meta.glob('${sourceGlob}', {
@@ -204,7 +204,7 @@ function rekey(map: Record<string, string>, from: string, to: string): Record<st
 
 export const assets: Record<string, string> = {
 	...rekey(sourceAssets, '../../src/', '../'),
-	...rekey(mediaAssets, '../../.generated/', '../../.generated/'),
+	...rekey(mediaAssets, '../media/', '../../.generated/media/'),
 }
 
 export const projectSource: ProjectSource = ${JSON.stringify(source, null, 2)}

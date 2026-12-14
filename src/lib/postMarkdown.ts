@@ -26,15 +26,12 @@ function firstMarkdownImage(body: string): Post['image'] {
 	}
 }
 
-function findEntry<T>(
-	map: Record<string, () => Promise<T>>,
-	slug: string,
-): (() => Promise<T>) | undefined {
-	const suffix = `/${slug}.ts`
-	for (const key of Object.keys(map)) {
-		if (key.endsWith(suffix)) return map[key]
-	}
-	return undefined
+function manifestKeyForMarkdown(markdownPath: string): string {
+	const contentPath = markdownPath
+		.replace(/^\.\.\/content\//, '')
+		.replace(/\/index\.md$/, '')
+		.replace(/\.md$/, '')
+	return `../../.generated/imageManifest/content/${contentPath}.ts`
 }
 
 export function getCachedPost(slug: string): Post | undefined {
@@ -54,7 +51,7 @@ export function seedPostCache(post: Post) {
 export async function getPost(slug: string): Promise<Post | undefined> {
 	if (postCache.has(slug)) return postCache.get(slug)
 
-	const sourceLoader = findEntry(postSources, slug)
+	const sourceLoader = postSources[`../../.generated/writing/posts/${slug}.ts`]
 	if (!sourceLoader) {
 		postCache.set(slug, undefined)
 		return undefined
@@ -65,7 +62,7 @@ export async function getPost(slug: string): Promise<Post | undefined> {
 		return undefined
 	}
 
-	const manifestLoader = findEntry(postManifests, slug)
+	const manifestLoader = postManifests[manifestKeyForMarkdown(postSource.markdownPath)]
 	const manifest = manifestLoader ? (await manifestLoader()).imageManifest : []
 	const responsiveImages = buildResponsiveImageMap(manifest, assets)
 

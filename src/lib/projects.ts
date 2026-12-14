@@ -17,15 +17,12 @@ const projectManifests = import.meta.glob<{ imageManifest: ResponsiveImageManife
 
 const projectCache = new Map<string, Project | undefined>()
 
-function findEntry<T>(
-	map: Record<string, () => Promise<T>>,
-	slug: string,
-): (() => Promise<T>) | undefined {
-	const suffix = `/${slug}.ts`
-	for (const key of Object.keys(map)) {
-		if (key.endsWith(suffix)) return map[key]
-	}
-	return undefined
+function manifestKeyForMarkdown(markdownPath: string): string {
+	const contentPath = markdownPath
+		.replace(/^\.\.\/content\//, '')
+		.replace(/\/index\.md$/, '')
+		.replace(/\.md$/, '')
+	return `../../.generated/imageManifest/content/${contentPath}.ts`
 }
 
 function parseLinks(raw: string[], markdownPath: string, assets: Record<string, string>): ProjectLink[] | undefined {
@@ -78,14 +75,14 @@ export function seedProjectCache(project: Project) {
 export async function getProject(slug: string): Promise<Project | undefined> {
 	if (projectCache.has(slug)) return projectCache.get(slug)
 
-	const sourceLoader = findEntry(projectSources, slug)
+	const sourceLoader = projectSources[`../../.generated/projects/${slug}.ts`]
 	if (!sourceLoader) {
 		projectCache.set(slug, undefined)
 		return undefined
 	}
 	const { projectSource, assets } = await sourceLoader()
 
-	const manifestLoader = findEntry(projectManifests, slug)
+	const manifestLoader = projectManifests[manifestKeyForMarkdown(projectSource.markdownPath)]
 	const manifest = manifestLoader ? (await manifestLoader()).imageManifest : []
 	const responsiveImages = buildResponsiveImageMap(manifest, assets)
 
