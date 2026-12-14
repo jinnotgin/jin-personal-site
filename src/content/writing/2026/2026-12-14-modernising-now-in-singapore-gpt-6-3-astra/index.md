@@ -18,7 +18,7 @@ Spoiler: Astra is noticeably fast and surprisingly good at visual work, though y
 
 ## Fast, visual, and surprisingly good at drawing in code
 
-The first thing I noticed about GPT-6.3 Astra was its speed. Working through visual concepts, multi-viewport screenshots, and code changes happened quickly enough that iteration felt conversational rather than stop-start.
+The first thing I noticed about GPT-6.3 Astra was its speed. It felt noticeably quicker than [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) or [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/). Working through visual concepts, multi-viewport screenshots, and code changes happened quickly enough that iteration felt conversational rather than stop-start.
 
 I started with a simple complaint about the mobile experience: each event card filled almost the entire screen, making it hard to scan what was happening this weekend at a glance. Before touching any app code, I asked Astra to rethink both mobile and desktop layouts and visualise concepts first.
 
@@ -93,7 +93,7 @@ Running the reviewed backfill across 291 live events improved 63 primary links, 
 
 One small moment from the first session showed how casual multi-model workflows have become. When Astra merged the UI redesign and pushed, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
 
-Astra launched a separate [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that Cloudflare Pages builds had been silently failing across the previous three commits, checked the Cloudflare build logs through `wrangler`, and fixed the deploy by pinning Node 22. Mixing models both to build the software and inside the pipeline itself no longer feels unusual.
+Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that Cloudflare Pages builds had been silently failing across the previous three commits, checked the Cloudflare build logs through `wrangler`, and fixed the deploy by pinning Node 22. Mixing models both to build the software and inside the pipeline itself no longer feels unusual.
 
 ## What I walked away thinking about
 
