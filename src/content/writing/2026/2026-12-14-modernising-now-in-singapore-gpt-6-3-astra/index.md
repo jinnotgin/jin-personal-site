@@ -12,7 +12,7 @@ Whenever a new AI model drops, I find benchmarks only tell me so much. My usual 
 
 When [GPT 6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) launched, I was already partway through upgrading [Now In Singapore](/projects/now-in-singapore), my curated guide to weekend happenings across Singapore. What started that upgrade was a fairly practical need: I wanted a favourites feature, which meant the backend could no longer overwrite a stateless JSON file on every refresh. It needed proper persistence, stable IDs for events and venues (via [Cloudflare D1](https://developers.cloudflare.com/d1/)), and a cumulative active feed.
 
-Once that persistence layer was in place, I decided not to stop at favourites. I used the rest of the modernisation to see what GPT 6.3 Astra could handle across both repositories, from visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
+Once the favourites work was done, I decided to take on bigger things with GPT 6.3 Astra. I put it to work across both repositories to see what it could handle, from a visual redesign and SVG artwork to map discovery, touch gestures, and live production data pipelines.
 
 Spoiler: Astra is noticeably fast and surprisingly good at visual work, though you still end up spending plenty of time sweating the small UX details afterwards.
 
