@@ -28,7 +28,7 @@ That test connects directly to something [Lauren Tan](https://x.com/poteto/statu
 <figcaption>Lauren Tan's post on using ambitious prompts to push coding agents further.</figcaption>
 </figure>
 
-That fits how I like to evaluate new models: [play with them on real work](/writing/play-is-how-you-learn-what-isnt-settled) instead of relying on benchmarks or social media reputation. I tested [Claude Opus 5.5 by building 写写 from scratch](/writing/building-without-a-spec-xiexie-opus-5-5), and [GPT 6.3 Astra by modernising Now In Singapore](/writing/modernising-now-in-singapore-gpt-6-3-astra). To test Gemini 4 Neon with an open mind, I handed it performance bottlenecks in two of my own projects: [PixelPress](/projects/pixelpress) and [PromptPal](/projects/promptpal).
+I like to test new models by [playing with them on real work](/writing/play-is-how-you-learn-what-isnt-settled) instead of relying on benchmarks or social media reputation. I tested [Claude Opus 5.5 by building 写写 from scratch](/writing/building-without-a-spec-xiexie-opus-5-5), and [GPT 6.3 Astra by modernising Now In Singapore](/writing/modernising-now-in-singapore-gpt-6-3-astra). To test Gemini 4 Neon with an open mind, I handed it performance bottlenecks in two of my own projects: [PixelPress](/projects/pixelpress) and [PromptPal](/projects/promptpal).
 
 Spoiler: when you give Neon a measurable target and room to make bold cuts, it climbs surprisingly fast.
 
