@@ -20,7 +20,7 @@ Spoiler: Astra is noticeably fast and surprisingly good at visual work, though y
 
 The first thing I noticed about GPT-6.3 Astra was its speed. It felt noticeably quicker than [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5) or [Gemini 4 Neon](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/). Working through visual concepts, multi-viewport screenshots, and code changes happened quickly enough that iteration felt conversational rather than stop-start.
 
-I started with a simple complaint about the mobile experience: each event card filled almost the entire screen, making it hard to scan what was happening this weekend at a glance. Before touching any app code, I asked Astra to rethink both mobile and desktop layouts and visualise concepts first.
+I started with a specific complaint about the mobile experience: each event card filled almost the entire screen, making it hard to scan what was happening this weekend at a glance. Pointing to apps like Fever and Meetup, I asked Astra to shift mobile to a compact list (just a small thumbnail, title, and date, tapping in for details), rethink what that meant for desktop, and visualise concepts first before touching any app code.
 
 ![Original May 2026 Now In Singapore desktop and mobile layout showing heavy borders and a single card filling the phone screen](./before-may-2026.png "The original May 2026 layout: playful, but each event card took up nearly the whole mobile viewport.")
 
@@ -28,9 +28,9 @@ It pulled real archived Now In Singapore listings and generated side-by-side vis
 
 ![Astra's first iteration showing a compact mobile list and desktop split view](./iteration-1-compact.png "Iteration 1 solved the scanning problem right away, though the look felt a little too safe.")
 
-Still, its first instinct landed where most models default: neat, scannable, and a little too safe. I pushed back twice. First I asked for a middle ground between "bog-standard" and the older, quirkier brutalist look. When the split-view revision still felt too polite, I told it that the design was still too clean and modern, and did not lean enough into the relaxed, playful mood from before.
+Still, its visual styling landed where most models default: neat, scannable, and a little too safe. I pushed back twice: first asking for a middle ground between "bog-standard" and the older, quirkier brutalist look, then asking for desktop to use a card grid with hover reveals instead of a split list, while leaning further into the relaxed, playful mood from before.
 
-That push shifted the whole direction. Astra switched desktop to a card grid with hover venue reveals, kept mobile as compact scannable rows with a bottom sheet, and leaned into a weekend-magazine aesthetic: a checkered butter-yellow header, pink highlighter strokes, pastel card accents, and a custom sunglasses-wearing sun.
+That push shifted the whole direction. Keeping the compact mobile list and bottom sheet, Astra moved desktop to a playful grid and leaned into a weekend-magazine aesthetic: a checkered butter-yellow header, pink highlighter strokes, pastel card accents, and a custom sunglasses-wearing sun.
 
 ![Comparison of Iteration 2's four-column playful grid and the live three-column grid](./iteration-2-and-live.png "Iteration 2 brought the playful weekend-magazine mood back; later rounds refined it into the live three-column grid.")
 
@@ -42,12 +42,12 @@ No image generator was involved. Each illustration is a tiny 1 to 3 KB inline SV
 
 ## Impressive first passes still need plenty of UX tuning
 
-That said, getting an impressive visual direction quickly did not mean the UI work was finished. Looking back through the six sessions, a huge portion of our time went into visual and interaction tuning afterwards.
+That said, getting an impressive visual direction quickly did not mean the UI work was finished. Looking back through the six sessions, a huge portion of my time went into visual and interaction tuning afterwards.
 
 A model can lay down a strong layout in minutes, yet small rough edges pile up quickly once you actually tap through the app on a phone:
 
-- **Cutting overworked touches.** Astra initially added a bright yellow bar on top of the mobile bottom sheet and a perforated-stamp date badge cutting over the event photo. Both looked clever in isolation and noisy in practice, so we replaced them with a neutral drag-handle header and a clean date line.
-- **Tuning density and hierarchy.** Four desktop cards per row felt cramped, so we capped the grid at three columns. We also kept "Get tickets" secondary to the main event link, dropped redundant venue homepages, and aligned multi-venue lists without orange bullet indents.
+- **Cutting overworked touches.** Astra initially added a bright yellow bar on top of the mobile bottom sheet and a perforated-stamp date badge cutting over the event photo. Both looked clever in isolation and noisy in practice, so I had them replaced with a neutral drag-handle header and a clean date line.
+- **Tuning density and hierarchy.** Four desktop cards per row felt cramped, so I capped the grid at three columns. I also kept "Get tickets" secondary to the main event link, dropped redundant venue homepages, and aligned multi-venue lists without orange bullet indents.
 - **Chasing tiny paper cuts.** Real phone and desktop use turned up stray autofocus rings, a hardcoded pink dialog shadow, cards stuck in hover state, mismatched desktop filter borders, and a hover venue label sitting 12px too high.
 
 ![Side-by-side comparison of an early mobile detail sheet iteration and the live enriched detail sheet](./detail-sheet-before-after.png "Early iteration on the left (yellow header, perforated stamp over the image, single link) versus the live detail sheet on the right (neutral drag handle, swipeable five-photo gallery, opening hours, MRT badges, and navigation action).")
@@ -64,16 +64,16 @@ The old location filter only offered broad regions and a basic "Near me" option.
 
 ![Live screenshot of the Where filter open on the Map tab showing OneMap Grey tiles and a 3 km radius circle around Haji Lane](./feature-map-picker.png "The live Map picker using OneMap Grey tiles, coloured MRT lines, a 3 km radius selector, and event dots across Singapore.")
 
-Even here, real mobile testing caught layout issues that needed tuning: a silent Safari failure when map tiles failed to load (fixed by opening the dialog immediately and lazy-loading the map), tab labelling clarity, and keeping the radius controls and "Show events" button pinned cleanly on 320px screens.
+Even here, real mobile testing caught layout issues that needed tuning: a silent Safari failure when map tiles failed to load (fixed by opening the dialog immediately and lazy-loading the map), and keeping the radius controls and "Show events" button pinned cleanly on 320px screens.
 
 ### Swipe gestures, filter clarity, and everyday polish
 
 Several smaller UX features turned into great tests of how Astra reasons rather than just obeys:
 
-- **Bottom sheet and photo swiping.** Astra built scroll-aware swipe-to-dismiss and finger-following photo swipes without adding a gesture library. When swiping between photos later got stuck, I wondered if my diagonal thumb movement clashed with the pull-down fix and asked it to check rather than just agree. It tested eight swipe paths and told me straight: I was only partly right, as diagonal sensitivity had already existed before.
-- **Filter feedback and discoverability.** When users missed the filters or were unsure they had applied, Astra noticed the controls looked like plain labels and added subtle dividers and chevrons. It also suggested a brief loading state when filters change; when I pointed out that desktop users would already see results shifting behind the menu, it agreed and switched to waiting until you press "Apply filters".
-- **Auto-clearing expired favourites.** Because favourites act as a planning list, we added quiet cleanup in Singapore time once an event's final day passes, leaving undated picks untouched.
-- **An iOS PWA status-bar flash.** When the installed PWA briefly flashed purple before snapping white, Astra traced it to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live.
+- **Bottom sheet and photo swiping.** Astra built scroll-aware swipe-to-dismiss and finger-following photo swipes without adding a gesture library. When swiping between photos later got stuck, I wondered if my diagonal thumb movement clashed with the pull-down fix and asked it to check rather than just agree. It tested eight swipe paths and told me straight: I was only partly right, and that issue had already been there before the fix, I had just not noticed it.
+- **Filter feedback and discoverability.** When I gave feedback that the filters were easy to miss and it was hard to tell when they had applied, Astra noticed the controls looked like plain labels and added subtle dividers and chevrons. It also suggested a brief loading state when filters change; when I pointed out that desktop users would already see results shifting behind the menu, it agreed and switched to waiting until you press "Apply filters".
+- **Auto-clearing expired favourites.** Because favourites act as a planning list, I added quiet cleanup in Singapore time once an event's final day passes, leaving undated picks untouched.
+- **An iOS PWA status-bar bug.** When the installed PWA header colour did not extend fully into the status bar, Astra traced it to a [WebKit bug](https://bugs.webkit.org/show_bug.cgi?id=319479) triggered by header blur, removed `backdrop-filter`, matched the underlying background, and verified the fix live.
 
 ![Two cropped iPhone screenshots sent during testing showing an orange autofocus ring on the close button and a cream iOS PWA status bar above the plum header](./iphone-bugs-real.png "Real phone screenshots I sent to Astra while testing on iOS: the stray autofocus ring on the close button and the mismatched PWA status bar.")
 
@@ -94,15 +94,12 @@ I pushed for a general fix rather than a one-off exclusion, which led to a deter
 | Super Mario Christmas at VivoCity | Generic VivoCity homepage, 1 thumbnail | Dedicated campaign page, 4 gallery photos |
 | Singapore Card Show | Generic EXPO calendar, 1 thumbnail | Official event page, tickets, Instagram |
 | Christmas Train Show | General venue calendar, 1 thumbnail | Dedicated event page, 5 gallery photos |
-| Punggol Digital District Opening Festival | Working official event page | Protected in code from a speech transcript |
-
-Running the reviewed backfill across 291 live events improved 63 primary links, generated 253 optimised covers and 679 gallery images across 189 multi-photo events, and verified 1,051 variants in [Cloudflare R2](https://developers.cloudflare.com/r2/).
 
 ## Handing work off to another model
 
 One small moment from the first session showed how casual multi-model orchestration workflows have become. When Astra merged the UI redesign and pushed, it noted that GitHub had flagged 12 dependency vulnerabilities. I simply replied: *"Oh, see if you can fix those issues, you can start new chat with opus."*
 
-Because I was running these sessions through [T3 Code](https://t3.codes), a meta-harness that coordinates multiple models across threads, Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that [Cloudflare Pages](https://pages.cloudflare.com/) builds had been silently failing across the previous three commits, checked the build logs through `wrangler`, and fixed the deploy by pinning Node 22.
+Because I was running these sessions through [T3 Code](https://t3.codes), a meta-harness that coordinates models across different providers in separate threads, Astra launched a separate Claude Opus 5.5 thread on its own branch. Opus resolved all 12 alerts (upgrading Vite 6 and Vue 3.5), noticed on its own that [Cloudflare Pages](https://pages.cloudflare.com/) builds had been silently failing across the previous three commits, checked the build logs through `wrangler`, and fixed the deploy by pinning Node 22.
 
 T3 Code also lets me remote-control the agents running on my laptop straight from my phone, which made for a new kind of coding workflow: I could browse the live site on my iPhone, screenshot a small issue, send it straight to an agent, and be notified on my phone when the fix is done. Mixing models across devices and inside the pipeline itself no longer feels unusual.
 
@@ -110,12 +107,12 @@ T3 Code also lets me remote-control the agents running on my laptop straight fro
 
 Testing GPT-6.3 Astra on a live project left me with a much clearer picture of where it helps, and where I still need to stay closely involved.
 
-- **Speed changes how much you are willing to try.** When mocking up concepts, drawing 13 custom Singapore SVGs in code, and working across two repositories happens this quickly, it is much easier to explore ideas I would normally have parked for "someday".
+- **Speed changes how much you are willing to try.** When mocking up concepts, drawing 13 custom Singapore SVGs in code, and working across multiple repositories happens this quickly, it is much easier to explore ideas I would normally have parked for "someday".
 - **Good first drafts do not replace UX tuning.** Getting to something good-looking in ten minutes makes it tempting to stop there. In reality, half the craft still came from using the site myself and pushing back on what felt noisy, cramped, or slightly off.
 - **When a site is already live, caution matters more than speed.** I was most impressed by how Astra handled existing data: checking live listings first, testing a small batch before updating production, and keeping final link decisions in deterministic code instead of letting an LLM guess.
 - **Automated tests still miss how an app feels on a real phone.** To Astra's credit, it was upfront about this, repeatedly noting *"Physical iPhone verification remains outstanding"* even when all 70 tests were green. Almost every annoying interaction bug only showed up once I actually opened the site on my own phone.
-- **Remote coding agents open up a different way of working.** Steering agents running on my laptop from my phone closed the gap between spotting a rough edge in daily use and shipping a fix. Taking that a step further, running those agents inside isolated remote containers in the cloud makes a lot of sense too: the same on-the-go workflow, with better security boundaries than giving an agent access to a personal laptop.
+- **Remote coding agents open up a different way of working.** Steering agents running on my laptop from my phone felt like a genuinely new experience: spotting a small bug while using the app in daily life and sending it off to be fixed on the spot. Taking that a step further, running those agents inside isolated remote containers in the cloud makes a lot of sense too: the same on-the-go workflow, with better security boundaries than giving an agent access to a personal laptop.
 
 If I am honest, revisiting an older project turned out to be a better way to learn a new model than starting something fresh. It is easy to be impressed by a brand-new demo; it is much more telling to see how a model behaves when real data, old decisions, and real user feedback are already in place.
 
-The refreshed [Now In Singapore](https://nowinsg.com) is live now. If you are looking for something to do this weekend, give it a browse.
+The refreshed [Now In Singapore](https://nowinsg.com) is live now. If you are looking for something to do this weekend, give it a browse!
