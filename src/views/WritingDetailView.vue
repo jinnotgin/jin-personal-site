@@ -94,10 +94,10 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 	</article>
 
 	<div class="shell shell--reading" v-else>
-		<h1>No such note</h1>
+		<h1>Post not found</h1>
 		<p class="lede">
-			That piece is not here.
-			<RouterLink to="/writing" class="link">All writing</RouterLink>.
+			That post isn’t here.
+			<RouterLink to="/writing" class="link">Back to writing</RouterLink>.
 		</p>
 	</div>
 </template>

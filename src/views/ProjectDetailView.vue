@@ -93,13 +93,13 @@ function trackExternalLinkClick(label: string, href: string) {
 				<p class="meta-value">{{ project.year }}</p>
 			</div>
 			<div>
-				<p class="meta-label">Built around</p>
+				<p class="meta-label">Built with</p>
 				<ul class="tags">
 					<li v-for="s in project.stack" :key="s">{{ s }}</li>
 				</ul>
 			</div>
 			<div v-if="project.links?.length">
-				<p class="meta-label">Links & Resources</p>
+				<p class="meta-label">Links</p>
 				<ul class="links">
 					<li v-for="l in project.links" :key="l.href">
 						<a
@@ -129,10 +129,10 @@ function trackExternalLinkClick(label: string, href: string) {
 	</div>
 
 	<div class="shell shell--reading" v-else>
-		<h1>No such project</h1>
+		<h1>Project not found</h1>
 		<p class="lede">
-			That project does not exist.
-			<RouterLink to="/projects" class="link">Back to all projects</RouterLink>.
+			That project isn’t here.
+			<RouterLink to="/projects" class="link">Back to projects</RouterLink>.
 		</p>
 	</div>
 </template>

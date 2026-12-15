@@ -68,7 +68,7 @@ export const shelf: ShelfItem[] = [
   },
   {
     kind: 'idea',
-    title: "Kegan's Subject Object Shift",
+    title: 'Kegan’s Subject Object Shift',
     href: 'https://aliveandthriving.substack.com/p/kegans-theory-of-development-framework',
     note: 'A frame I keep returning to for noticing the assumptions I am inside of, not just the thoughts I am having.',
   },

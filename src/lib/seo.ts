@@ -89,7 +89,7 @@ export function siteSeo(path = '/', info = buildInfo) {
 export function writingIndexSeo() {
   return seo({
     title: 'Writing',
-    description: 'Working notes on building systems that have to keep working, showing how things were built and why.',
+    description: 'Notes from my work on software, AI, and how teams deal with change.',
     path: '/writing',
     image: { src: '/img/writing-vignette-v2.webp', alt: 'Writing preview image' },
   })
@@ -109,7 +109,7 @@ export function postSeo(post: Post) {
 export function projectsIndexSeo() {
   return seo({
     title: 'Projects',
-    description: 'Projects and tools grouped by core threads, from active tools you can try to written case studies from work that cannot be publicly demoed.',
+    description: 'Projects and tools by Jin. Some you can try out directly; others are write-ups of work that cannot be demoed publicly.',
     path: '/projects',
     image: { src: '/img/projects-vignette.webp', alt: 'Projects preview image' },
   })

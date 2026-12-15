@@ -32,8 +32,8 @@ const groups = computed(() =>
 		<div class="banner" aria-hidden="true"></div>
 
 		<header class="page-head">
-			<h1>What has given me new perspectives.</h1>
-			<p class="lede">A list of things that have shaped how I think, feel, and see the world.</p>
+			<h1>Things that shaped how I think</h1>
+			<p class="lede">Books, people, and ideas I keep coming back to.</p>
 		</header>
 
 		<div class="shelf">

@@ -38,7 +38,7 @@ export const routes: RouteRecordRaw[] = [
 		path: '/',
 		name: 'home',
 		component: () => import('@/views/HomeView.vue'),
-		meta: { title: 'Jin - Applied innovation, shaping digital and human systems' },
+		meta: { title: 'Jin - Applied innovation that shapes digital and human systems' },
 	},
 	{
 		path: '/projects',

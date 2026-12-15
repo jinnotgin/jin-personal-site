@@ -738,7 +738,7 @@ onBeforeUnmount(() => {
 
 			<div class="trail-grid" :key="selected">
 				<div v-if="trail.journey.length" class="trail-col">
-					<p class="col-title">In the Journey</p>
+					<p class="col-title">Journey</p>
 					<ul>
 						<li v-for="j in trail.journey" :key="j.id">
 							<RouterLink :to="`/journey#${j.id}`" class="trail-link">{{ j.role }}</RouterLink>
@@ -765,7 +765,9 @@ onBeforeUnmount(() => {
 									: '/writing'
 							"
 							class="trail-all-link"
-							>View all in this thread →</RouterLink
+							>{{
+								writingCategoryParam ? `More in ${writingCategoryParam} →` : 'All writing →'
+							}}</RouterLink
 						>
 					</div>
 				</div>
@@ -781,7 +783,7 @@ onBeforeUnmount(() => {
 						</li>
 					</ul>
 					<div v-if="projectOverflow > 0" class="trail-list-footer">
-						<RouterLink to="/projects" class="trail-all-link">View all in this thread →</RouterLink>
+						<RouterLink to="/projects" class="trail-all-link">All projects →</RouterLink>
 					</div>
 				</div>
 

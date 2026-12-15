@@ -111,7 +111,9 @@ watch([safePage, currentPage], ([safe, current]) => {
 
 		<header class="page-head">
 			<h1>Notes on building systems that have to keep working.</h1>
-			<p class="lede">Working notes, not polished essays. I show how things were built, and why.</p>
+			<p class="lede">
+				Notes from my work on software, AI, and how teams deal with change.
+			</p>
 		</header>
 
 		<div class="filters" role="group" aria-label="Filter by category">

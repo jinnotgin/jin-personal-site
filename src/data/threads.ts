@@ -11,7 +11,7 @@ export const threads: Thread[] = [
 		label: 'Applied AI in practice',
 		line: 'AI tools that survive contact with real workflows.',
 		blurb:
-			'AI work here starts from the parts demos usually skip: confidential data, uneven adoption, messy files, cost, latency, and the cognitive debt these tools can create. What matters is whether an AI model can become a tool people can inspect, trust, and use in actual work.',
+			'My AI work deals with the parts demos usually skip: confidential data, uneven adoption, messy files, cost, latency, and the cognitive debt these tools can create. The question I care about is whether a model can be turned into a tool people can trust and use at work.',
 		angle: 270,
 		journey: ['applied-innovation-lead'],
 	},
@@ -20,7 +20,7 @@ export const threads: Thread[] = [
 		label: 'Public platforms',
 		line: 'Policy intent translated into services people depend on.',
 		blurb:
-			'These are large public-sector systems where policy, agency needs, delivery constraints, and user outcomes have to meet in one working service. The public-facing service is only part of the story. Much of the work is deciding what not to build, keeping the platform usable at scale, and making trade-offs explicit before they harden into defects.',
+			'Large public-sector systems where policy, agency needs, delivery constraints, and user outcomes all have to fit into one service. The user-facing product is only part of the job. A lot of the work is deciding what not to build, keeping things usable at scale, and calling out trade-offs before they become hard to fix.',
 		angle: 198,
 		journey: ['training-allowance-system', 'student-learning-space'],
 	},
@@ -38,7 +38,7 @@ export const threads: Thread[] = [
 		label: 'Commercial workflows',
 		line: 'Client and enterprise operations made easier to run.',
 		blurb:
-			'This is work shaped by client and enterprise operations. The value is rarely a dramatic new interface. It is removing enough friction that the work becomes easier to run, easier to audit, and easier to trust.',
+			'Client and enterprise work focused on internal operations. Most of the job is cutting down manual friction so the work is easier to run and audit.',
 		angle: 54,
 		journey: [
 			'audit-modernisation',
@@ -52,7 +52,7 @@ export const threads: Thread[] = [
 		label: 'Personal builds',
 		line: 'Self-initiated tools built close to the problem.',
 		blurb:
-			'These smaller builds start from my own friction or curiosity: food decisions, hardware experiments, games, utilities, and small apps. I keep them close to the problem: noticing repeated friction, building around it, and keeping enough personality in the result.',
+			'Smaller projects that start from my own problems or curiosity: food decisions, hardware experiments, games, utilities, and small apps. Usually built to scratch an itch or test an idea properly.',
 		angle: 342,
 		journey: [],
 	},

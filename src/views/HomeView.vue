@@ -211,7 +211,7 @@ onBeforeUnmount(() => {
 
 		<section ref="method" class="method shell" aria-labelledby="method-title">
 			<header class="method-head">
-				<h2 id="method-title" class="method-title">Here’s how I do it.</h2>
+				<h2 id="method-title" class="method-title">How I work</h2>
 				<p class="method-lede">
 					I test ideas against real work, then watch where the trade-offs show up.
 				</p>
@@ -231,11 +231,13 @@ onBeforeUnmount(() => {
 						<span class="move-rule" aria-hidden="true"></span>
 					</div>
 					<div class="move-text">
-						<p class="move-line">Early signals while they are still unclear and messy.</p>
+						<p class="move-line">
+							I pay attention to early signals while they are still unclear and messy.
+						</p>
 						<p class="move-more">
 							<span
-								>I track how emerging technologies, including AI, change what teams can make and
-								what makes them worth adopting.</span
+								>Watching how new tools like AI change what teams can build, and figuring out what
+								is worth adopting.</span
 							>
 						</p>
 					</div>
@@ -254,12 +256,12 @@ onBeforeUnmount(() => {
 					</div>
 					<div class="move-text">
 						<p class="move-line">
-							Real tools and working prototypes to learn what they actually change.
+							I build working tools and prototypes to see what actually changes.
 						</p>
 						<p class="move-more">
 							<span
-								>I ship proofs of concept to see how those early signals affect teams,
-								organisations, and digital systems.</span
+								>Putting a rough proof of concept into real use shows you what breaks in teams,
+								organisations, and systems.</span
 							>
 						</p>
 					</div>
@@ -278,12 +280,12 @@ onBeforeUnmount(() => {
 					</div>
 					<div class="move-text">
 						<p class="move-line">
-							Their second and third-order effects on teams and organisations.
+							I look at the second and third-order effects on teams and organisations.
 						</p>
 						<p class="move-more">
 							<span
-								>I identify the trade-offs, unintended consequences, and strategic bets that
-								matter.</span
+								>Working out the trade-offs, unintended consequences, and bets that matter in the
+								long run.</span
 							>
 						</p>
 					</div>
@@ -296,7 +298,7 @@ onBeforeUnmount(() => {
 				<h2>The threads I keep returning to</h2>
 				<p class="map-instruction">
 					<span class="map-instruction-mark" aria-hidden="true"></span>
-					Choose a thread to explore the writing and projects connected to it.
+					Pick a thread to see the roles, writing, and projects connected to it.
 				</p>
 			</section>
 
@@ -325,7 +327,7 @@ onBeforeUnmount(() => {
 					</li>
 				</ul>
 				<div class="latest-footer">
-					<RouterLink to="/writing" class="latest-more link"> View all writing → </RouterLink>
+					<RouterLink to="/writing" class="latest-more link">All writing →</RouterLink>
 				</div>
 			</section>
 		</div>
