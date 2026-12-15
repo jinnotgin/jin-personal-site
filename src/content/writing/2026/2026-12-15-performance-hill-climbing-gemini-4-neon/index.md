@@ -34,14 +34,14 @@ I like to test new models by playing with them on real work instead of relying o
 
 [PixelPress](/projects/pixelpress) is my privacy-first PDF compressor for sensitive documents. Instead of uploading files to a cloud service, it shrinks PDFs entirely inside your browser using a Web Worker running [Pyodide](https://pyodide.org/) (Python in WebAssembly), [PyMuPDF](https://pymupdf.readthedocs.io/), [Pillow](https://python-pillow.org/), and optional [Tesseract OCR](https://github.com/tesseract-ocr/tesseract). That keeps documents on your device, though it also means every extra second of work happens right there in the user's browser tab.
 
-I already had PixelPress handling heavy exports reliably, including a 5-slide deck over 60 MB, a 16-page presentation over 140 MB with 94 images, and a single-page FigJam-style working board weighing 482 MB with 205 embedded images. While compression works, big files take a long time to process. So I leaned straight into the "dream big" prompt:
+I already had PixelPress handling heavy exports reliably, including a 5-slide deck over 60 MB, a 16-page presentation over 140 MB with 94 images, and a single-page PDF weighing 482 MB with 205 embedded images. While compression works, big files take a long time to process. So I leaned straight into the "dream big" prompt:
 
 > are there other sort of optimisations that one can make for speed? think big and dream big - i want to aim for a 50% improvement in speed. i believe this can be done and you should try to do so too.
 
 I pointed Neon at my folder of real heavy PDFs and let it profile. In **6 prompts and roughly 80 active minutes**, it went well past the 50% goal:
 
 - **61% to 68% less processing time** across all three test PDFs, with slightly smaller output files too.
-- **72 seconds down to 23 seconds** on the 482 MB working board.
+- **72 seconds down to 23 seconds** when processing a 482 MB PDF.
 
 Neon ran its first benchmark in native Python, so I also had it re-run the numbers inside the actual Pyodide WebAssembly runtime to make sure the speedup held up in the browser.
 
