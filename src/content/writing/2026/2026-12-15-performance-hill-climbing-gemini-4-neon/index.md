@@ -34,7 +34,7 @@ I like to test new models by playing with them on real work instead of relying o
 
 [PixelPress](/projects/pixelpress) is my privacy-first PDF compressor for sensitive documents. Instead of uploading files to a cloud service, it shrinks PDFs entirely inside your browser using a Web Worker running [Pyodide](https://pyodide.org/) (Python in WebAssembly), [PyMuPDF](https://pymupdf.readthedocs.io/), [Pillow](https://python-pillow.org/), and optional [Tesseract OCR](https://github.com/tesseract-ocr/tesseract). That keeps documents on your device, though it also means all the compression runs on the user's own computer rather than a powerful cloud server.
 
-I already had PixelPress handling heavy exports reliably, including a 5-slide deck over 60 MB, a 16-page presentation over 140 MB with 94 images, and a 482 MB PDF with 205 embedded images. While compression works, big files take a long time to process. So I leaned straight into the "dream big" prompt:
+I already had PixelPress handling heavy PDFs reliably, from 60 MB decks all the way up to a 482 MB PDF. While compression works, big files take a long time to process. So I leaned straight into the "dream big" prompt:
 
 > are there other sort of optimisations that one can make for speed? think big and dream big - i want to aim for a 50% improvement in speed. i believe this can be done and you should try to do so too.
 
@@ -75,20 +75,19 @@ Once it had permission to delete code and a benchmark to chase, Neon made much b
 - **Replaced `diff-dom` with a custom updater.** Neon swapped the general-purpose diffing library for its own 132-line updater that changes only what moved on screen while keeping rendered Mermaid diagrams, live HTML iframes, and copy-button states intact.
 - **Removed the duplicate parser.** Instead of maintaining two separate markdown parsers, Neon merged them into one shared `markdown-it` instance that turns math formatting on only when a reply needs it.
 - **Loaded code highlighting lazily.** Pure-prose replies load no highlighting rules at all, only common languages load by default, and giant pasted or minified code blocks skip instant highlighting so they never freeze the tab.
-- **Switched to incremental streaming.** Completed paragraphs and code blocks are left untouched once finished, long streaming code blocks append new lines in chunks instead of redrawing from scratch, and plain prose and streaming tables update far more cheaply.
 - **Simplified toolbar buttons.** Neon replaced heavy mini Vue components used for button tooltips with inline SVG icons and pure CSS tooltips, cutting memory leaks while making toolbar buttons usable right away.
 
-Because Neon had replaced a well-tested library (`diff-dom`) with custom code and benchmarked it in Node rather than a real browser, I chose to invest in a much heavier test pass before shipping. Using Claude Opus 5.5 to help generate differential tests comparing streamed output against a full final render caught a handful of subtle edge cases, including a Mermaid diagram bug and a trailing-whitespace prose glitch, all quick to fix without touching Neon's core design.
+Because Neon had replaced a well-tested library (`diff-dom`) with custom code and benchmarked it in Node rather than a real browser, I chose to invest in a much heavier test pass before shipping. I brought in Claude Opus 5.5 to help build a differential test suite, comparing streamed output against a full final render across hundreds of cases. That caught a handful of subtle edge cases, including a Mermaid diagram bug and a trailing-whitespace prose glitch, and every one of them was easy to fix without reworking Neon's approach.
 
 ## What I walked away thinking about
 
-Putting Gemini 4 Neon through two stubborn performance problems left me with four practical lessons:
+Putting Gemini 4 Neon through two real performance bottlenecks left me with four practical lessons:
 
 - **Test new models without prejudice.** Reputation in AI lags reality by months. It was easy to write off Gemini 4 Neon based on earlier Gemini coding experiences or its mid-tier positioning. Watching Theo ignore the skepticism and put it on a hard problem first reminded me how much you miss if you judge a model by its last generation.
 - **Ambitious goals change what a model attempts.** Lauren Tan's point about "delusional" prompts played out almost word for word on PromptPal. Left to a normal refactor, Neon stayed cautious; once told to aim past 50% and delete code if needed, it replaced the bottleneck library with its own lightweight updater and cut CPU by over 90%.
-- **Hill-climbing only works if you check the ruler.** A machine-measurable benchmark stops an agent from settling on its first plausible idea, but you still have to verify that the benchmark matches reality. Pushing Neon out of native Python into real Pyodide WebAssembly, and remembering that PromptPal's Node benchmark was not a real browser, kept the numbers honest.
+- **Hill-climbing only works if you check the ruler.** A machine-measurable benchmark stops an agent from settling on its first plausible idea, but you still have to verify that the benchmark matches reality. Pushing Neon to benchmark PixelPress inside its actual browser runtime rather than native Python, and remembering that PromptPal's Node benchmark was not a real browser, kept the numbers honest.
 - **Replacing a tested library with your own code means you need more tests.** When a model swaps out a well-tested third-party library for custom, faster code, you inherit all the edge cases that library used to handle quietly. The good news is that LLMs can help you write much stronger tests afterwards too, so you get to keep the speed without shipping silent bugs.
 
-Gemini 4 Neon turned out to be genuinely solid and is now part of my daily arsenal of models. If there is a model family you have been ignoring because of how it felt two releases ago, hand it one stubborn problem from your own backlog and see what it does.
+Gemini 4 Neon turned out to be genuinely solid and is now part of my daily arsenal of models. If there is a model family you have been ignoring because of how it felt two releases ago, hand it one real problem from your own backlog and see what it does.
 
-The faster [PixelPress](https://pixelpress.jinnotgin.com/) is live now if you have a bloated PDF to shrink.
+The much faster [PixelPress](https://pixelpress.jinnotgin.com/) is live now. If you have a bloated PDF to shrink, go give it a spin!
