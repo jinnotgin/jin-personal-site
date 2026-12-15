@@ -73,7 +73,6 @@ That nudge shifted its whole approach. Neon built a reproducible Node benchmark 
 Once it had permission to delete code and a benchmark to chase, Neon made much bolder changes:
 
 - **Replaced `diff-dom` with a custom updater.** Neon swapped the general-purpose diffing library for its own 132-line updater that changes only what moved on screen while keeping rendered Mermaid diagrams, live HTML iframes, and copy-button states intact.
-- **Removed the duplicate parser.** Instead of maintaining two separate markdown parsers, Neon merged them into one shared `markdown-it` instance that turns math formatting on only when a reply needs it.
 - **Loaded code highlighting lazily.** Pure-prose replies load no highlighting rules at all, only common languages load by default, and giant pasted or minified code blocks skip instant highlighting so they never freeze the tab.
 - **Simplified toolbar buttons.** Neon replaced heavy mini Vue components used for button tooltips with inline SVG icons and pure CSS tooltips, cutting memory leaks while making toolbar buttons usable right away.
 
