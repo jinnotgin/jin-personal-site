@@ -56,13 +56,13 @@ Most of that speedup came from cutting wasted work on a single thread, even befo
 
 ## Test 2: Rewriting PromptPal's streaming markdown renderer
 
-The second test was on [PromptPal](/projects/promptpal), an internal generative AI app I built at work so colleagues can use LLMs on confidential project and customer material without breaking data residency rules. Because people use it for long technical answers, reports, and code generation, its streaming markdown renderer gets hammered all day. Over time, that renderer had grown into a slightly embarrassing 2,586-line component (`StreamingMarkdownRenderer.vue`), and it was visibly sluggish on long replies: as new text streamed in, it kept re-parsing and diffing the whole response from the start, duplicating parsers across chat bubbles, and bogging down on long code blocks.
+The second test was on [PromptPal](/projects/promptpal), an internal generative AI app I built at work so colleagues can use LLMs on confidential project and customer material without breaking data residency rules. Because people use it for long technical answers, reports, and code generation, its streaming markdown renderer gets hammered all day. Over time, that renderer had grown into a slightly embarrassing 2,586-line component (`StreamingMarkdownRenderer.vue`) as I kept piling on features: syntax-highlighted code blocks, tables, live HTML previews, Mermaid diagrams, and KaTeX math. On long replies, it was visibly sluggish, re-parsing and diffing the whole response as new text streamed in and bogging down on long code blocks.
 
 Here I set the hill-climbing target upfront in a fresh git worktree:
 
 > using a worktree, i want you to try your best to optimise the renderer. specially, lets target a 50% reduction in cpu usage and 50% reduction in memory for when rendering markdown live. ideally, improve the gating logic, so that for a code block that is very long, we wont have rendering problems too.
 
-What happened next showed the exact difference between an ordinary refactor prompt and a hill-climbing prompt. Neon's first plan was cautious: keep `diff-dom`, keep both markdown parsers, and keep highlighting code eagerly, just tidied up into shared instances. Right after approving the plan, I gave it a two-line nudge:
+What happened next showed the exact difference between an ordinary refactor prompt and a hill-climbing prompt. Neon's first plan was cautious: keep `diff-dom` and keep highlighting code eagerly, just tidied up into shared instances. Right after approving the plan, I gave it a two-line nudge:
 
 > please use performance evals and keep testing to see if you hit the performance targets. if you can exceed the performance targets, even better. be bold and explore. delete code if you need to... while maintaining functionality, that is.
 
