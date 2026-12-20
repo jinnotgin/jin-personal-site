@@ -210,14 +210,6 @@ onBeforeUnmount(() => {
 			</div>
 		</section>
 
-		<section class="built shell" aria-labelledby="built-title">
-			<div class="built-head">
-				<h2 id="built-title">Things I built that you can use</h2>
-				<RouterLink to="/tools" class="link">All tools →</RouterLink>
-			</div>
-			<AppRow />
-		</section>
-
 		<section ref="method" class="method shell" aria-labelledby="method-title">
 			<header class="method-head">
 				<h2 id="method-title" class="method-title">How I work</h2>
@@ -300,6 +292,14 @@ onBeforeUnmount(() => {
 					</div>
 				</li>
 			</ol>
+		</section>
+
+		<section class="built shell" aria-labelledby="built-title">
+			<div class="built-head">
+				<h2 id="built-title">Things I built that you can use</h2>
+				<RouterLink to="/tools" class="link">All tools →</RouterLink>
+			</div>
+			<AppRow />
 		</section>
 
 		<div class="shell home-rest">
@@ -600,8 +600,8 @@ onBeforeUnmount(() => {
 
 /* ---- Apps anyone can open, straight after the claim that I build ---- */
 .built {
-	padding-top: clamp(3rem, 6vw, 5rem);
-	padding-bottom: 0;
+	padding-top: 0;
+	padding-bottom: clamp(2rem, 6vw, 4.5rem);
 }
 .built-head {
 	display: flex;
