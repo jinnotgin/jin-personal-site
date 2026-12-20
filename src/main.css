@@ -305,6 +305,13 @@
     text-decoration-color: currentColor;
   }
 
+  /* App icons are square files; the corner is applied here so they match */
+  .app-icon {
+    display: block;
+    border-radius: 23%;
+    box-shadow: 0 0 0 1px oklch(0.302 0.038 158 / 0.12);
+  }
+
   /* Status pills — never color-alone, always a word */
   .status {
     display: inline-flex;

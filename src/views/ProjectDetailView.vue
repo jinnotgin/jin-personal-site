@@ -7,8 +7,10 @@ import PageSkeleton from '@/components/PageSkeleton.vue'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import { listProjects } from '@/lib/projectsIndex'
 import { getProject, readProjectCache } from '@/lib/projects'
+import { appBySlug } from '@/data/apps'
 import { threadById } from '@/data/threads'
 import { projectSeo, projectsIndexSeo } from '@/lib/seo'
+import { trackAppOpened } from '@/lib/trackApp'
 
 const route = useRoute()
 const projectSlug = computed(() => String(route.params.slug))
@@ -16,6 +18,8 @@ const { data: project, isLoading } = useCachedAsyncResource(projectSlug, readPro
 
 useHead(computed(() => (project.value ? projectSeo(project.value) : projectsIndexSeo())))
 const thread = computed(() => (project.value ? threadById(project.value.threads[0]!) : undefined))
+const app = computed(() => (project.value ? appBySlug(project.value.slug) : undefined))
+const sourceLink = computed(() => project.value?.links?.find((l) => l.label === 'GitHub'))
 const siblings = computed(() =>
 	project.value
 		? listProjects().filter(
@@ -49,9 +53,32 @@ function trackExternalLinkClick(label: string, href: string) {
 			</p>
 			<h1>{{ project.name }}</h1>
 			<p class="intent">{{ project.intent }}</p>
-			<p class="status" :class="`status--${project.status}`">
+			<div v-if="app" class="actions">
+				<a
+					:href="app.url"
+					target="_blank"
+					rel="noopener"
+					class="open-app"
+					@click="trackAppOpened(app, 'project')"
+				>
+					<img :src="app.icon" alt="" width="32" height="32" class="app-icon" />
+					Open {{ app.name }} ↗
+				</a>
+				<a
+					v-if="sourceLink"
+					:href="sourceLink.href"
+					target="_blank"
+					rel="noopener"
+					class="link"
+					@click="trackExternalLinkClick(sourceLink.label, sourceLink.href)"
+					>{{ sourceLink.label }} ↗</a
+				>
+				<RouterLink to="/tools" class="link">All tools</RouterLink>
+			</div>
+			<p v-else class="status" :class="`status--${project.status}`">
 				{{ project.status }}
 			</p>
+			<p v-if="app?.note" class="app-note">{{ app.note }}</p>
 		</header>
 
 		<div v-if="project.images?.length" class="project-images">
@@ -169,6 +196,37 @@ function trackExternalLinkClick(label: string, href: string) {
 	color: var(--color-ink-soft);
 	line-height: 1.4;
 }
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.9rem 1.4rem;
+}
+.open-app {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.7rem;
+	min-height: 48px;
+	padding: 0.45rem 1.1rem 0.45rem 0.55rem;
+	border-radius: var(--radius-md);
+	background: var(--color-moss-deep);
+	color: var(--color-paper);
+	font-weight: 600;
+	text-decoration: none;
+	transition: background 0.18s var(--ease-out-quint);
+}
+.open-app:hover {
+	background: var(--color-forest);
+}
+.open-app .app-icon {
+	width: 2rem;
+	height: 2rem;
+}
+.app-note {
+	margin: 0.75rem 0 0;
+	font-size: var(--text-sm);
+	color: var(--color-ink-soft);
+}
 .project-images {
 	margin-top: 2.4rem;
 	display: grid;
@@ -210,7 +268,8 @@ function trackExternalLinkClick(label: string, href: string) {
 	line-height: 1.6;
 	margin: 0;
 }
-.prose :deep(p + p) {
+.prose :deep(p + p),
+.prose :deep(ul + p) {
 	margin-top: 1em;
 }
 .prose :deep(.content-figure) {

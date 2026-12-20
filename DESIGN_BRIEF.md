@@ -43,7 +43,7 @@ Avoid generic portfolio hero sections, LinkedIn reformatted into cards, overblow
 
 The homepage should be an interactive but calm systems map of recurring threads:
 
-- Applied AI in practice: PromptPal, PromptPal Transcribe, Bifrost Claude caching plugin, RAG, agents, voice-model experiments, AI-assisted research, and prototyping work.
+- Applied AI in practice: PromptPal, shhsaid, Bifrost Claude caching plugin, RAG, agents, voice-model experiments, AI-assisted research, and prototyping work.
 - Public platforms: SkillsFuture Mid-Career Training Allowance, Student Learning Space, policy-to-product translation, public service delivery, and platform architecture.
 - Sensemaking tools: Skills Framework Explorer, Now In Singapore, CoinGossip, analytics, scraping, categorisation, trend detection, and social sentiment.
 - Commercial workflows: Relatus, JT Concierge, KPMG audit tooling, BMW Vantage, MINDEF purchase-order tracking, NCS deployment automation, and enterprise operational tools.

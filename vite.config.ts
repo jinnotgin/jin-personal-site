@@ -52,7 +52,7 @@ export default defineConfig({
       const writingSlugs = contentSlugs('writing')
 
       const skipPatterns = new Set([
-        '/tools',
+        '/projects/promptpal-transcribe',
         '/tools/:slug',
         '/workbench',
         '/workbench/:slug',

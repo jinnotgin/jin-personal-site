@@ -106,10 +106,19 @@ export function postSeo(post: Post) {
   })
 }
 
+export function toolsSeo() {
+  return seo({
+    title: 'Tools',
+    description: 'Small apps by Jin that you can open and use in your browser.',
+    path: '/tools',
+    image: { src: '/img/projects-vignette.webp', alt: 'Tools preview image' },
+  })
+}
+
 export function projectsIndexSeo() {
   return seo({
     title: 'Projects',
-    description: 'Projects and tools by Jin. Some you can try out directly; others are write-ups of work that cannot be demoed publicly.',
+    description: 'Projects by Jin, with write-ups of why each one existed and what was built.',
     path: '/projects',
     image: { src: '/img/projects-vignette.webp', alt: 'Projects preview image' },
   })

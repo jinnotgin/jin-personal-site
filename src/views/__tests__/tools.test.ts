@@ -1,0 +1,48 @@
+import { createHead } from '@unhead/vue/client'
+import { flushPromises, mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import { apps } from '@/data/apps'
+import { routes } from '@/router/routes'
+import ProjectDetailView from '@/views/ProjectDetailView.vue'
+import ToolsView from '@/views/ToolsView.vue'
+
+async function mountAt(component: object, path: string) {
+	const router = createRouter({ history: createMemoryHistory(), routes })
+	await router.push(path)
+	const wrapper = mount(component, { global: { plugins: [router, createHead()] } })
+	await flushPromises()
+	return wrapper
+}
+
+describe('ToolsView', () => {
+	it('links each app to the app itself and to its write-up', async () => {
+		const wrapper = await mountAt(ToolsView, '/tools')
+		const hrefs = wrapper.findAll('a').map((a) => a.attributes('href'))
+
+		for (const app of apps) {
+			expect(hrefs).toContain(app.url)
+			expect(hrefs).toContain(`/projects/${app.slug}`)
+		}
+	})
+})
+
+describe('ProjectDetailView', () => {
+	it('puts an open button in the header of a project with an app', async () => {
+		const wrapper = await mountAt(ProjectDetailView, '/projects/pixelpress')
+		await expect.poll(() => wrapper.find('.open-app').exists()).toBe(true)
+
+		expect(wrapper.get('.head .open-app').attributes('href')).toBe(
+			'https://pixelpress.jinnotgin.com/',
+		)
+		expect(wrapper.get('.open-app').text()).toContain('Open PixelPress')
+	})
+
+	it('shows no open button for internal work', async () => {
+		const wrapper = await mountAt(ProjectDetailView, '/projects/promptpal')
+		await expect.poll(() => wrapper.find('.head').exists()).toBe(true)
+
+		expect(wrapper.find('.open-app').exists()).toBe(false)
+	})
+})

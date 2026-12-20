@@ -773,7 +773,7 @@ onBeforeUnmount(() => {
 				</div>
 
 				<div v-if="trail.projects.length" class="trail-col">
-					<p class="col-title">Projects and tools</p>
+					<p class="col-title">Projects</p>
 					<ul>
 						<li v-for="p in projectPreview" :key="p.slug">
 							<RouterLink :to="`/projects/${p.slug}`" class="trail-link">

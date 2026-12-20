@@ -32,7 +32,7 @@ That gap is translation work that I do with AI tools. It starts with a public da
 
 Translation still needs direction. AI can write code quickly, explain APIs, suggest structures, generate tests, and point out likely bugs, but it does not know, on its own, what is worth building or where the boundary should sit. Clear intent gives it something useful to work against. Vague intent creates output that has to be untangled later.
 
-I saw this clearly when building a no-server, fully client-side transcription tool based on [NVIDIA Parakeet v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3). Managers in my company needed a private way to transcribe client-sensitive discussions, but the tool also had to be widely accessible. That created a hard boundary: browser-only, no cloud servers involved.
+I saw this clearly when building a no-server, fully client-side transcription tool based on [NVIDIA Parakeet v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3). It has since become [shhsaid](/projects/shhsaid). Managers in my company needed a private way to transcribe client-sensitive discussions, but the tool also had to be widely accessible. That created a hard boundary: browser-only, no cloud servers involved.
 
 ![Screenshot of PromptPal Transcribe, with timestamped, speaker-labeled text](./inline-2.jpg "PromptPal Transcribe: browser-only, no server, no data leaves the device")
 

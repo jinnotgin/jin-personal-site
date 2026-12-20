@@ -47,6 +47,11 @@ export const routes: RouteRecordRaw[] = [
 		meta: { title: 'Projects - Jin' },
 	},
 	{
+		// Renamed in October 2026. public/_redirects covers direct visits.
+		path: '/projects/promptpal-transcribe',
+		redirect: '/projects/shhsaid',
+	},
+	{
 		path: '/projects/:slug',
 		name: 'project',
 		component: () => import('@/views/ProjectDetailView.vue'),
@@ -54,7 +59,9 @@ export const routes: RouteRecordRaw[] = [
 	},
 	{
 		path: '/tools',
-		redirect: '/projects',
+		name: 'tools',
+		component: () => import('@/views/ToolsView.vue'),
+		meta: { title: 'Tools - Jin' },
 	},
 	{
 		path: '/tools/:slug',

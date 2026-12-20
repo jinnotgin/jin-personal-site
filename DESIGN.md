@@ -175,7 +175,7 @@ This system is flat by default. Depth is conveyed through tonal paper shifts, ha
 ### Buttons
 
 - **Shape:** Small, precise corners (6px for menu and utility buttons; circular dots only for map nodes and status indicators).
-- **Primary:** There is no loud marketing CTA button in the current system. Actions are usually text links, route links, row links, or map nodes.
+- **Primary:** There is no loud marketing CTA button in the current system. Actions are usually text links, route links, row links, or map nodes. The one filled button is "Open <app>" on a project page whose app anyone can use.
 - **Hover / Focus:** Hover changes color or background quietly; focus uses a 2px moss outline with 3px offset.
 - **Secondary / Ghost / Tertiary:** Ghost controls are plain paper with a hairline border, compact padding, and inherited type.
 
@@ -211,6 +211,10 @@ The map is the signature component. On wide screens it uses a central identity n
 ### Workbench Rows
 
 Workbench lists are rows, not cards. Each row carries project name, intent, status, and year in a compact grid. Hover uses sage wash and deep moss on the project title.
+
+### Tools Page
+
+`/tools` is a launcher for apps anyone can open, written from the visitor's side: "I want to…" followed by one large line per app. One stage beside the list shows the app being considered, in that app's own colour with its real screen. Only one app colour fills the stage at a time, which is what keeps the page lively without crowding it. On narrow screens each app carries its own panel. Projects explains the work; Tools is for using it. Apps are listed in `src/data/apps.ts`, and each needs a matching project, an icon and a screenshot.
 
 ### Long-Form Prose
 

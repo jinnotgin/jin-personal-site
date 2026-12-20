@@ -2,6 +2,7 @@
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import posthog from 'posthog-js'
+import AppRow from '@/components/AppRow.vue'
 import ConstellationMap from '@/components/ConstellationMap.vue'
 import { homeLatestPosts, formatDate } from '@/lib/homeWriting'
 import { listProjects, byMostRecentProject } from '@/lib/projectsIndex'
@@ -207,6 +208,14 @@ onBeforeUnmount(() => {
 					</figure>
 				</div>
 			</div>
+		</section>
+
+		<section class="built shell" aria-labelledby="built-title">
+			<div class="built-head">
+				<h2 id="built-title">Things I built that you can use</h2>
+				<RouterLink to="/tools" class="link">All tools →</RouterLink>
+			</div>
+			<AppRow />
 		</section>
 
 		<section ref="method" class="method shell" aria-labelledby="method-title">
@@ -587,6 +596,26 @@ onBeforeUnmount(() => {
 		transform: none;
 		transition: none;
 	}
+}
+
+/* ---- Apps anyone can open, straight after the claim that I build ---- */
+.built {
+	padding-top: clamp(3rem, 6vw, 5rem);
+	padding-bottom: 0;
+}
+.built-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+}
+.built-head h2 {
+	font-family: var(--font-display);
+	font-size: var(--text-2xl);
+}
+.built-head .link {
+	white-space: nowrap;
 }
 
 /* ---- How I actually work: compact setup, then the builder loop ---- */

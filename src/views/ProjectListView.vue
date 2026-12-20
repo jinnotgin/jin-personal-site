@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useHead } from '@unhead/vue'
 import posthog from 'posthog-js'
+import { appBySlug, apps } from '@/data/apps'
 import { threads } from '@/data/threads'
 import { listProjects, byMostRecentProject, projectsByThread } from '@/lib/projectsIndex'
 import { projectsIndexSeo } from '@/lib/seo'
@@ -26,10 +27,7 @@ const groups = computed(() =>
 		.filter((g) => g.items.length),
 )
 
-const counts = computed(() => {
-	const all = listProjects()
-	return { total: all.length, active: all.filter((p) => p.status === 'active').length }
-})
+const total = listProjects().length
 </script>
 
 <template>
@@ -37,10 +35,10 @@ const counts = computed(() => {
 		<div class="banner" aria-hidden="true"></div>
 
 		<header class="page-head">
-			<h1>Projects and tools</h1>
+			<h1>Projects</h1>
 			<p class="lede">
-				{{ counts.total }} projects, {{ counts.active }} active. Some you can try out directly;
-				others are write-ups of work I can’t demo publicly.
+				{{ total }} projects, with notes on why each one existed and what I built. You can open
+				{{ apps.length }} of them from <RouterLink to="/tools" class="link">Tools</RouterLink>.
 			</p>
 		</header>
 
@@ -61,7 +59,9 @@ const counts = computed(() => {
 							<span class="row-name">{{ p.name }}</span>
 							<span class="row-intent">{{ p.intent }}</span>
 							<span class="row-meta">
-								<span class="status" :class="`status--${p.status}`">{{ p.status }}</span>
+								<span class="status" :class="`status--${p.status}`">{{
+									appBySlug(p.slug) ? 'live app' : p.status
+								}}</span>
 								<span class="row-year">{{ p.year }}</span>
 							</span>
 						</RouterLink>

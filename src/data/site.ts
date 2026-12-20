@@ -19,8 +19,8 @@ export const site = {
 }
 
 export const nav = [
-	{ to: '/', label: 'About' },
 	{ to: '/writing', label: 'Writing' },
+	{ to: '/tools', label: 'Tools' },
 	{ to: '/projects', label: 'Projects' },
 	{ to: '/journey', label: 'Journey' },
 	{ to: '/shelf', label: 'Shelf' },
