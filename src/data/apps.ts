@@ -61,12 +61,13 @@ export const apps: App[] = [
 	{
 		slug: 'pinyin-k',
 		name: 'Pinyin K',
-		task: 'Sing Mandarin songs with pinyin lyrics',
-		want: 'sing in pinyin',
+		task: 'Read Mandarin lyrics with pinyin',
+		want: 'read Mandarin lyrics in pinyin',
 		url: 'https://pinyink.itsjin.com',
 		icon: '/img/apps/pinyin-k.svg',
 		color: '#c5fb6b',
 		shot: '/img/apps/shots/pinyin-k.webp',
+		note: 'Lyrics only. Play your music separately.',
 	},
 	{
 		slug: 'skills-framework-explorer',
