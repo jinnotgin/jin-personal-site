@@ -12,9 +12,9 @@ import { routes } from '@/router/routes'
 describe('apps', () => {
 	it('lists every app that can be opened', () => {
 		expect(apps.map((app) => app.slug)).toEqual([
+			'now-in-singapore',
 			'pixelpress',
 			'shhsaid',
-			'now-in-singapore',
 			'xiexie',
 			'pinyin-k',
 			'skills-framework-explorer',

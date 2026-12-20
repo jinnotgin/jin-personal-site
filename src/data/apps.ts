@@ -18,6 +18,16 @@ export interface App {
 /** Apps anyone can open today, in the order they are listed. */
 export const apps: App[] = [
 	{
+		slug: 'now-in-singapore',
+		name: 'Now In Singapore',
+		task: 'See what’s on this weekend',
+		want: 'find places to go this weekend',
+		url: 'https://nowinsg.com',
+		icon: '/img/apps/now-in-singapore.svg',
+		color: '#e85336',
+		shot: '/img/apps/shots/now-in-singapore.webp',
+	},
+	{
 		slug: 'pixelpress',
 		name: 'PixelPress',
 		task: 'Shrink a PDF without uploading it',
@@ -37,16 +47,6 @@ export const apps: App[] = [
 		color: '#2c2621',
 		shot: '/img/apps/shots/shhsaid.webp',
 		note: 'Best in Chrome on a computer',
-	},
-	{
-		slug: 'now-in-singapore',
-		name: 'Now In Singapore',
-		task: 'See what’s on this weekend',
-		want: 'find places to go this weekend',
-		url: 'https://nowinsg.com',
-		icon: '/img/apps/now-in-singapore.svg',
-		color: '#e85336',
-		shot: '/img/apps/shots/now-in-singapore.webp',
 	},
 	{
 		slug: 'xiexie',
