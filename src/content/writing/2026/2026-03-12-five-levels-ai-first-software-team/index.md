@@ -10,17 +10,17 @@ source: https://www.linkedin.com/pulse/five-levels-ai-first-software-team-jin-li
 ---
 ![Illustrated cover showing five levels of AI use in software teams](./cover.jpg)
 
-Much of the excitement around AI in software development has centered on a single question: *will AI replace developers?* But that question is too blunt. It skips over the interesting part: the gradual, uneven shifts in what teams and people will encounter.
+Much of the excitement around AI in software development has centred on a single question: *will AI replace developers?* But that question is too blunt. It skips over the interesting part: the gradual, uneven shifts in what teams and people will encounter.
 
-Like much of AI, the vision of “fully autonomous software teams” suffers from being too overhyped. People paint a picture of agents that write, test, deploy, and monitor entire systems while humans nap. While it's a compelling picture, its unlikely that’s how things will actually change.
+Like much of AI, the vision of “fully autonomous software teams” is overhyped. People paint a picture of agents that write, test, deploy, and monitor entire systems while humans nap. While it's a compelling picture, it's unlikely that's how things will actually change.
 
 It's more useful to build toward that vision in small, concrete steps: with each one defined not by what *AI can do*, but by what *humans can* **stop doing**:
 
 - **Level 1:** Eliminating grunt work - You *stop* typing the obvious.
-- **Level 2:** Persistent context - You *stop* re-teaching the AI on what it should already know.
-- **Level 3:** Descriptive prototyping - You *stop* documenting requirements, and start describing scenarios.
-- **Level 4:** Delegated building - You *stop* writing features, and start steering AI agents that do.
-- **Level 5:** Proactive surfacing - You *stop* initiating. The system suggests what to focus on, before you think to ask.
+- **Level 2:** Persistent context - You *stop* reteaching the AI what it should already know.
+- **Level 3:** Descriptive prototyping - You *stop* documenting requirements and start describing scenarios.
+- **Level 4:** Delegated building - You *stop* writing features and start steering AI agents that do.
+- **Level 5:** Proactive surfacing - You *stop* initiating. The system suggests what to focus on before you think to ask.
 
 ## Level 1: Eliminating grunt work
 
@@ -30,41 +30,41 @@ The system handles boilerplate. Autocomplete that actually understands your code
 
 The system isn't making decisions. It's just doing the mechanical work you'd have done anyway (e.g. filling forms, writing the query, scaffolding the test) so you can get to the thinking faster.
 
-"Show me all orders from the last 24 hours where payment succeeded but shipment wasn't created."
+"Show me all orders from the last 24 hours where payment succeeded but a shipment wasn't created."
 
-Most teams are already working towards here. The gains are real but modest. You're still deciding everything. You're just typing less.
+Most teams are already working towards this level. The gains are real but modest. You're still deciding everything. You're just typing less.
 
 ## Level 2: Persistent context
 
-*You stop re-teaching the AI on what it should already know.*
+*You stop reteaching the AI what it should already know.*
 
 "What's the impact of adding a bulk-upload feature to the grants module?"
 
-The system already knows your architecture, your naming conventions, your test coverage patterns. It knows which modules are well-documented, and doesn't need you to describe the codebase before every task.
+The system already knows your architecture, your naming conventions, your test coverage patterns. It knows which modules are well documented and doesn't need you to describe the codebase before every task.
 
 You're still deciding what to build. But the analysis that used to require a senior developer's time (e.g. tracing dependencies, identifying conflicts, estimating ripple effects) now takes minutes instead of days.
 
-The hard part here isn't the technology. It's making the context accurate enough to trust. An agent that *confidently & incorrectly* tells you a change is isolated, especially when it touches a poorly-documented legacy module, can be worse than having no agent at all.
+The hard part here isn't the technology. It's making the context accurate enough to trust. An agent that *confidently & incorrectly* tells you a change is isolated, especially when it touches a poorly documented legacy module, can be worse than having no agent at all.
 
 ## Level 3: Descriptive prototyping
 
-*You stop documenting requirements, and start describing scenarios.*
+*You stop documenting requirements and start describing scenarios.*
 
-"I need an interactive prototype for a school enrollment flow. Parents should be able to select courses, see scheduling conflicts in real time, and submit a waitlist request. The design should feel lightweight with no dense forms."
+"I need an interactive prototype for a school enrolment flow. Parents should be able to select courses, see scheduling conflicts in real time, and submit a waitlist request. The design should feel lightweight with no dense forms."
 
-Instead of writing user stories, then wireframes, then getting feedback, then revising docs — you describe what you need, and an agent builds something clickable in code. Stakeholders react to something tangible. Feedback gets concrete: *"When I click here, I expected this to happen."*
+Instead of writing user stories, then wireframes, then getting feedback, then revising docs — you describe what you need, and an agent builds something clickable in code. Stakeholders react to something tangible. Feedback gets concrete: *"When I clicked here, I expected this to happen."*
 
-The code prototype becomes **the** specification. The requirements becomes a *derived* artifact, generated from the prototype itself.
+The code prototype becomes **the** specification. The requirements become a *derived* artefact, generated from the prototype itself.
 
 The AI derives meaning and truth from the UX patterns and existing function logic within the prototype. Annoyingly abstract requirements meetings become shorter, because there's something real to point at.
 
 ## Level 4: Delegated building
 
-You stop writing features, and start steering AI agents that do.
+You stop writing features and start steering AI agents that do.
 
-"Build the feature from the approved prototype with AI agents.
+"Build the feature from the approved prototype with AI agents."
 
-A developer picks up an AI-suitable assignment and directs a swarm of coding agents in parallel: describing intent, reviewing generated output, validating that what got built actually solves the problem. The raw implementation is drafted by agents. The judgment stays human. *Is this accurate? Is this the right trade-off? Will this break under load?*
+A developer picks up an AI-suitable assignment and directs a swarm of coding agents in parallel: describing intent, reviewing generated output, validating that what got built actually solves the problem. The raw implementation is drafted by agents. The judgement stays human. *Is this accurate? Is this the right trade-off? Will this break under load?*
 
 Code review becomes conversation review, because the prompt chain that led to the code carries half the context.
 
@@ -72,13 +72,13 @@ This is what most people mean today when they talk about AI-native teams. But it
 
 ## Level 5: Proactive surfacing
 
-You stop initiating. The system suggests what to focus on, before you think to ask.
+You stop initiating. The system suggests what to focus on before you think to ask.
 
 The AI notices that a dependency three modules deep has been updated in a way that conflicts with your current sprint's work. It surfaces a [zero-day vulnerability](https://www.axios.com/2026/02/05/anthropic-claude-opus-46-software-hunting) before standup. It drafts a recommended approach and identifies who on the team has the most context to review it.
 
-A client submits a change request. Before anyone triages it, the system has already mapped the impact (e.g. which modules, which requirements, which tests) and suggested whether this is a localized fix, a multi-sprint effort, or an architectural conversation.
+A client submits a change request. Before anyone triages it, the system has already mapped the impact (e.g. which modules, which requirements, which tests) and suggested whether this is a localised fix, a multi-sprint effort, or an architectural conversation.
 
-This is the most futuristic level, where the system acts on patterns it's learned from your team's history. The right things surface before you think to ask. (This is what new tools like OpenClaw, Perplexity Computer and Claude Cowork is aiming for.)
+This is the most futuristic level, where the system acts on patterns it's learned from your team's history. The right things surface before you think to ask. (This is what new tools like OpenClaw, Perplexity Computer and Claude Cowork are aiming for.)
 
 ## What sticks, and what doesn't
 
@@ -98,10 +98,10 @@ Before asking *"which level should we aim for?"*, the better question might be: 
 
 If this progression holds even roughly, a few things follow:
 
-- **The skill that matters most becomes judgment.** When anyone can generate code, the differentiator is knowing what to build, when to trust the output, and when to override it. The sharpest thinkers win, not the fastest typists.
+- **The skill that matters most becomes judgement.** When anyone can generate code, the differentiator is knowing what to build, when to trust the output, and when to override it. The sharpest thinkers win, not the fastest typists.
 - **Verification becomes a discipline, not a step.** AI-generated work reads correctly even when it isn't. Teams will need explicit practices (e.g. sampling, checklists, adversarial review) to catch what looks polished but is quietly wrong.
-- **Learning paths break.** Juniors traditionally build intuition by struggling through implementation. If agents handle the struggle, how do people develop the judgment to direct them? New apprenticeship models will be needed; ones where the skill being practiced is *reviewing and steering*, not just writing.
-- **New roles emerge in the space between.** The orchestration lead isn't a traditional tech lead. The prototyper isn't a traditional BA. As the time from idea-to-implementation gets compressed, new roles will emerge for this new environment where code gets cheaper but coordination gets harder.
+- **Learning paths break.** Juniors traditionally build intuition by struggling through implementation. If agents handle the struggle, how do people develop the judgement to direct them? We’ll need new apprenticeship models where juniors practise *reviewing and steering*, not just writing.
+- **New roles emerge in the space between.** The orchestration lead isn't a traditional tech lead. The prototyper isn't a traditional BA. As the time from idea to implementation gets compressed, new roles will emerge for this new environment where code gets cheaper but coordination gets harder.
 
 ## An invitation
 
