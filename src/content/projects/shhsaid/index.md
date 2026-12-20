@@ -12,11 +12,13 @@ images: [./shhsaid-transcript.png::shhsaid showing a timestamped transcript with
 
 ## Why it existed
 
-There are already many meeting transcription tools, and many of them are useful. The gap was privacy. Some meetings, interviews, and voice notes contain client-sensitive material, so turning speech into notes could not always depend on sending audio to a commercial cloud transcription service.
+I wanted private transcription to be as easy as opening a link. You should be able to transcribe a meeting without uploading the recording or installing an app.
 
 ## The friction it answered
 
-Most transcription tools send audio to cloud servers. That is fine for general use, but not for sensitive project discussions. The tool needed to be simple enough for managers to use, while keeping the audio processing local.
+Cloud services made transcription as simple as dropping in a file. But when the recording was a private conversation, I didn't want to upload it. A desktop app could keep the audio on my computer, but installing one felt like a lot of effort for a single transcript.
+
+Running the speech models in the browser let me keep the same drag-and-drop experience while the audio stayed on my device.
 
 ## What was built
 
