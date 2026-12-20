@@ -14,13 +14,13 @@ Much of the excitement around AI in software development has centered on a singl
 
 Like much of AI, the vision of “fully autonomous software teams” suffers from being too overhyped. People paint a picture of agents that write, test, deploy, and monitor entire systems while humans nap. While it's a compelling picture, its unlikely that’s how things will actually change.
 
-It's more useful to build toward that vision in small, concrete steps: with each one defined not by what *AI can do*, but by what *humans can***stop doing***:*
+It's more useful to build toward that vision in small, concrete steps: with each one defined not by what *AI can do*, but by what *humans can* **stop doing**:
 
-- **Level 1:**Eliminating grunt work - You *stop* typing the obvious.
-- **Level 2:**Persistent context - You *stop* re-teaching the AI on what it should already know.
-- **Level 3:**Descriptive prototyping - You *stop* documenting requirements, and start describing scenarios.
-- **Level 4:**Delegated building - You *stop* writing features, and start steering AI agents that do.
-- **Level 5:**Proactive surfacing - You *stop* initiating. The system suggests what to focus on, before you think to ask.
+- **Level 1:** Eliminating grunt work - You *stop* typing the obvious.
+- **Level 2:** Persistent context - You *stop* re-teaching the AI on what it should already know.
+- **Level 3:** Descriptive prototyping - You *stop* documenting requirements, and start describing scenarios.
+- **Level 4:** Delegated building - You *stop* writing features, and start steering AI agents that do.
+- **Level 5:** Proactive surfacing - You *stop* initiating. The system suggests what to focus on, before you think to ask.
 
 ## Level 1: Eliminating grunt work
 
