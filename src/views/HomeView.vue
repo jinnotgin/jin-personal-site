@@ -303,16 +303,6 @@ onBeforeUnmount(() => {
 		</section>
 
 		<div class="shell home-rest">
-			<section class="map-lead">
-				<h2>The threads I keep returning to</h2>
-				<p class="map-instruction">
-					<span class="map-instruction-mark" aria-hidden="true"></span>
-					Pick a thread to see the roles, writing, and projects connected to it.
-				</p>
-			</section>
-
-			<ConstellationMap />
-
 			<section class="latest">
 				<div class="latest-head">
 					<h2>Recent notes on what I’m learning</h2>
@@ -339,6 +329,16 @@ onBeforeUnmount(() => {
 					<RouterLink to="/writing" class="latest-more link">All writing →</RouterLink>
 				</div>
 			</section>
+
+			<section class="map-lead">
+				<h2>The threads I keep returning to</h2>
+				<p class="map-instruction">
+					<span class="map-instruction-mark" aria-hidden="true"></span>
+					Pick a thread to see the roles, writing, and projects connected to it.
+				</p>
+			</section>
+
+			<ConstellationMap />
 		</div>
 	</div>
 </template>
@@ -873,7 +873,6 @@ onBeforeUnmount(() => {
 }
 
 .latest {
-	margin-top: clamp(5rem, 12vw, 9.5rem);
 	padding-bottom: clamp(4rem, 9vw, 7rem);
 }
 .latest-head {
