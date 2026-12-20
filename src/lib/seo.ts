@@ -89,7 +89,7 @@ export function siteSeo(path = '/', info = buildInfo) {
 export function writingIndexSeo() {
   return seo({
     title: 'Writing',
-    description: 'Notes from my work on software, AI, and how teams deal with change.',
+    description: 'I write to understand what I’ve tried, what surprised me, and where I’ve changed my mind.',
     path: '/writing',
     image: { src: '/img/writing-vignette-v2.webp', alt: 'Writing preview image' },
   })

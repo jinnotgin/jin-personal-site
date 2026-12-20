@@ -110,9 +110,9 @@ watch([safePage, currentPage], ([safe, current]) => {
 		<div class="banner" aria-hidden="true"></div>
 
 		<header class="page-head">
-			<h1>Notes on building systems that have to keep working.</h1>
+			<h1>Thinking out loud</h1>
 			<p class="lede">
-				Notes from my work on software, AI, and how teams deal with change.
+				I write to understand what I’ve tried, what surprised me, and where I’ve changed my mind.
 			</p>
 		</header>
 
