@@ -12,7 +12,11 @@ images: [./gladden-today.png::Gladden Today page with three sample gratitude ent
 
 ## Why it existed
 
-Writing down three good things takes a minute or two. The harder part is coming back the next day. Gladden keeps the daily page small enough to finish, and gives you something to look back on.
+I sometimes find it hard to feel grateful. Listing what I'm grateful for helps, so I wanted somewhere to do it every day.
+
+Meditation is in there too. It has been immensely helpful to me in the past, but I don't always keep it up, and I wanted to get back to it.
+
+Gladden puts both on one small page, with something to look back on.
 
 ## What was built
 

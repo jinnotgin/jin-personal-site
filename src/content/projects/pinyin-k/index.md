@@ -12,9 +12,9 @@ images: [./pinyin-k-cover.png::Pinyin K cover showing 跟我一起唱 with pinyi
 
 ## Why it existed
 
-I can speak Chinese, but reading it takes me more effort. Karaoke doesn't wait for that: by the time I have worked out one character, the song is on the next line.
+My Chinese isn't great, and reading it takes me effort. That gets in the way when I want to sing a Mandarin song: by the time I have worked out one character, the song is on the next line.
 
-Pinyin K puts the pronunciation above each character, so you can keep up with the song.
+Pinyin K removes that barrier. It puts the pronunciation above each character, so I can just sing.
 
 ## What was built
 

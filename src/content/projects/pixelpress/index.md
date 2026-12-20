@@ -7,7 +7,7 @@ status: active
 intent: A privacy-first PDF compressor for sensitive documents, running entirely in your browser without sending them to a cloud service.
 stack: [React, TypeScript, Vite, WebAssembly, Pyodide, PyMuPDF, OPFS, Tesseract OCR]
 links: [Live tool::https://pixelpress.jinnotgin.com/, GitHub::https://github.com/jinnotgin/pixelpress-pdf-compressor]
-images: [./pixelpress-main.png::PixelPress compression queue showing an engineering blog export reduced by 59% and a research paper reduced by 1%.]
+images: [./pixelpress-main.png::PixelPress compression queue showing two exported PDFs made 82% and 81% smaller.]
 ---
 
 ## Why it existed
