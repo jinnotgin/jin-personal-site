@@ -4,7 +4,7 @@ name: Pinyin K
 thread: homegrown
 year: 2025–2026
 status: active
-intent: A Mandarin lyrics viewer with pinyin above each character. You play the music separately.
+intent: A Mandarin lyrics viewer with pinyin above each character.
 stack: [Vue 3, TypeScript, pinyin-pro, OpenCC, LRCLIB, IndexedDB, PWA]
 links: [Open Pinyin K::https://pinyink.itsjin.com, GitHub::https://github.com/jinnotgin/chinese-pinyin-karaoke]
 images: [./pinyin-k-cover.png::Pinyin K cover showing 跟我一起唱 with pinyin above each character over a city skyline., ./pinyin-k-player.png::Pinyin K showing Mandarin lyrics with pinyin above each character and the current line highlighted.]
