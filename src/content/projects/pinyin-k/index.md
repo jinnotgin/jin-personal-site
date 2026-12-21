@@ -18,7 +18,12 @@ Pinyin K removes that barrier. It puts the pronunciation above each character, s
 
 ## What was built
 
-You play the music separately, and Pinyin K follows along with the lyrics. Tap the line being sung to sync it, or nudge the timing by half a second.
+<video controls playsinline preload="metadata" poster="/media/pinyin-k/pinyin-k-poster.png" aria-label="Pinyin K promo video showing searching for a song in pinyin and singing along with synced lyrics">
+  <source src="/media/pinyin-k/pinyin-k-promo.mp4" type="video/mp4">
+  <a href="/media/pinyin-k/pinyin-k-promo.mp4">Watch the Pinyin K promo video</a>.
+</video>
+
+You play the music separately, and Pinyin K follows along with the lyrics. Tap the line being sung to sync it.
 
 - **Search the way you remember it:** type Chinese characters, pinyin, initials or a near miss. Both `longjuanfeng` and `ljf` find 龙卷风.
 - **Read it your way:** switch between Simplified and Traditional characters, and change the pinyin, text size and colours.
@@ -29,8 +34,8 @@ There is no account to create. Lyrics come from [LRCLIB](https://lrclib.net), an
 
 ## From an AI model to a dictionary
 
-The first version, in April 2025, could send lyrics to Gemini to add the pinyin, which meant bringing your own API key. I added local processing the same day.
+The first version, in April 2025, could send lyrics to Gemini to add the pinyin, which meant bringing your own API key.
 
-The 2026 rebuild drops the model. A pinyin dictionary of about 19 MB runs inside the browser and looks up whole phrases, because the right reading of a character often depends on the characters around it. It needs no API key, and it works without a connection once the app has loaded.
+The 2026 rebuild, a UI refresh built with [GPT 6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra/) since the 2025 version, drops the model altogether. A pinyin dictionary of about 19 MB runs inside the browser and looks up whole phrases, because the right reading of a character often depends on the characters around it. It needs no API key, and the output is completely deterministic: the same lyrics produce the same pinyin every time, with no model guesswork.
 
 To sing along, [open Pinyin K](https://pinyink.itsjin.com).
