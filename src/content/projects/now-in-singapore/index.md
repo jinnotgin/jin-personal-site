@@ -12,7 +12,7 @@ images: [./nowinsg-desktop.png::Now In Singapore desktop interface showing curat
 
 ## Why it existed
 
-People often say there is nothing to do in Singapore, but the real problem is that gigs, markets, exhibitions, and pop-ups are scattered across too many sites.
+People often say there is nothing to do in Singapore. A big part of that friction is simply that gigs, markets, exhibitions, and pop-ups are scattered across too many sites.
 
 ## The friction it answered
 
@@ -28,9 +28,9 @@ Finding weekend plans meant too much searching, too many open tabs, and too many
 Now In Singapore gathers what is on across the island, uses AI to summarise and categorise each listing, and puts everything into one feed you can scan in a minute.
 
 - **Scan fast, dig in when curious:** a compact mobile feed and desktop card grid, with swipeable photo galleries, official event links, tickets, and social accounts tucked into the detail view.
-- **Filter by time, mood, or map:** narrow listings by date, category, or keyword, or drop a radius pin on Singapore's [OneMap](https://www.onemap.gov.sg/) Grey tiles, which keep streets muted so event dots stay legible alongside coloured MRT lines.
+- **Filter by time, mood, or map:** narrow listings by date, category, or keyword, or drop a pin on the map to find what is happening nearby.
 - **Save a weekend shortlist:** star events as you browse to build a local shortlist in your browser with no account required; saved items clear themselves once their final day passes.
-- **Installable like an app:** works as a lightweight PWA on mobile and desktop, with custom Singapore-themed illustrations in the header.
+- **Installable like an app:** works as a lightweight PWA on mobile and desktop.
 
 It started in 2024 as a small scraper writing a flat JSON feed and has since grown into a persistent event and venue registry on Cloudflare D1 with richer links and photo galleries. If you are curious about the later refresh, I wrote about it in [Testing GPT 6.3 Astra by modernising an old project](/writing/modernising-now-in-singapore-gpt-6-3-astra).
 
