@@ -57,9 +57,9 @@ const active = ref(apps[0]?.slug)
 		</ul>
 
 		<p class="rest">
-			I built these and keep them running. They all open in your browser. PromptPal and my other
-			workplace tools aren’t open to the public, but you can
-			<RouterLink to="/projects" class="link">read about them in Projects</RouterLink>.
+			These are the public tools I built and keep running. For more of my work, including projects
+			that aren’t open to the public,
+			<RouterLink to="/projects" class="link">browse the Projects page</RouterLink>.
 		</p>
 	</div>
 </template>
