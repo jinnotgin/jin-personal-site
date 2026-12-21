@@ -20,7 +20,12 @@ Finding events meant too much searching, too many tabs, and too many raw listing
 
 ## What was built
 
-A responsive web app that gathers event information, uses AI to summarise and categorise it, then lets people filter by time period, location, and event type.
+<video controls playsinline preload="metadata" poster="/media/now-in-singapore/nowinsg-poster.png" aria-label="Now In Singapore promo video showing event browsing, details, saved shortlist, search, and desktop view">
+  <source src="/media/now-in-singapore/nowinsg-promo-landscape.mp4" type="video/mp4">
+  <a href="/media/now-in-singapore/nowinsg-promo-landscape.mp4">Watch the Now In Singapore promo video</a>.
+</video>
+
+A responsive web app that gathers event information, uses AI to summarise and categorise it, then lets people filter by time period, location, and event type. The promo reel above walks through browsing the feed, opening event details and photo galleries, saving a shortlist, and searching across mobile and desktop.
 
 ## What it left behind
 
