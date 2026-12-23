@@ -23,14 +23,14 @@ colors:
   home-ink: "#e8f0d6"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Bricolage Grotesque, Barlow, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(3.4rem, 1.6rem + 7.4vw, 8.5rem)"
     fontWeight: 800
     fontStretch: "75%"
     lineHeight: 0.9
     letterSpacing: "-0.025em"
   title:
-    fontFamily: "Bricolage Grotesque, Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Bricolage Grotesque, Barlow, ui-sans-serif, system-ui, sans-serif"
     fontSize: "clamp(2rem, 1.4rem + 2vw, 3.3rem)"
     fontWeight: 800
     fontStretch: "75%"
@@ -82,7 +82,8 @@ Pure white and pure black are not used in either world. Every pair must reach 4.
 
 - **Display** (`.display`): Bricolage Grotesque at its narrowest and heaviest. Page titles, project names, section headings.
 - **Title**: the same face, smaller, for post titles and roles.
-- **Body**: Hanken Grotesk, for interface text and long-form reading.
+- **Interface**: Barlow, for the menu, buttons, labels, and intro lines.
+- **Body**: Hanken Grotesk, for long-form reading (`--font-reading`).
 - **Notes**: Source Serif 4 italic, only for Jin's own reflective notes: article excerpts, quotes and the Shelf.
 - **Code**: monospace is for code only. It is not shorthand for "technical".
 

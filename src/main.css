@@ -9,8 +9,10 @@
 
 @layer theme {
   :root {
-    --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Bricolage Grotesque', 'Hanken Grotesk', ui-sans-serif, sans-serif;
+    --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+    /* Paragraphs meant to be read at length */
+    --font-reading: 'Hanken Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Barlow', ui-sans-serif, sans-serif;
     --font-serif: 'Source Serif 4', Iowan Old Style, Georgia, serif;
 
     /* Ground & ink — never pure white, never pure black */
@@ -406,6 +408,7 @@
   /* Long-form Markdown article styling */
   .prose {
     color: var(--color-ink);
+    font-family: var(--font-reading);
     font-size: clamp(1.04rem, 1rem + 0.2vw, 1.16rem);
     line-height: 1.74;
   }

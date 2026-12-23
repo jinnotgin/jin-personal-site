@@ -549,6 +549,7 @@ onBeforeUnmount(() => {
 	margin-top: 1.4rem;
 	max-width: 34ch;
 	font-size: var(--text-xl);
+	font-weight: 500;
 	line-height: 1.35;
 	text-wrap: pretty;
 }
@@ -589,7 +590,8 @@ onBeforeUnmount(() => {
 	font-weight: 600;
 }
 .hint {
-	max-width: 15rem;
+	max-width: 17rem;
+	font-size: 1.05rem;
 	margin-left: 0.8rem;
 	line-height: 1.35;
 }
