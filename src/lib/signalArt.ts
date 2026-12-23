@@ -176,6 +176,71 @@ function loadPortrait() {
 	img.src = '/img/jin-portrait-square-800.jpg'
 }
 
+/** What pops out of the Student Learning Space book: three pieces a page, centred on 0,0. */
+const LESSONS: ((c: Ctx) => void)[][] = [
+	// Something to watch, among the building blocks of a lesson.
+	[
+		(c) => box(c, -11.5, -11.5, 23, 23, 2, 1),
+		(c) => {
+			c.fillStyle = grey(1)
+			c.beginPath()
+			c.moveTo(-11, -17); c.lineTo(15, 0); c.lineTo(-11, 17)
+			c.fill()
+		},
+		(c) => disc(c, 0, 0, 12.5, 1),
+	],
+	// Science: a planet, a flask, a leaf.
+	[
+		(c) => {
+			disc(c, 0, 0, 11.5, 1)
+			for (const [w, v] of [[7.4, 0], [3.6, 1]] as const) {
+				c.strokeStyle = grey(v)
+				c.lineWidth = w
+				c.beginPath()
+				c.ellipse(0, 0, 17, 4, -0.4, -0.35, Math.PI + 0.35)
+				c.stroke()
+			}
+		},
+		(c) => {
+			box(c, -8, -18, 16, 5, 1.5, 1)
+			c.fillStyle = grey(1)
+			c.beginPath()
+			c.moveTo(-4.5, -14); c.lineTo(4.5, -14); c.lineTo(4.5, -5); c.lineTo(16, 15)
+			c.lineTo(-16, 15); c.lineTo(-4.5, -5)
+			c.fill()
+		},
+		(c) => {
+			c.fillStyle = grey(1)
+			c.beginPath()
+			c.moveTo(-11, 12)
+			c.quadraticCurveTo(-17, -12, 13, -14)
+			c.quadraticCurveTo(15, 14, -11, 12)
+			c.fill()
+			line(c, [[-13, 14], [4, -5]], 2.8, 0)
+		},
+	],
+	// Words and sums.
+	[
+		(c) => {
+			line(c, [[-9, 11], [0, -11], [9, 11]], 6, 1)
+			line(c, [[-5, 4.5], [5, 4.5]], 4.5, 1)
+		},
+		(c) => {
+			box(c, -16.5, -17, 33, 25, 6, 1)
+			c.fillStyle = grey(1)
+			c.beginPath()
+			c.moveTo(-11, 5); c.lineTo(3, 5); c.lineTo(-11, 17)
+			c.fill()
+			for (const x of [-8.5, 0, 8.5]) disc(c, x, -4.5, 2.8, 0)
+		},
+		(c) => {
+			box(c, -12, -3, 24, 6, 1, 1)
+			disc(c, 0, -10, 4, 1)
+			disc(c, 0, 10, 4, 1)
+		},
+	],
+]
+
 const arts: Record<string, Art> = {
 	jin(c) {
 		loadPortrait()
@@ -367,25 +432,48 @@ const arts: Record<string, Art> = {
 		}
 	},
 
-	// A page of the national textbook, turning.
+	// A pop-up book: every turn of the page opens another lesson.
 	'student-learning-space'(c, t) {
-		const page = (dir: number, v: number) => {
+		const PAGE = 3.8
+		const n = Math.floor(t / PAGE)
+		const at = t - n * PAGE
+		LESSONS[n % LESSONS.length]!.forEach((piece, i) => {
+			// Up one after another, then back in before the page turns. The first set is already on its way.
+			const up = ease((at + (n ? 0 : 0.45) - i * 0.22) * 2) * (1 - ease((at - 2.65 - i * 0.08) * 2.8))
+			if (up <= 0) return
+			c.save()
+			c.beginPath()
+			c.rect(0, 0, 100, 63)
+			c.clip()
+			c.translate([18, 50, 82][i]!, 82 - up * [54, 60, 54][i]! + Math.sin(t * 1.7 + i * 2) * 1.2)
+			c.rotate([-0.12, 0, 0.1][i]! + Math.sin(t * 1.3 + i) * 0.04)
+			piece(c)
+			c.restore()
+		})
+
+		/** One page. `d` runs from 1 on the right to -1 on the left; `lift` raises its outer edge. */
+		const page = (d: number, lift: number, grow: number, v: number) => {
+			const side = d < 0 ? -1 : 1
+			const inner = 50 + (2 - grow) * side
+			const outer = 52 * side + 47 * d - 50 * side + 50 + grow * side
+			const mid = inner + (outer - inner) * 0.4
 			c.fillStyle = grey(v)
 			c.beginPath()
-			c.moveTo(50, 30)
-			c.quadraticCurveTo(50 + 20 * dir, 19, 50 + 43 * dir, 26)
-			c.lineTo(50 + 43 * dir, 76)
-			c.quadraticCurveTo(50 + 20 * dir, 69, 50, 81)
+			c.moveTo(inner, 61 - grow)
+			c.quadraticCurveTo(mid, 49 - lift * 0.6 - grow, outer, 55 - lift - grow)
+			c.lineTo(outer, 88 - lift + grow)
+			c.quadraticCurveTo(mid, 82 - lift * 0.6 + grow, inner, 94 + grow)
 			c.fill()
-			for (let i = 0; i < 4; i++) {
-				line(c, [[50 + 9 * dir, 39 + i * 9.5], [50 + 36 * dir, 35 + i * 9.5]], 2, 0.05)
-			}
 		}
-		page(-1, 0.95)
-		page(1, 0.95)
-		const k = Math.cos(((t * 0.28) % 1) * Math.PI)
-		page(k, 0.62)
-		line(c, [[50, 30], [50, 82]], 1.4, 0)
+		for (const side of [-1, 1]) page(side, 0, 3, 0)
+		for (const side of [-1, 1]) page(side, 0, 0, 1)
+		const turn = ease((at - 2.95) / 0.85)
+		if (turn > 0 && turn < 1) {
+			const d = Math.cos(turn * Math.PI)
+			const lift = Math.sin(turn * Math.PI) * 24
+			page(d, lift, 3, 0)
+			page(d, lift, 0, 1)
+		}
 	},
 
 	// Hands on the wheel.
