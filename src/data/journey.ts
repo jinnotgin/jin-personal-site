@@ -99,7 +99,7 @@ export const journey: JourneyEntry[] = [
   {
     id: 'signals-and-research',
     marker: 'All along',
-    period: 'Jan 2012 – now',
+    period: '2011 – now',
     role: 'Personal projects in signals and research',
     org: 'Independent',
     summary:
