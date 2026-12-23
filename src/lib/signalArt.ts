@@ -89,6 +89,25 @@ const REST_OF_HIM = [
 	[0.31, 0.375], [0.345, 0.352],
 ]
 
+/** The shaved side above his ear, where skin shows through the hair. */
+const TEMPLE = [
+	[0.61, 0.29], [0.68, 0.3], [0.73, 0.36], [0.735, 0.5], [0.69, 0.5], [0.64, 0.45], [0.63, 0.37],
+]
+
+/** Fixed noise, 0–1: the same numbers always give the same answer. */
+function scatter(x: number, y: number): number {
+	const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
+	return n - Math.floor(n)
+}
+/** Soft, uneven patches, 0–1, about this many pixels across. */
+const PATCH = 26
+function blotch(x: number, y: number): number {
+	const [px, py] = [Math.floor(x / PATCH), Math.floor(y / PATCH)]
+	const [fx, fy] = [ease(x / PATCH - px), ease(y / PATCH - py)]
+	const row = (r: number) => scatter(px, r) + (scatter(px + 1, r) - scatter(px, r)) * fx
+	return ease((row(py) + (row(py + 1) - row(py)) * fy - 0.3) / 0.5)
+}
+
 let portrait: HTMLCanvasElement | null = null
 let portraitRequested = false
 const portraitWaiters = new Set<() => void>()
@@ -147,6 +166,10 @@ function loadPortrait() {
 		}
 		const person = cutOut([...CROWN, ...REST_OF_HIM])
 		const hair = cutOut([...CROWN, ...HAIRLINE])
+		const temple = blur(cutOut(TEMPLE), size, 9)
+		// The side is shaved, so there the skin darkens into hair instead of stopping.
+		const side = blur(temple, size, 15)
+		const faded = blur(hair, size, 30)
 		const depth = blur(person, size, 15)
 
 		const lum = new Float32Array(size * size)
@@ -158,12 +181,19 @@ function loadPortrait() {
 		for (let i = 0; i < lum.length; i++) {
 			// Compare each point with its surroundings, so eyes and smile survive the dots.
 			const skin = clamp((lum[i]! + (lum[i]! - blurred[i]!) * 1.5 - 0.12) * 1.02) ** 1.55
-			// Dark hair would vanish into a dark page, so stretch the little light it has:
-			// the shine across the top shows, and a faint edge holds the shape.
+			// Black hair, so only a trace of its shine shows, with a faint edge to hold the
+			// shape against the dark page and faint blotches to keep the dark from going flat.
 			const edge = clamp((0.97 - depth[i]!) * 2)
-			const shine = clamp((strands[i]! - 0.06) * 2.4 + (strands[i]! - blurred[i]!) * 1.5)
-			const lit = 0.05 + Math.min(shine, 0.26) * (1 - edge * 0.5) + edge * 0.06
-			const v = skin + (lit - skin) * hair[i]!
+			const tone = strands[i]! * (1 - temple[i]! * 0.68)
+			const grain = (lum[i]! - strands[i]!) * (1 - temple[i]! * 0.5)
+			const shine = Math.min(clamp((tone - 0.07) * 0.9 + grain), 0.06)
+			// The edge catches light only where the hair just inside it does.
+			const [x, y] = [i % size, Math.floor(i / size)]
+			const inside = Math.round(y + (0.35 * size - y) * 0.1) * size + Math.round(x + (0.56 * size - x) * 0.1)
+			const rim = 0.015 + clamp((strands[inside]! - 0.02) * 10) * 0.055
+			const lit = 0.01 + shine + blotch(x, y) * 0.035 + edge * rim
+			const cover = hair[i]! + (faded[i]! - hair[i]!) * clamp(side[i]! * 2.4)
+			const v = skin + (lit - skin) * cover
 			// He dissolves at the foot of the picture instead of ending in a straight cut.
 			const foot = 1 - ease((i / lum.length - 0.86) / 0.14)
 			d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v * person[i]! * foot * 255
