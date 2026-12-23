@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { apps } from '@/data/apps'
+import { headerTone } from '@/lib/chrome'
 import { routes } from '@/router/routes'
 import ProjectDetailView from '@/views/ProjectDetailView.vue'
 import ToolsView from '@/views/ToolsView.vue'
@@ -36,6 +37,18 @@ describe('ToolsView', () => {
 			expect(hrefs).toContain(app.url)
 			expect(hrefs).toContain(`/projects/${app.slug}`)
 		}
+	})
+
+	it('changes the picture, not the page or header colours, when an app is pointed at', async () => {
+		const wrapper = await mountAt(ToolsView, '/tools')
+		const before = wrapper.attributes('style')
+		const wants = wrapper.findAll('.want')
+		await wants[1]!.trigger('pointerenter')
+
+		expect(wants[1]!.classes()).toContain('active')
+		expect(wants[0]!.classes()).not.toContain('active')
+		expect(wrapper.attributes('style')).toBe(before)
+		expect(headerTone(wrapper.vm.$router.currentRoute.value)).toBeNull()
 	})
 })
 

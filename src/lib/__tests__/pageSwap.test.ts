@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { HOME_TONE, toneFor } from '@/data/tones'
-import { apps } from '@/data/apps'
 import { headerTone } from '@/lib/chrome'
 import { installPageSwap, pageLoading, pageReady, whenPageShown } from '@/lib/pageSwap'
 
@@ -12,7 +11,7 @@ const make = async () => {
 		history: createMemoryHistory(),
 		routes: [
 			{ path: '/', name: 'home', component: page },
-			{ path: '/tools', name: 'tools', component: page },
+			{ path: '/projects/:slug', name: 'project', component: page },
 			{ path: '/writing', name: 'writing', component: page },
 		],
 	})
@@ -26,15 +25,15 @@ describe('page swap', () => {
 
 	it('keeps the header in the old colours until the new page is ready', async () => {
 		const router = await make()
-		await router.push('/tools')
+		await router.push('/projects/pixelpress')
 		expect(headerTone(router.currentRoute.value)).toEqual(HOME_TONE)
 		pageReady()
-		expect(headerTone(router.currentRoute.value)).toEqual(toneFor(apps[0]!.slug))
+		expect(headerTone(router.currentRoute.value)).toEqual(toneFor('pixelpress'))
 	})
 
 	it('wears paper while a placeholder is showing', async () => {
 		const router = await make()
-		await router.push('/tools')
+		await router.push('/projects/pixelpress')
 		pageLoading()
 		expect(headerTone(router.currentRoute.value)).toBeNull()
 	})
@@ -50,7 +49,7 @@ describe('page swap', () => {
 
 	it('holds scrolling until the page has been swapped in', async () => {
 		const router = await make()
-		await router.push('/tools')
+		await router.push('/projects/pixelpress')
 		let shown = false
 		const waiting = whenPageShown(true).then(() => (shown = true))
 		await Promise.resolve()

@@ -1,28 +1,18 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { ref } from 'vue'
 import { useHead } from '@unhead/vue'
 import { apps } from '@/data/apps'
 import { toneFor } from '@/data/tones'
-import { chromeOverride } from '@/lib/chrome'
 import { toolsSeo } from '@/lib/seo'
 import { trackAppOpened } from '@/lib/trackApp'
 
 useHead(toolsSeo())
 
 const active = ref(apps[0]!.slug)
-const tone = computed(() => toneFor(active.value))
-
-/** The page and the header take the colours of the app being considered. */
-watch(active, () => {
-	chromeOverride.value = { ...tone.value, ease: true }
-})
-onBeforeUnmount(() => {
-	chromeOverride.value = null
-})
 </script>
 
 <template>
-	<div class="tools" :style="{ '--bg': tone.bg, '--ink': tone.ink }">
+	<div class="tools">
 		<header class="page-head">
 			<h1>I want to…</h1>
 		</header>
@@ -33,7 +23,7 @@ onBeforeUnmount(() => {
 				:key="app.slug"
 				class="want"
 				:class="{ active: active === app.slug }"
-				:style="{ '--app-bg': toneFor(app.slug).bg, '--app-ink': toneFor(app.slug).ink }"
+				:style="{ '--app-bg': toneFor(app.slug).bg }"
 				@pointerenter="active = app.slug"
 				@focusin="active = app.slug"
 			>
@@ -58,7 +48,7 @@ onBeforeUnmount(() => {
 				<p class="more">
 					<RouterLink
 						:to="`/projects/${app.slug}`"
-						class="making"
+						class="link"
 						:aria-label="`How I built ${app.name}`"
 						>How I built it</RouterLink
 					>
@@ -70,7 +60,7 @@ onBeforeUnmount(() => {
 		<p class="rest">
 			These are the public tools I built and keep running. For more of my work, including projects
 			that aren’t open to the public,
-			<RouterLink to="/projects" class="making">browse the Projects page</RouterLink>.
+			<RouterLink to="/projects" class="link">browse the Projects page</RouterLink>.
 		</p>
 	</div>
 </template>
@@ -78,21 +68,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .tools {
 	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
-	margin-bottom: calc(-1 * clamp(4rem, 9vw, 8rem));
-	background: var(--bg);
-	color: var(--ink);
-	transition:
-		background-color 0.45s var(--ease-out-quint),
-		color 0.45s var(--ease-out-quint);
-}
-.tools :focus-visible {
-	outline-color: currentColor;
 }
 .page-head {
 	margin-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
-}
-.page-head h1 {
-	color: inherit;
 }
 .wants {
 	position: relative;
@@ -126,6 +104,7 @@ onBeforeUnmount(() => {
 .name {
 	display: block;
 	margin-top: 0.6rem;
+	color: var(--color-ink-soft);
 	font-weight: 600;
 }
 .more {
@@ -134,11 +113,7 @@ onBeforeUnmount(() => {
 	gap: 0 1rem;
 	margin: 0.4rem 0 0 5.3rem;
 	font-size: var(--text-sm);
-}
-.making {
-	text-decoration: underline;
-	text-decoration-thickness: 2px;
-	text-underline-offset: 0.25em;
+	color: var(--color-ink-soft);
 }
 .stage {
 	position: absolute;
@@ -151,11 +126,14 @@ onBeforeUnmount(() => {
 	height: min(42rem, 100svh - var(--header-height) - 3rem);
 	min-height: 22rem;
 	overflow: hidden;
-	border: 3px solid var(--app-ink);
+	background: var(--app-bg);
 }
 .shot {
-	width: 100%;
-	height: 100%;
+	position: absolute;
+	top: 11%;
+	left: 11%;
+	width: calc(89% + 1px);
+	height: 89%;
 	object-fit: cover;
 	object-position: left top;
 }
@@ -176,29 +154,26 @@ onBeforeUnmount(() => {
 		clip-path: inset(0);
 		transition: clip-path 0.45s var(--ease-out-quint);
 	}
-	.active .line {
+	.words {
+		transition: opacity 0.2s var(--ease-out-quint);
+	}
+	.wants:has(.want:hover, .want:focus-within) .want:not(.active) .words {
+		opacity: 0.6;
+	}
+	.open:is(:hover, :focus-visible) .line {
 		text-decoration: underline;
 		text-decoration-thickness: 0.07em;
 		text-underline-offset: 0.09em;
 	}
 }
 
-/* Without room for a stage, each app fills the width in its own colours. */
+/* Without room for a stage, each app brings its own. */
 @media (max-width: 860px) {
-	.tools {
-		padding: 0;
-	}
-	.page-head {
-		margin: 0;
-		padding: 2rem 1.25rem 0;
-	}
 	.wants {
 		padding: 0;
 	}
 	.want {
-		padding: 1.75rem 1.25rem 2.5rem;
-		background: var(--app-bg);
-		color: var(--app-ink);
+		padding: 1rem 0 2.25rem;
 	}
 	.open {
 		flex-wrap: wrap;
@@ -223,22 +198,16 @@ onBeforeUnmount(() => {
 		margin-top: 0.8rem;
 		margin-left: 5.1rem;
 	}
-	.rest {
-		padding: 2.5rem 1.25rem 3rem;
-		background: var(--color-paper);
-		color: var(--color-ink);
-	}
 }
 @media (prefers-reduced-motion: reduce) {
 	.active .panel,
-	.tools {
+	.words {
 		transition: none;
 	}
 }
-@media (min-width: 861px) {
-	.rest {
-		margin-top: clamp(2.5rem, 5vw, 4rem);
-		max-width: 62ch;
-	}
+.rest {
+	margin-top: clamp(2.5rem, 5vw, 4rem);
+	max-width: 62ch;
+	color: var(--color-ink-soft);
 }
 </style>

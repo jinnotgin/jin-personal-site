@@ -75,7 +75,7 @@ Every surface belongs to one of two worlds. Pure white and pure black are never 
 
 ### Signal surfaces
 
-Used for the homepage dial, project headers and tiles, Tools, Contact, 404, and the footer.
+Used for the homepage dial, project headers and tiles, the Tools picture panel, Contact, 404, and the footer.
 
 - **Strictly two colours:** one ground and one ink. Text, dots, rules, and buttons all use the ink—no tints, no third colour. Hierarchy comes from size and weight.
 - **Project pairs:** Each project owns a pair in `src/data/tones.ts`, drawn from how the project itself looks where possible.
@@ -84,7 +84,7 @@ Used for the homepage dial, project headers and tiles, Tools, Contact, 404, and 
 
 ### Reading surfaces
 
-Used for articles, the writing index, project write-ups, and Journey. Warm paper ground (`paper`) with green-tinted ink (`ink`).
+Used for articles, the writing index, project write-ups, Tools, and Journey. Warm paper ground (`paper`) with green-tinted ink (`ink`).
 
 - **Moss (`moss`, `moss-deep`):** Structure—list markers, quotes, focus outlines, active timeline bars, categories.
 - **River (`river`, `river-deep`):** Followable links only. Never decorative.
@@ -168,7 +168,7 @@ The homepage's closing list (`ThreadTrails.vue`) shows every project under its t
 
 ### Tools Page
 
-`/tools` is a visitor-framed launcher: *"I want to…"* followed by one large display line per public app. On desktop, hovering or focusing an item switches the page and header to that app's colour pair and reveals a sticky screenshot stage; on narrow screens (`≤ 860px`), each app gets its own full-width coloured panel. Apps live in `src/data/apps.ts` and each requires a matching active project, an icon, and a screenshot (`apps.test.ts`).
+`/tools` is a visitor-framed launcher: *"I want to…"* followed by one large display line per public app. The page and header stay on paper; colour lives only in the picture panel, where a screenshot sits inset on the app's ground colour. On desktop, hovering or focusing an item wipes its panel into a sticky stage beside the list and dims the other items; on narrow screens (`≤ 860px`), each app has its own panel above its words. Apps live in `src/data/apps.ts` and each requires a matching active project, an icon, and a screenshot (`apps.test.ts`).
 
 ### Journey
 
