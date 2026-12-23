@@ -23,7 +23,7 @@ const moves = [
 	},
 	{
 		verb: 'Build',
-		signal: 0.76,
+		signal: 0.68,
 		text: 'I build working tools and prototypes to see what actually changes.',
 	},
 	{
