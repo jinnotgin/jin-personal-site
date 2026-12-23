@@ -1,0 +1,195 @@
+import { flushPromises, mount, type VueWrapper } from '@vue/test-utils'
+import posthog from 'posthog-js'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import SignalReceiver from '@/components/SignalReceiver.vue'
+import { lastTuned } from '@/lib/lastTuned'
+import { HOME_STATION, stations } from '@/lib/tuner'
+
+vi.mock('posthog-js', () => ({ default: { capture: vi.fn<() => void>() } }))
+vi.mock('@/lib/halftone', () => ({ Halftone: { create: () => null } }))
+vi.mock('@/lib/signalArt', () => ({
+	paintArt: () => {},
+	whenPortraitReady: () => () => {},
+	STILL_TIME: 1,
+}))
+
+class Observer {
+	observe() {}
+	disconnect() {}
+}
+
+let look: (inView: boolean) => void
+class Sight extends Observer {
+	constructor(tell: (entries: unknown[]) => void) {
+		super()
+		look = (inView) => tell([{ isIntersecting: inView, intersectionRatio: inView ? 1 : 0 }])
+	}
+	override observe() {
+		look(true)
+	}
+}
+
+let wrapper: VueWrapper
+
+function open(reduced: boolean) {
+	vi.stubGlobal('matchMedia', () => ({ matches: reduced }))
+	wrapper = mount(SignalReceiver, {
+		global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
+	})
+}
+
+async function pass(ms: number) {
+	await vi.advanceTimersByTimeAsync(ms)
+	await flushPromises()
+}
+
+const dial = () => Number(wrapper.get('[role=slider]').attributes('aria-valuenow'))
+
+beforeEach(() => {
+	vi.useFakeTimers()
+	vi.stubGlobal('ResizeObserver', Observer)
+	vi.stubGlobal('IntersectionObserver', Sight)
+	lastTuned.index = null
+	sessionStorage.clear()
+	vi.mocked(posthog.capture).mockClear()
+})
+
+afterEach(() => {
+	wrapper.unmount()
+	vi.useRealTimers()
+	vi.unstubAllGlobals()
+})
+
+describe('scanning', () => {
+	it('steps back through projects and can be paused', async () => {
+		open(true)
+		const scan = wrapper.get('.scan')
+		expect(scan.text()).toBe('Scan')
+		await scan.trigger('click')
+		await pass(0)
+		expect(scan.text()).toBe('Pause')
+		expect(dial()).toBe(HOME_STATION - 1)
+		await pass(5100)
+		expect(dial()).toBe(HOME_STATION - 2)
+		await scan.trigger('click')
+		await pass(12000)
+		expect(dial()).toBe(HOME_STATION - 2)
+	})
+
+	it('waits while the project is pointed at or focused', async () => {
+		open(true)
+		await wrapper.get('.scan').trigger('click')
+		await pass(0)
+		const readout = wrapper.get('.readout')
+		await readout.trigger('mouseenter')
+		await pass(12000)
+		expect(dial()).toBe(HOME_STATION - 1)
+		await readout.trigger('focusin')
+		await readout.trigger('mouseleave')
+		await pass(12000)
+		expect(dial()).toBe(HOME_STATION - 1)
+		await readout.trigger('focusout')
+		await pass(5100)
+		expect(dial()).toBe(HOME_STATION - 2)
+	})
+
+	it('reports what the visitor did, not which control was drawn', async () => {
+		open(true)
+		await wrapper.get('.scan').trigger('click')
+		expect(posthog.capture).toHaveBeenCalledWith('project_autoplay_started')
+		await wrapper.get('[aria-label="Older project"]').trigger('click')
+		expect(posthog.capture).toHaveBeenLastCalledWith('project_browsed', {
+			project_slug: stations[HOME_STATION - 2]!.slug,
+			project_name: stations[HOME_STATION - 2]!.name,
+			method: 'buttons',
+		})
+	})
+})
+
+describe('the opening nudge', () => {
+	const steady = () => wrapper.get('.receiver').attributes('style') ?? ''
+
+	it('slips towards the last project once, then settles with the headline steady', async () => {
+		open(false)
+		await pass(3400)
+		expect(wrapper.get('.invite').text()).toBe(stations[HOME_STATION - 1]!.name)
+		expect(steady()).not.toContain('--needle: 100.000%')
+		expect(steady()).toContain('--text-signal: 1.000')
+		await pass(4000)
+		expect(steady()).toContain('--needle: 100')
+		expect(dial()).toBe(HOME_STATION)
+		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+		wrapper.unmount()
+		open(false)
+		await pass(3400)
+		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+	})
+
+	it('never happens after input, or with reduced motion', async () => {
+		open(false)
+		await wrapper.get('.receiver').trigger('pointerdown')
+		await pass(3400)
+		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+		wrapper.unmount()
+		sessionStorage.clear()
+		open(true)
+		await pass(3400)
+		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+	})
+
+	it('waits for a visitor who scrolled past to come back', async () => {
+		open(false)
+		await pass(1000)
+		look(false)
+		await pass(5000)
+		look(true)
+		await pass(3400)
+		expect(wrapper.get('.invite').text()).toBe(stations[HOME_STATION - 1]!.name)
+	})
+
+	it('drops the invitation once the dial has been used', async () => {
+		open(true)
+		await wrapper.get('[role=slider]').trigger('keydown', { key: 'ArrowLeft' })
+		expect(wrapper.find('.invite').exists()).toBe(false)
+	})
+})
+
+describe('touching the dial', () => {
+	const touch = (type: string, clientX: number) => {
+		const event = new MouseEvent(type, { clientX, bubbles: true })
+		Object.assign(event, { pointerId: 1, pointerType: 'touch' })
+		wrapper.get('[role=slider]').element.dispatchEvent(event)
+		return flushPromises()
+	}
+
+	beforeEach(async () => {
+		open(true)
+		// Vue ignores events from the same millisecond a listener was attached.
+		await pass(10)
+		wrapper.get('.scale').element.getBoundingClientRect = () =>
+			({ left: 0, width: HOME_STATION * 10 }) as DOMRect
+		wrapper.get('[role=slider]').element.setPointerCapture = () => {}
+	})
+
+	it('leaves the project alone when the page is scrolled from it', async () => {
+		await touch('pointerdown', 50)
+		await touch('pointermove', 52)
+		await touch('pointercancel', 52)
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+		expect(posthog.capture).not.toHaveBeenCalled()
+	})
+
+	it('still tunes by tap and by sideways drag', async () => {
+		await touch('pointerdown', 50)
+		await touch('pointerup', 50)
+		await pass(0)
+		expect(dial()).toBe(5)
+		await touch('pointerdown', 50)
+		await touch('pointermove', 80)
+		await touch('pointerup', 80)
+		await pass(0)
+		expect(dial()).toBe(8)
+	})
+})

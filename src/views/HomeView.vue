@@ -42,7 +42,7 @@ function trackHomePostClick(slug: string, title: string) {
 	<div class="home">
 		<SignalReceiver :focus="FOCUS" />
 
-		<section class="band" aria-labelledby="moves-title">
+		<section class="band band--first" aria-labelledby="moves-title">
 			<div class="band-head">
 				<h2 id="moves-title" class="display">How I work</h2>
 			</div>
@@ -180,6 +180,10 @@ function trackHomePostClick(slug: string, title: string) {
 }
 
 @media (max-width: 760px) {
+	/* The heading shows under the receiver before any scrolling. */
+	.band--first {
+		padding-top: 1.75rem;
+	}
 	.moves,
 	.post {
 		grid-template-columns: 1fr;

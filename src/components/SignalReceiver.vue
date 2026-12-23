@@ -27,6 +27,14 @@ const isHome = computed(() => station.value === HOME_STATION)
 const scanning = ref(false)
 const sounding = ref(false)
 const peek = ref<number | null>(null)
+/** The pointer or keyboard is on the project being shown, so a scan waits. */
+const pointed = ref(false)
+const focused = ref(false)
+const held = computed(() => pointed.value || focused.value)
+/** How far through its stay on this station a scan is, 0 to 1. */
+const progress = ref(0)
+const used = ref(lastTuned.index !== null)
+const nudging = ref(false)
 
 const root = ref<HTMLElement | null>(null)
 const stage = ref<HTMLElement | null>(null)
@@ -39,7 +47,9 @@ const place = (i: number) => `${(i / HOME_STATION) * 100}%`
 const marks = stations.map((s, i) => ({
 	...s,
 	label: s.slug === 'jin' ? 'Now' : stations[i - 1]?.year === s.year ? '' : String(s.year),
-	major: s.slug === 'jin' || [2012, 2016, 2020, 2024].includes(s.year),
+	major:
+		s.slug === 'jin' ||
+		([2012, 2016, 2020, 2024].includes(s.year) && stations[i - 1]?.year !== s.year),
 }))
 
 /* ---- The set itself. Per-frame state stays out of Vue. ---- */
@@ -60,7 +70,10 @@ let bg: Rgb = toRgb(current.value.tone.bg)
 let ink: Rgb = toRgb(current.value.tone.ink)
 let quiet: [number, number, number, number] = [0, 0, 0, 0]
 const pointer = { x: 0, y: 0, strength: 0, wanted: 0 }
-let scanTimer: ReturnType<typeof setTimeout> | undefined
+let textSignal = 0
+let steady = false
+let scanTimer: ReturnType<typeof setInterval> | undefined
+let nudgeTimer: ReturnType<typeof setTimeout> | undefined
 const cleanups: (() => void)[] = []
 
 function measure() {
@@ -97,7 +110,9 @@ function render() {
 	const w = el.clientWidth
 	const h = el.clientHeight
 	const signal = Math.min(signalAt(position), warm)
-	el.style.setProperty('--signal', signal.toFixed(3))
+	// The words follow the signal, except during the nudge, when they stay put.
+	textSignal = steady ? 1 : Math.max(signal, reduced ? 0 : textSignal - 0.12)
+	el.style.setProperty('--text-signal', textSignal.toFixed(3))
 	el.style.setProperty('--needle', `${((needle / HOME_STATION) * 100).toFixed(3)}%`)
 	el.style.setProperty('--bg', toCss(bg))
 	el.style.setProperty('--ink', toCss(ink))
@@ -136,7 +151,14 @@ function frame(now: number) {
 	warm = Math.min(1, warm + dt / 1.3)
 	position = approach(position, target, dragging ? 16 : 6.5, dt)
 	if (Math.abs(position - target) < 0.004) position = target
-	needle = approach(needle, target, dragging ? 24 : 9, dt)
+	if (
+		steady &&
+		!nudging.value &&
+		(position === HOME_STATION || nearestStation(position) !== HOME_STATION)
+	)
+		steady = false
+	// In the nudge the knob travels further than the picture, which only starts to break up.
+	needle = approach(needle, nudging.value ? HOME_STATION - 0.7 : target, dragging ? 24 : 9, dt)
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
 	// Colour follows slowly, so sweeping the dial never strobes the page.
@@ -174,14 +196,19 @@ async function showStill() {
 	render()
 }
 
-function tuneTo(index: number, how: 'dial' | 'keys' | 'buttons' | 'swipe' | 'scan') {
+function tuneTo(index: number, how: 'drag' | 'keys' | 'buttons' | 'swipe' | 'scan') {
 	const to = nearestStation(index)
+	used.value = true
 	// From far away, arrive from the next station over instead of flashing through all of them.
 	if (Math.abs(to - position) > 1.3) position = to - Math.sign(to - position) * 1.3
 	target = to
 	if (how !== 'scan') {
 		stopScan()
-		posthog.capture('station_tuned', { station: stations[to]!.slug, how })
+		posthog.capture('project_browsed', {
+			project_slug: stations[to]!.slug,
+			project_name: stations[to]!.name,
+			method: how,
+		})
 	}
 	if (reduced) void showStill()
 }
@@ -189,6 +216,8 @@ function tuneTo(index: number, how: 'dial' | 'keys' | 'buttons' | 'swipe' | 'sca
 /* ---- Dragging the dial ---- */
 
 let dragging = false
+/** A finger is down but may be about to scroll the page, so nothing has moved yet. */
+let pressed: { x: number; from: number } | null = null
 
 function stationAt(clientX: number) {
 	const box = scale.value!.getBoundingClientRect()
@@ -197,13 +226,21 @@ function stationAt(clientX: number) {
 
 function onDialDown(e: PointerEvent) {
 	if (e.button) return
-	dragging = true
-	stopScan()
-	;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+	pressed = { x: e.clientX, from: nearestStation(target) }
+	if (e.pointerType !== 'mouse') return
+	startDrag(e)
 	onDialMove(e)
 }
 
+function startDrag(e: PointerEvent) {
+	dragging = true
+	used.value = true
+	stopScan()
+	;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+}
+
 function onDialMove(e: PointerEvent) {
+	if (pressed && !dragging && Math.abs(e.clientX - pressed.x) > 6) startDrag(e)
 	const at = stationAt(e.clientX)
 	peek.value = e.pointerType === 'mouse' || dragging ? nearestStation(at) : null
 	if (!dragging) return
@@ -218,10 +255,22 @@ function onDialMove(e: PointerEvent) {
 }
 
 function onDialUp(e: PointerEvent) {
-	if (!dragging) return
+	if (!pressed) return
+	pressed = null
 	dragging = false
 	if (e.pointerType !== 'mouse') peek.value = null
-	tuneTo(stationAt(e.clientX), 'dial')
+	tuneTo(stationAt(e.clientX), 'drag')
+}
+
+/** The browser took the touch to scroll the page: go back to where the dial was. */
+function onDialCancel() {
+	if (dragging && pressed) {
+		target = pressed.from
+		if (reduced) void showStill()
+	}
+	pressed = null
+	dragging = false
+	peek.value = null
 }
 
 function onKey(e: KeyboardEvent) {
@@ -287,24 +336,64 @@ function onStageCancel() {
 
 /* ---- Scan and sound ---- */
 
+const STAY = 5000
+const TICK = 100
+
 function stopScan() {
 	scanning.value = false
-	clearTimeout(scanTimer)
+	progress.value = 0
+	clearInterval(scanTimer)
 }
 
-function scanNext() {
-	scanTimer = setTimeout(() => {
-		if (onScreen) tuneTo(station.value === 0 ? HOME_STATION : station.value - 1, 'scan')
-		scanNext()
-	}, 3400)
+function scanOn() {
+	progress.value = 0
+	tuneTo(station.value === 0 ? HOME_STATION : station.value - 1, 'scan')
 }
 
 function toggleScan() {
 	if (scanning.value) return stopScan()
-	posthog.capture('tuner_scan_started')
+	posthog.capture('project_autoplay_started')
 	scanning.value = true
-	tuneTo(station.value === 0 ? HOME_STATION : station.value - 1, 'scan')
-	scanNext()
+	scanOn()
+	scanTimer = setInterval(() => {
+		if (!onScreen || held.value) return
+		progress.value += TICK / STAY
+		if (progress.value >= 0.999) scanOn()
+	}, TICK)
+}
+
+/* ---- The nudge: once per visit, the dial slips a little to show that it moves ---- */
+
+const NUDGED = 'dial-nudged'
+
+/** Runs whenever the receiver comes into view, so scrolling past does not use it up. */
+function planNudge() {
+	clearTimeout(nudgeTimer)
+	if (reduced || used.value || nudging.value) return
+	try {
+		if (sessionStorage.getItem(NUDGED)) return
+	} catch {
+		// Storage is blocked: nudge anyway.
+	}
+	nudgeTimer = setTimeout(() => {
+		if (document.hidden) return planNudge()
+		try {
+			sessionStorage.setItem(NUDGED, '1')
+		} catch {
+			// As above.
+		}
+		nudging.value = steady = true
+		target = HOME_STATION - 0.25
+		nudgeTimer = setTimeout(endNudge, 1500)
+	}, 2500)
+}
+
+/** Any input ends the nudge, or stops it from happening. */
+function endNudge() {
+	clearTimeout(nudgeTimer)
+	if (!nudging.value) return
+	nudging.value = false
+	target = HOME_STATION
 }
 
 async function toggleSound() {
@@ -333,12 +422,22 @@ onMounted(() => {
 	resize.observe(root.value!)
 	resize.observe(readout.value!)
 
-	const seen = new IntersectionObserver(([entry]) => {
-		onScreen = entry!.isIntersecting
-		last = performance.now()
-		if (!onScreen && sounding.value) void toggleSound()
-		wake()
-	})
+	let inView = false
+	const seen = new IntersectionObserver(
+		([entry]) => {
+			onScreen = entry!.isIntersecting
+			last = performance.now()
+			const mostly = onScreen && entry!.intersectionRatio >= 0.5
+			if (mostly !== inView) {
+				inView = mostly
+				if (inView) planNudge()
+				else endNudge()
+			}
+			if (!onScreen && sounding.value) void toggleSound()
+			wake()
+		},
+		{ threshold: [0, 0.5] },
+	)
 	seen.observe(root.value!)
 	cleanups.push(
 		() => resize.disconnect(),
@@ -357,6 +456,7 @@ onBeforeUnmount(() => {
 	cancelAnimationFrame(raf)
 	onScreen = false
 	stopScan()
+	clearTimeout(nudgeTimer)
 	sound?.close()
 	cleanups.forEach((fn) => fn())
 	chromeOverride.value = null
@@ -369,6 +469,8 @@ onBeforeUnmount(() => {
 		class="receiver"
 		:style="{ '--bg': HOME_TONE.bg, '--ink': HOME_TONE.ink }"
 		aria-label="Tune through Jin’s projects"
+		@pointerdown.capture="endNudge"
+		@keydown.capture="endNudge"
 	>
 		<canvas ref="canvas" class="field" aria-hidden="true"></canvas>
 
@@ -381,7 +483,15 @@ onBeforeUnmount(() => {
 			@pointercancel="onStageCancel"
 			@pointerleave="onStageLeave"
 		>
-			<div ref="readout" class="readout" :class="{ 'is-home': isHome }">
+			<div
+				ref="readout"
+				class="readout"
+				:class="{ 'is-home': isHome }"
+				@mouseenter="pointed = true"
+				@mouseleave="pointed = false"
+				@focusin="focused = true"
+				@focusout="focused = false"
+			>
 				<template v-if="isHome">
 					<p class="hello">Hi, I’m Jin.</p>
 					<h1 class="statement">I track early signals, then build to understand them.</h1>
@@ -414,71 +524,100 @@ onBeforeUnmount(() => {
 			</div>
 		</div>
 
-		<div class="controls">
-			<button type="button" class="scan" @click="toggleScan">
-				{{ scanning ? 'Stop' : 'Scan' }}
-			</button>
-			<button type="button" aria-label="Older project" @click="tuneTo(station - 1, 'buttons')">
-				←
-			</button>
-			<button type="button" aria-label="Newer project" @click="tuneTo(station + 1, 'buttons')">
-				→
-			</button>
-			<button
-				type="button"
-				aria-label="Sound"
-				:title="sounding ? 'Turn sound off' : 'Turn sound on'"
-				:aria-pressed="sounding"
-				@click="toggleSound"
-			>
-				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-					<path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor" />
-					<path
-						:d="sounding ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6a8.4 8.4 0 0 1 0 12' : 'M16 9.5l5 5M21 9.5l-5 5'"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-						stroke-linecap="square"
-					/>
-				</svg>
-			</button>
-			<p class="hint">Drag the dial or press Scan to go back through {{ HOME_STATION }} projects.</p>
-		</div>
+		<div class="deck">
+			<div class="controls">
+				<button type="button" class="scan" :style="{ '--progress': progress }" @click="toggleScan">
+					<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+						<path :d="scanning ? 'M5 4h5v16H5zM14 4h5v16h-5z' : 'M6 3.5v17L20.5 12z'" />
+					</svg>
+					<span class="scan-word">{{ scanning ? 'Pause' : 'Scan' }}</span>
+				</button>
+				<button
+					type="button"
+					class="step"
+					aria-label="Older project"
+					@click="tuneTo(station - 1, 'buttons')"
+				>
+					←
+				</button>
+				<button
+					type="button"
+					class="step"
+					aria-label="Newer project"
+					@click="tuneTo(station + 1, 'buttons')"
+				>
+					→
+				</button>
+				<button
+					type="button"
+					class="sound"
+					aria-label="Sound"
+					:title="sounding ? 'Turn sound off' : 'Turn sound on'"
+					:aria-pressed="sounding"
+					@click="toggleSound"
+				>
+					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+						<path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor" />
+						<path
+							:d="
+								sounding
+									? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6a8.4 8.4 0 0 1 0 12'
+									: 'M16 9.5l5 5M21 9.5l-5 5'
+							"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="square"
+						/>
+					</svg>
+				</button>
+			</div>
 
-		<div
-			class="dial"
-			role="slider"
-			tabindex="0"
-			aria-label="Project dial"
-			aria-valuemin="0"
-			:aria-valuemax="HOME_STATION"
-			:aria-valuenow="station"
-			:aria-valuetext="isHome ? 'Now: Jin' : `${current.name}, ${current.period}`"
-			@pointerdown="onDialDown"
-			@pointermove="onDialMove"
-			@pointerup="onDialUp"
-			@pointercancel="onDialUp"
-			@pointerleave="peek = null"
-			@keydown="onKey"
-		>
-			<div ref="scale" class="scale">
-				<span
-					v-for="(m, i) in marks"
-					:key="m.slug"
-					class="mark"
-					:class="{ 'has-app': m.app, 'is-major': m.major }"
-					:style="{ left: place(i) }"
-				>
-					<span v-if="m.label" class="year">{{ m.label }}</span>
-				</span>
-				<span
-					v-if="peek !== null && peek !== station"
-					class="peek"
-					:class="{ 'to-left': peek > HOME_STATION * 0.75, 'to-right': peek < HOME_STATION * 0.25 }"
-					:style="{ left: place(peek) }"
-					>{{ stations[peek]!.name }}</span
-				>
-				<span class="needle" aria-hidden="true"></span>
+			<div
+				class="dial"
+				role="slider"
+				tabindex="0"
+				aria-label="Project dial"
+				aria-valuemin="0"
+				:aria-valuemax="HOME_STATION"
+				:aria-valuenow="station"
+				:aria-valuetext="isHome ? 'Now: Jin' : `${current.name}, ${current.period}`"
+				@pointerdown="onDialDown"
+				@pointermove="onDialMove"
+				@pointerup="onDialUp"
+				@pointercancel="onDialCancel"
+				@pointerleave="peek = null"
+				@keydown="onKey"
+			>
+				<div ref="scale" class="scale">
+					<span
+						v-for="(m, i) in marks"
+						:key="m.slug"
+						class="mark"
+						:class="{ 'has-app': m.app, 'is-major': m.major }"
+						:style="{ left: place(i) }"
+					>
+						<span v-if="m.label" class="year">{{ m.label }}</span>
+					</span>
+					<span
+						v-if="peek !== null && peek !== station"
+						class="peek"
+						:class="{
+							'to-left': peek > HOME_STATION * 0.75,
+							'to-right': peek < HOME_STATION * 0.25,
+						}"
+						:style="{ left: place(peek) }"
+						>{{ stations[peek]!.name }}</span
+					>
+					<span
+						v-if="!used && peek === null"
+						class="invite"
+						:class="{ 'is-name': nudging }"
+						aria-hidden="true"
+						>{{ nudging ? stations[HOME_STATION - 1]!.name : '← Drag back through time' }}</span
+					>
+					<span class="needle" aria-hidden="true"></span>
+				</div>
 			</div>
 		</div>
 	</section>
@@ -486,7 +625,7 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .receiver {
-	--signal: 1;
+	--text-signal: 1;
 	--needle: 100%;
 	--gutter: clamp(1.25rem, 4vw, 3.5rem);
 	position: relative;
@@ -522,8 +661,8 @@ onBeforeUnmount(() => {
 }
 .readout {
 	width: min(47%, 44rem);
-	opacity: calc(0.02 + var(--signal) * 0.98);
-	transform: translateX(calc((1 - var(--signal)) * -1.2rem));
+	opacity: calc(0.02 + var(--text-signal) * 0.98);
+	transform: translateX(calc((1 - var(--text-signal)) * -1.2rem));
 	cursor: auto;
 }
 .hello {
@@ -589,12 +728,6 @@ onBeforeUnmount(() => {
 	font-size: var(--text-sm);
 	font-weight: 600;
 }
-.hint {
-	max-width: 17rem;
-	font-size: 1.05rem;
-	margin-left: 0.8rem;
-	line-height: 1.35;
-}
 .controls button {
 	min-width: 44px;
 	min-height: 44px;
@@ -602,7 +735,7 @@ onBeforeUnmount(() => {
 	background: var(--bg);
 	cursor: pointer;
 }
-.controls svg {
+.controls button:not(.scan) svg {
 	margin: 0 auto;
 }
 .controls button:hover {
@@ -611,11 +744,26 @@ onBeforeUnmount(() => {
 }
 /* The one filled button: the easiest way in. */
 .controls .scan {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
 	min-width: 8rem;
 	background: var(--ink);
 	color: var(--bg);
 	font-size: var(--text-base);
 	font-weight: 700;
+}
+/* Fills while a scan stays on a project; when it is full, the next one comes. */
+.controls .scan::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 0;
+	height: 4px;
+	background: currentColor;
+	transform: scaleX(var(--progress));
+	transform-origin: left;
 }
 .controls .scan:hover {
 	background: var(--bg);
@@ -625,7 +773,7 @@ onBeforeUnmount(() => {
 .dial {
 	position: relative;
 	padding: 3rem calc(var(--gutter) + 0.4rem) 0.9rem;
-	touch-action: none;
+	touch-action: pan-y;
 	cursor: ew-resize;
 }
 .receiver :focus-visible {
@@ -689,13 +837,30 @@ onBeforeUnmount(() => {
 	width: 1.7rem;
 	height: 1.7rem;
 	border-radius: 50%;
-	background: var(--ink);
+	/* Grip lines, so it reads as something to take hold of. */
+	background:
+		repeating-linear-gradient(to right, var(--bg) 0 2px, transparent 2px 5px) center / 12px 10px
+			no-repeat,
+		var(--ink);
 	box-shadow: 0 0 0 3px var(--bg);
 	transform: translateX(-50%);
 	transition: transform 0.2s var(--ease-out-quint);
 }
 .dial:hover .needle::after {
 	transform: translateX(-50%) scale(1.18);
+}
+.invite {
+	position: absolute;
+	bottom: calc(100% + 0.25rem);
+	left: var(--needle);
+	padding: 0.3rem 0.6rem;
+	background: var(--bg);
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	transform: translateX(calc(-100% - 1.2rem));
+	pointer-events: none;
 }
 .peek {
 	position: absolute;
@@ -719,9 +884,6 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1000px) {
-	.hint {
-		display: none;
-	}
 	.mark:not(.is-major) .year {
 		display: none;
 	}
@@ -729,7 +891,9 @@ onBeforeUnmount(() => {
 
 @media (max-width: 759px) {
 	.receiver {
-		min-height: 36rem;
+		/* Leaves the next heading in view, so it is clear the page goes on. */
+		height: calc(100svh - var(--header-height) - 5rem);
+		min-height: 31rem;
 	}
 	.stage {
 		align-items: flex-end;
@@ -756,22 +920,60 @@ onBeforeUnmount(() => {
 	.ways {
 		margin-top: 0.9rem;
 	}
+	/* One row, like a player: play, then the dial. Swiping the picture replaces the arrows. */
+	.deck {
+		display: flex;
+		align-items: flex-start;
+	}
 	.controls {
 		width: auto;
+		margin-top: 1.7rem;
+		padding-right: 0;
 	}
 	.controls .scan {
-		flex: 1;
+		min-width: 0;
+		width: 3rem;
+		height: 3rem;
+	}
+	.controls .sound {
+		display: none;
+	}
+	/* Still there for screen readers and the keyboard. */
+	.scan-word,
+	.controls .step:not(:focus-visible) {
+		position: absolute;
+		width: 1px;
+		min-width: 0;
+		height: 1px;
+		min-height: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 	.dial {
+		flex: 1;
+		min-width: 0;
+		padding-left: 1.5rem;
 		padding-top: 2.7rem;
 		padding-bottom: 0.4rem;
 	}
+	/* Too narrow for fine ticks: one short mark per project, tall ones for the labelled years. */
 	.scale {
 		height: 3.4rem;
+		background: none;
 	}
+	.mark,
 	.mark.has-app {
-		width: 4px;
-		margin-left: -2px;
+		width: 1px;
+		height: 0.6rem;
+		margin-left: -0.5px;
+	}
+	.mark.is-major {
+		width: 2px;
+		height: 1.5rem;
+		margin-left: -1px;
+	}
+	.invite:not(.is-name) {
+		display: none;
 	}
 }
 </style>
