@@ -7,23 +7,25 @@ status: active
 intent: A national platform supporting training allowance claims for mid-career Singaporeans.
 stack: [Product discovery, policy translation, service delivery]
 links: [Public guide::https://www.myskillsfuture.gov.sg/content/portal/en/career-resources/career-resources/education-career-personal-development/SkillsFuture-Mid-Career-Training-Allowance.html, Video::https://www.youtube.com/watch?v=-Yx6uCPrHOs, Infographic guide::./skillsfuture-training-allowance-infographic-guide.pdf]
-images: [./skillsfuture-training-allowance.png::SkillsFuture Mid-Career Training Allowance public guide and product materials.]
+images: [./skillsfuture-training-allowance.png::SkillsFuture guide illustration of two people studying on stacks of books.]
 ---
 
-## Why it existed
+## Turning a training allowance into a service
 
-The policy intent was clear: support mid-career Singaporeans as they reskill for career change or progression. The SkillsFuture Mid-Career Training Allowance gives eligible Singapore Citizens aged 40 and above financial support while taking selected long-form training, including full-time and part-time pathways. The product challenge was turning that policy into a service that could work across SSG, WSG, GovTech, implementation teams, and real citizen journeys.
+The SkillsFuture Mid-Career Training Allowance helps eligible Singaporeans aged 40 and above take selected long-form courses. For someone planning to train, applying is only the beginning. They may need to return to accept an offer, check its status and see when an allowance payment is due.
 
-## The friction it answered
+Full-time and part-time training have different rules. For example, the public guide uses different reference dates for assessing income eligibility. A difference like that matters at several points in the service, from the information someone supplies to what the system can tell them about their application.
 
-Different agencies had different policy needs, operational concerns, and timelines. Without a shared product frame, the platform could easily become a bundle of competing requirements instead of one coherent service.
+## Getting three agencies to agree on what ships
 
-## What was built
+I co-led product development across SkillsFuture Singapore, Workforce Singapore and GovTech. I led discovery, wrote the Scope of Work and facilitated the workshop that defined the first release. We mapped applicant scenarios and agreed what needed to be in place before a feature could move into delivery. I carried those decisions into the work with designers, engineers and QA.
 
-Co-led product development from discovery into delivery: Scope of Work, MVP workshop, gating criteria, scenario mapping, stakeholder alignment, and build work with design, engineering, and QA.
+A shared applicant journey gave us something concrete to use when agency needs pulled in different directions. We could ask what the applicant should be able to do at that point and which policy rule we needed to express. The acceptance and payment screens illustrate why that mattered. The application record gives the citizen a place to return to as their training progresses.
+
+![Excerpt from the SkillsFuture public guide showing where to open payment details and the resulting Disbursement Detail screen.](./disbursement-guide.png)
+
+The screenshots above come from the SkillsFuture infographic guide, linked below. It walks through the screens from application to disbursement.
 
 <iframe src="https://www.youtube-nocookie.com/embed/-Yx6uCPrHOs" title="SkillsFuture Mid-Career Training Allowance video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 
-## What it left behind
-
-The public impact matters: the platform has served 36,000 mid-career Singaporeans since its 2025 launch. But the deeper learning for me was in the product work behind that number. This project changed how I think about working across agencies, navigating stakeholders without losing the product shape, defining an MVP tightly enough to move, and designing for reuse so future scheme changes do not become a fresh one-off build every time.
+The scheme launched in 2025. I came away thinking more carefully about what to make reusable in a policy-driven service. An application, an acceptance step and a payment record can serve more than one pathway, while each pathway can apply its own eligibility and payment rules.
