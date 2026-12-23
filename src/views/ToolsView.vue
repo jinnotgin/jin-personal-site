@@ -89,7 +89,7 @@ onBeforeUnmount(() => {
 	outline-color: currentColor;
 }
 .page-head {
-	margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+	margin-bottom: clamp(0.75rem, 1.5vw, 1.25rem);
 }
 .page-head h1 {
 	color: inherit;
@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
 	padding-right: 46%;
 }
 .want {
-	padding: 0.7rem 0;
+	padding: clamp(1.2rem, 2vw, 1.75rem) 0;
 }
 .open {
 	display: flex;
@@ -125,14 +125,14 @@ onBeforeUnmount(() => {
 }
 .name {
 	display: block;
-	margin-top: 0.35rem;
+	margin-top: 0.6rem;
 	font-weight: 600;
 }
 .more {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 1rem;
-	margin: 0.2rem 0 0 5.3rem;
+	margin: 0.4rem 0 0 5.3rem;
 	font-size: var(--text-sm);
 }
 .making {
