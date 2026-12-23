@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import posthog from 'posthog-js'
+import SignalStamp from '@/components/SignalStamp.vue'
 import { site } from '@/data/site'
+import { HOME_TONE } from '@/data/tones'
 
 function trackContactClick(label: string) {
 	posthog.capture('contact_link_clicked', { channel: label })
@@ -29,9 +31,10 @@ const channels = [
 </script>
 
 <template>
-	<div class="shell shell--reading">
-		<!-- <div class="banner" aria-hidden="true"></div> -->
-
+	<div class="contact">
+		<div class="call" aria-hidden="true">
+			<SignalStamp art="contact" :tone="HOME_TONE" :dots="74" :scale="0.98" live />
+		</div>
 		<header class="page-head">
 			<h1>Get in touch.</h1>
 			<p class="lede">
@@ -50,7 +53,7 @@ const channels = [
 					@click="trackContactClick(c.label)"
 				>
 					<span class="c-label">{{ c.label }}</span>
-					<span class="c-value">{{ c.value }}</span>
+					<span class="c-value display">{{ c.value }}</span>
 					<span class="c-note">{{ c.note }}</span>
 				</a>
 			</li>
@@ -59,79 +62,71 @@ const channels = [
 </template>
 
 <style scoped>
-.banner {
-	height: clamp(7rem, 16vw, 12rem);
-	margin-bottom: 2.5rem;
-	border-radius: var(--radius-lg);
-	background-image:
-		url('/img/contact-vignette-v2.webp'),
-		linear-gradient(
-			155deg,
-			var(--color-paper-raised) 0%,
-			var(--color-sage) 50%,
-			var(--color-sage-deep) 100%
-		);
-	background-size: cover, cover;
-	background-position: center;
-	border: 1px solid var(--color-hairline);
+.contact {
+	position: relative;
+	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem);
+	margin-bottom: calc(-1 * clamp(4rem, 9vw, 8rem));
+	background: #1d3a2c;
+	color: #e8f0d6;
+	overflow: clip;
+}
+.contact :focus-visible {
+	outline-color: currentColor;
+}
+.call {
+	position: absolute;
+	top: 0;
+	right: 0;
+	width: min(46vw, 42rem);
+	aspect-ratio: 1;
+}
+.page-head {
+	position: relative;
+	width: 52%;
+	margin-bottom: clamp(3rem, 9vw, 8rem);
+}
+.page-head h1,
+.page-head .lede {
+	color: inherit;
 }
 .channels {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.channels li {
-	border-top: 1px solid var(--color-hairline);
-}
-.channels li:last-child {
-	border-bottom: 1px solid var(--color-hairline);
+	position: relative;
 }
 .channel {
 	display: grid;
-	grid-template-columns: 8rem 1fr;
-	grid-template-areas:
-		'label value'
-		'label note';
-	gap: 0.2rem 2rem;
-	padding: 1.75rem 0.25rem;
+	grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 20rem);
+	align-items: baseline;
+	gap: 0.3rem 2rem;
+	padding: 1.3rem 0 1.5rem;
+	border-top: 2px solid currentColor;
+	background: #1d3a2c;
 	text-decoration: none;
-	color: var(--color-ink);
-	transition: background 0.16s var(--ease-out-quint);
-}
-.channel:hover {
-	background: var(--color-sage);
 }
 .c-label {
-	grid-area: label;
-	font-size: var(--text-xs);
 	font-weight: 700;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--color-ink-faint);
-	padding-top: 0.35rem;
 }
 .c-value {
-	grid-area: value;
-	font-size: var(--text-xl);
-	font-weight: 700;
-	color: var(--color-river-deep);
+	font-size: clamp(2.3rem, 1rem + 5.2vw, 6rem);
+	overflow-wrap: anywhere;
 }
-.c-note {
-	grid-area: note;
-	color: var(--color-ink-soft);
+.channel:hover .c-value {
+	text-decoration: underline;
+	text-decoration-thickness: 0.05em;
+	text-underline-offset: 0.08em;
 }
-.sign {
-	margin-top: 3rem;
-	font-size: var(--text-lg);
-}
-@media (max-width: 560px) {
+@media (max-width: 860px) {
+	.call {
+		position: relative;
+		width: auto;
+		height: 62vw;
+		margin: -2rem -1.25rem 0;
+		aspect-ratio: auto;
+	}
+	.page-head {
+		width: auto;
+	}
 	.channel {
 		grid-template-columns: 1fr;
-		grid-template-areas:
-			'label'
-			'value'
-			'note';
-		gap: 0.3rem;
 	}
 }
 </style>

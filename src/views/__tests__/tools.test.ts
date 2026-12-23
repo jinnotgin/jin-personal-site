@@ -11,7 +11,10 @@ import ToolsView from '@/views/ToolsView.vue'
 async function mountAt(component: object, path: string) {
 	const router = createRouter({ history: createMemoryHistory(), routes })
 	await router.push(path)
-	const wrapper = mount(component, { global: { plugins: [router, createHead()] } })
+	const wrapper = mount(component, {
+		// Canvas pictures need a real browser.
+		global: { plugins: [router, createHead()], stubs: { SignalStamp: true } },
+	})
 	await flushPromises()
 	return wrapper
 }

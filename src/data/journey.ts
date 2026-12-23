@@ -15,6 +15,7 @@ export const journey: JourneyEntry[] = [
       'This includes operating PromptPal, an internal Generative AI product that gives staff access to LLMs while preserving data confidentiality and residency. I also evaluate emerging capabilities across AI, automation, research, and new operating models against business viability and proof of value, while supporting organisational readiness and change management.',
     ],
     threads: ['applied-ai'],
+    projects: ['promptpal', 'pete', 'testforge'],
   },
   {
     id: 'signals-and-research',
@@ -24,6 +25,7 @@ export const journey: JourneyEntry[] = [
     summary:
       'I maintain a small practice of learning new technology through shipped experiments: Now In Singapore for AI-assisted event discovery, and Skills Framework Explorer for navigating a complex national skills taxonomy with clearer search, synthesis, and exploration paths.',
     threads: ['signals'],
+    projects: ['now-in-singapore', 'skills-framework-explorer', 'coingossip'],
   },
   {
     id: 'training-allowance-system',
@@ -35,6 +37,7 @@ export const journey: JourneyEntry[] = [
       'The hardest work was aligning policy requirements that pulled features in different directions, then reframing decisions around citizen outcomes and reusable platform architecture.',
     ],
     threads: ['public-platforms'],
+    projects: ['training-allowance-system'],
   },
   {
     id: 'student-learning-space',
@@ -46,6 +49,7 @@ export const journey: JourneyEntry[] = [
       'I progressed from senior contributor to team lead, built shared practices in behaviour-driven specification, partnered closely with UX/UI and technical leads, and used structured scenarios to reduce ambiguity between policy intent, design behaviour, development, and QA.',
     ],
     threads: ['public-platforms'],
+    projects: ['student-learning-space'],
   },
   {
     id: 'digital-village-developer',
@@ -57,6 +61,7 @@ export const journey: JourneyEntry[] = [
       'I also prototyped an Expo mobile app that could dynamically update its visual system from InVision Design System Manager tokens, an early exploration into reusable design consistency across products.',
     ],
     threads: ['human'],
+    projects: ['bmw-vantage'],
   },
   {
     id: 'audit-modernisation',

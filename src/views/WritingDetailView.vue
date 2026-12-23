@@ -132,7 +132,11 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 	font-weight: 700;
 }
 .head h1 {
-	font-size: var(--text-3xl);
+	font-size: clamp(2.7rem, 1.7rem + 3.6vw, 4.8rem);
+	font-weight: 800;
+	font-stretch: 75%;
+	line-height: 0.94;
+	letter-spacing: -0.025em;
 	margin: 0;
 }
 .excerpt {

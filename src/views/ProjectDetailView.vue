@@ -4,11 +4,14 @@ import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
 import PageSkeleton from '@/components/PageSkeleton.vue'
+import SignalStamp from '@/components/SignalStamp.vue'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import { listProjects } from '@/lib/projectsIndex'
 import { getProject, readProjectCache } from '@/lib/projects'
 import { appBySlug } from '@/data/apps'
 import { threadById } from '@/data/threads'
+import { toneFor } from '@/data/tones'
+import { stations } from '@/lib/tuner'
 import { projectSeo, projectsIndexSeo } from '@/lib/seo'
 import { trackAppOpened } from '@/lib/trackApp'
 
@@ -20,6 +23,15 @@ useHead(computed(() => (project.value ? projectSeo(project.value) : projectsInde
 const thread = computed(() => (project.value ? threadById(project.value.threads[0]!) : undefined))
 const app = computed(() => (project.value ? appBySlug(project.value.slug) : undefined))
 const sourceLink = computed(() => project.value?.links?.find((l) => l.label === 'GitHub'))
+const tone = computed(() => toneFor(projectSlug.value))
+/** Next along the dial in each direction. */
+const position = computed(() => stations.findIndex((s) => s.slug === projectSlug.value))
+const neighbours = computed(() =>
+	[
+		{ step: 'Older', station: stations[position.value - 1] },
+		{ step: 'Newer', station: stations[position.value + 1] },
+	].filter((n) => n.station && n.station.slug !== 'jin'),
+)
 const siblings = computed(() =>
 	project.value
 		? listProjects().filter(
@@ -43,44 +55,50 @@ function trackExternalLinkClick(label: string, href: string) {
 <template>
 	<PageSkeleton v-if="isLoading" />
 
-	<div class="shell shell--reading" v-else-if="project">
-		<RouterLink to="/projects" class="back">← Projects</RouterLink>
-
+	<div v-else-if="project" :style="{ '--bg': tone.bg, '--ink': tone.ink }">
 		<header class="head">
-			<p class="eyebrow">
-				<RouterLink v-if="thread" to="/" class="thread-tag">{{ thread.label }}</RouterLink>
-				· {{ project.year }}
-			</p>
-			<h1>{{ project.name }}</h1>
-			<p class="intent">{{ project.intent }}</p>
-			<div v-if="app" class="actions">
-				<a
-					:href="app.url"
-					target="_blank"
-					rel="noopener"
-					class="open-app"
-					@click="trackAppOpened(app, 'project')"
-				>
-					<img :src="app.icon" alt="" width="32" height="32" class="app-icon" />
-					Open {{ app.name }} ↗
-				</a>
-				<a
-					v-if="sourceLink"
-					:href="sourceLink.href"
-					target="_blank"
-					rel="noopener"
-					class="link"
-					@click="trackExternalLinkClick(sourceLink.label, sourceLink.href)"
-					>{{ sourceLink.label }} ↗</a
-				>
-				<RouterLink to="/tools" class="link">All tools</RouterLink>
+			<div class="head-words">
+				<p class="when">
+					<RouterLink
+						v-if="thread"
+						:to="{ path: '/projects', query: { thread: thread.id } }"
+						class="thread-tag"
+						>{{ thread.label }}</RouterLink
+					>
+					<span>{{ project.year }}</span>
+				</p>
+				<h1 class="display" :class="{ 'is-long': project.name.length > 18 }">{{ project.name }}</h1>
+				<p class="intent">{{ project.intent }}</p>
+				<div v-if="app" class="actions">
+					<a
+						:href="app.url"
+						target="_blank"
+						rel="noopener"
+						class="open-app"
+						@click="trackAppOpened(app, 'project')"
+					>
+						<img :src="app.icon" alt="" width="32" height="32" class="app-icon" />
+						Open {{ app.name }} ↗
+					</a>
+					<a
+						v-if="sourceLink"
+						:href="sourceLink.href"
+						target="_blank"
+						rel="noopener"
+						class="plain"
+						@click="trackExternalLinkClick(sourceLink.label, sourceLink.href)"
+						>{{ sourceLink.label }} ↗</a
+					>
+				</div>
+				<p v-else class="state">{{ project.status === 'active' ? 'Active' : 'Archived' }}</p>
+				<p v-if="app?.note" class="app-note">{{ app.note }}</p>
 			</div>
-			<p v-else class="status" :class="`status--${project.status}`">
-				{{ project.status }}
-			</p>
-			<p v-if="app?.note" class="app-note">{{ app.note }}</p>
+			<div class="head-picture">
+				<SignalStamp :key="project.slug" :art="project.slug" :dots="66" live />
+			</div>
 		</header>
 
+		<div class="shell shell--reading">
 		<div v-if="project.images?.length" class="project-images">
 			<figure v-for="image in project.images" :key="image.src" class="content-media-frame">
 				<picture v-if="image.responsive">
@@ -153,6 +171,25 @@ function trackExternalLinkClick(label: string, href: string) {
 				</li>
 			</ul>
 		</nav>
+		</div>
+
+		<nav class="neighbours" aria-label="Along the dial">
+			<RouterLink
+				v-for="n in neighbours"
+				:key="n.step"
+				:to="`/projects/${n.station!.slug}`"
+				class="neighbour"
+				:style="{ '--bg': n.station!.tone.bg, '--ink': n.station!.tone.ink }"
+			>
+				<span class="neighbour-picture"
+					><SignalStamp :key="n.station!.slug" :art="n.station!.slug" :dots="34"
+				/></span>
+				<span>
+					<span class="step">{{ n.step }}, {{ n.station!.period }}</span>
+					<span class="neighbour-name display">{{ n.station!.name }}</span>
+				</span>
+			</RouterLink>
+		</nav>
 	</div>
 
 	<div class="shell shell--reading" v-else>
@@ -165,70 +202,144 @@ function trackExternalLinkClick(label: string, href: string) {
 </template>
 
 <style scoped>
-.back {
-	display: inline-block;
-	font-size: var(--text-sm);
-	font-weight: 600;
-	color: var(--color-ink-soft);
-	text-decoration: none;
-	margin-bottom: 2.5rem;
-}
-.back:hover {
-	color: var(--color-moss-deep);
-}
 .head {
-	padding-bottom: 2.5rem;
-	border-bottom: 1px solid var(--color-hairline);
+	display: grid;
+	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+	min-height: min(44rem, calc(100svh - var(--header-height)));
+	background: var(--bg);
+	color: var(--ink);
 }
-.thread-tag {
-	color: var(--color-moss-deep);
-	text-decoration: none;
-	border-bottom: 1px solid currentColor;
+.head-words {
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	padding: 2rem 0 clamp(2rem, 5vw, 4rem) clamp(1.25rem, 4vw, 3.5rem);
+}
+.head-picture {
+	position: relative;
+	min-height: 20rem;
+}
+.head-picture canvas {
+	position: absolute;
+	inset: 0;
+}
+.head :focus-visible,
+.neighbour:focus-visible {
+	outline-color: var(--ink);
+}
+.when {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 1.2rem;
+	font-size: var(--text-lg);
+	font-weight: 600;
+}
+.thread-tag,
+.plain {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
 }
 .head h1 {
-	font-size: var(--text-3xl);
-	margin: 0.5rem 0 0;
+	margin: 0.8rem 0 0;
+	color: inherit;
+	font-size: clamp(3.4rem, 1rem + 7.6vw, 8.6rem);
+}
+.head h1.is-long {
+	font-size: clamp(2.7rem, 1rem + 4.9vw, 6rem);
 }
 .intent {
-	margin: 1.1rem 0 1.4rem;
+	max-width: 34ch;
+	margin: 1.4rem 0 1.6rem;
 	font-size: var(--text-xl);
-	font-weight: 500;
-	color: var(--color-ink-soft);
-	line-height: 1.4;
+	line-height: 1.35;
+}
+.state {
+	font-weight: 700;
 }
 .actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.9rem 1.4rem;
+	font-weight: 600;
 }
 .open-app {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.7rem;
-	min-height: 48px;
-	padding: 0.45rem 1.1rem 0.45rem 0.55rem;
-	border-radius: var(--radius-md);
-	background: var(--color-moss-deep);
-	color: var(--color-paper);
-	font-weight: 600;
+	min-height: 52px;
+	padding: 0.45rem 1.2rem 0.45rem 0.6rem;
+	border: 2px solid var(--ink);
+	background: var(--ink);
+	color: var(--bg);
+	font-weight: 700;
 	text-decoration: none;
-	transition: background 0.18s var(--ease-out-quint);
 }
 .open-app:hover {
-	background: var(--color-forest);
+	background: var(--bg);
+	color: var(--ink);
 }
 .open-app .app-icon {
 	width: 2rem;
 	height: 2rem;
 }
 .app-note {
-	margin: 0.75rem 0 0;
+	margin: 0.9rem 0 0;
 	font-size: var(--text-sm);
-	color: var(--color-ink-soft);
+	font-weight: 600;
 }
+@media (max-width: 760px) {
+	.head {
+		grid-template-columns: 1fr;
+		min-height: 0;
+	}
+	.head-picture {
+		order: -1;
+		min-height: 0;
+		height: 74vw;
+	}
+	.head-words {
+		padding: 0.75rem 1.25rem 2.25rem;
+	}
+}
+
+/* The stations either side, flush with the footer. */
+.neighbours {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+.neighbour {
+	display: flex;
+	align-items: center;
+	gap: 1.5rem;
+	padding: 1.75rem clamp(1.25rem, 4vw, 3.5rem);
+	background: var(--bg);
+	color: var(--ink);
+	text-decoration: none;
+}
+.neighbour-picture {
+	flex: none;
+	width: clamp(6rem, 12vw, 11rem);
+	aspect-ratio: 1;
+}
+.step {
+	display: block;
+	font-weight: 600;
+}
+.neighbour-name {
+	display: block;
+	margin-top: 0.4rem;
+	font-size: clamp(1.9rem, 1rem + 2.4vw, 3.6rem);
+}
+.neighbour:hover .neighbour-name {
+	text-decoration: underline;
+	text-decoration-thickness: 0.06em;
+	text-underline-offset: 0.08em;
+}
+
 .project-images {
-	margin-top: 2.4rem;
+	margin-top: 0;
 	display: grid;
 	gap: 1.25rem;
 	width: min(50rem, calc(100vw - 5rem));
@@ -255,11 +366,10 @@ function trackExternalLinkClick(label: string, href: string) {
 	margin-top: 3rem;
 }
 .prose :deep(h2) {
-	font-size: var(--text-xs);
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--color-moss-deep);
+	font-family: var(--font-display);
+	font-size: var(--text-2xl);
+	font-weight: 800;
+	font-stretch: 75%;
 	margin-top: 2.75rem;
 	margin-bottom: 0.75rem;
 }
@@ -310,8 +420,7 @@ function trackExternalLinkClick(label: string, href: string) {
 	transform: translateX(-50%);
 	border: 1px solid var(--color-hairline);
 	background: var(--color-paper-raised);
-	border-radius: var(--radius-lg);
-}
+	}
 @media (max-width: 760px) {
 	.prose :deep(.content-figure),
 	.prose :deep(iframe),
@@ -331,12 +440,8 @@ function trackExternalLinkClick(label: string, href: string) {
 	gap: 2.5rem 4rem;
 }
 .meta-label {
-	font-size: var(--text-xs);
 	font-weight: 700;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--color-ink-faint);
-	margin: 0 0 0.85rem;
+	margin: 0 0 0.6rem;
 }
 .meta-value {
 	color: var(--color-ink-soft);

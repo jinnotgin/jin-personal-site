@@ -1,6 +1,6 @@
 ---
 name: Jin Personal Site
-description: A calm personal systems map with evidence trails, writing, and workbench archaeology.
+description: A receiver for Jin's work. Projects come out of static as halftone pictures; writing stays quiet on paper.
 colors:
   paper: "oklch(0.968 0.013 95)"
   paper-raised: "oklch(0.948 0.017 118)"
@@ -86,20 +86,23 @@ components:
 
 ## 1. Overview
 
-**Creative North Star: "The Waterside Workshop Map"**
+**Creative North Star: "The Receiver"**
 
-This site should feel like a well-kept workshop near water: calm, structured, useful, and personal. The interface is a map of recurring threads, not a resume page wearing nicer typography. Visitors should sense practical credibility first, then find evidence trails into writing, projects, roles, references, and experiments.
+The site takes Jin's own line literally: *I track early signals, then build to understand them.* The homepage is a radio dial that runs from 2012 to now. Between stations there is static. On a station, a project appears as a moving halftone picture, and the page takes that project's two colours. Writing is the opposite: warm paper, quiet greens, nothing moving.
 
-The system uses warm paper, muted living greens, river blues, precise sans-serif type, and mostly flat surfaces. Structure comes from rules, lines, typographic hierarchy, and row-based indexes rather than decorative cards. The craft reference is Braun and Nomos restraint translated into a personal systems map.
+**How it is built**
+- `src/data/tones.ts`: one background and ink pair per project. Pairs must reach 4.5:1 (`tuner.test.ts`).
+- `src/lib/signalArt.ts`: one small moving drawing per project, saying what the project does. **A new project needs a tone and a drawing**; the tests fail without them.
+- `src/lib/halftone.ts`: the single shader that turns drawings into dots and mixes in static.
+- `src/components/SignalReceiver.vue`: the homepage dial. `SignalStamp.vue`: the same picture at any size, anywhere else.
+- `src/lib/chrome.ts`: lets the header wear the page's colours.
 
-It explicitly rejects generic portfolio hero sections, inflated AI and innovation language, corporate resume templates, LinkedIn reformatted into cards, consultant gloss, shallow futurism, neon AI motifs, and decorative hacker styling.
-
-**Key Characteristics:**
-- Calm map-first structure with visible evidence trails.
-- Committed green identity on warm, never-white paper.
-- Dense but readable indexes, especially for Workbench and Writing.
-- Quiet interaction: line drawing, reveal, routing, hover emphasis.
-- Maker signal through structure and project archaeology, not tech decoration.
+**Rules that replace older ones below**
+- Colour belongs to the projects. Two colours per surface, no tints. Moss, river and clay are for reading pages.
+- Display type is Bricolage Grotesque at 75% width, weight 800 (`.display`).
+- Surfaces in the new world are flat, square-cornered and ruled with 2px lines.
+- Motion always comes from the signal: static clearing, or a drawing moving. Colour changes are eased so sweeping the dial never strobes.
+- With reduced motion, every picture is a still and stations change at once. Without WebGL, the pages are flat colour and text.
 
 ## 2. Colors
 
@@ -200,21 +203,19 @@ This system is flat by default. Depth is conveyed through tonal paper shifts, ha
 
 ### Navigation
 
-- **Style:** Sticky paper header with a hairline bottom border. The wordmark is heavy and compact, with a moss dot as the identity mark.
-- **Default / Hover / Active:** Links default to soft ink, hover to ink, and active state to deep moss with a moss underline.
-- **Mobile:** The menu button opens a stacked nav with full-width row links and hairline separators.
+The nav is a short dial: fine ticks along its foot and a needle on the current page. All six links stay visible on mobile, on a second row.
 
-### Constellation Map
+### Project Wall
 
-The map is the signature component. On wide screens it uses a central identity node, quiet sage wires, moss active wires, and absolute-positioned thread buttons. On narrow screens it becomes a stacked index so the same information remains accessible without relying on spatial layout or animation.
-
-### Workbench Rows
-
-Workbench lists are rows, not cards. Each row carries project name, intent, status, and year in a compact grid. Hover uses sage wash and deep moss on the project title.
+`/projects` is one wall of coloured tiles in three sizes, newest first, filterable by thread (`?thread=signals`). Tiles move on hover or focus. The sizes are set by hand to fill the grid; see `BIG` and `WIDE` in `ProjectListView.vue` when adding a project.
 
 ### Tools Page
 
-`/tools` is a launcher for apps anyone can open, written from the visitor's side: "I want to…" followed by one large line per app. One stage beside the list shows the app being considered, in that app's own colour with its real screen. Only one app colour fills the stage at a time, which is what keeps the page lively without crowding it. On narrow screens each app carries its own panel. Projects explains the work; Tools is for using it. Apps are listed in `src/data/apps.ts`, and each needs a matching project, an icon and a screenshot.
+`/tools` is a launcher written from the visitor's side: "I want to…" followed by one large line per app. The page takes the colours of the app being considered and shows its real screen. On narrow screens each app has its own full-width panel. Apps are listed in `src/data/apps.ts`, and each needs a matching project, an icon and a screenshot.
+
+### Journey and Shelf
+
+Journey keeps a scale of the years pinned under the header, with a bar over the role being read. Shelf is a row of spines that pull out to show Jin's note; on narrow screens they lie in a stack.
 
 ### Long-Form Prose
 

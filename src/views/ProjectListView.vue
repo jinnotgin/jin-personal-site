@@ -1,167 +1,261 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useHead } from '@unhead/vue'
+import { useRoute, useRouter } from 'vue-router'
 import posthog from 'posthog-js'
+import SignalStamp from '@/components/SignalStamp.vue'
 import { appBySlug, apps } from '@/data/apps'
 import { threads } from '@/data/threads'
-import { listProjects, byMostRecentProject, projectsByThread } from '@/lib/projectsIndex'
+import { toneFor } from '@/data/tones'
+import type { ProjectMeta } from '@/data/types'
+import { listProjects, byMostRecentProject } from '@/lib/projectsIndex'
 import { projectsIndexSeo } from '@/lib/seo'
-
-function trackProjectClick(slug: string, name: string, status: string, thread: string) {
-	posthog.capture('project_clicked', {
-		project_slug: slug,
-		project_name: name,
-		project_status: status,
-		thread,
-	})
-}
 
 useHead(projectsIndexSeo())
 
-const groups = computed(() =>
-	threads
-		.map((t) => ({
-			thread: t,
-			items: projectsByThread(t.id).sort(byMostRecentProject),
-		}))
-		.filter((g) => g.items.length),
+const route = useRoute()
+const router = useRouter()
+
+const all = [...listProjects()].sort(byMostRecentProject)
+const active = computed(() => threads.find((t) => t.id === route.query.thread))
+const shown = computed(() =>
+	active.value ? all.filter((p) => p.threads.includes(active.value!.id)) : all,
 )
 
-const total = listProjects().length
+/** Sizes on the full wall. 5 big, 7 wide and 10 single tiles fill 11 rows of 4. */
+const BIG = ['now-in-singapore', 'promptpal', 'xiexie', 'shhsaid', 'pixelpress']
+const WIDE = [
+	'gladden',
+	'skills-framework-explorer',
+	'pinyin-k',
+	'student-learning-space',
+	'training-allowance-system',
+	'coingossip',
+	'timemoo',
+]
+const sizeOf = (slug: string) =>
+	active.value ? '' : BIG.includes(slug) ? 'is-big' : WIDE.includes(slug) ? 'is-wide' : ''
+
+const hovered = ref<string | null>(null)
+
+function setThread(id?: string) {
+	posthog.capture('projects_filtered', { thread: id ?? 'all' })
+	void router.replace({ path: '/projects', query: id ? { thread: id } : {} })
+}
+
+function trackProjectClick(p: ProjectMeta) {
+	posthog.capture('project_clicked', {
+		project_slug: p.slug,
+		project_name: p.name,
+		project_status: p.status,
+		thread: threads.find((t) => t.id === p.threads[0])?.label,
+	})
+}
 </script>
 
 <template>
-	<div class="shell">
-		<div class="banner" aria-hidden="true"></div>
-
+	<div class="projects">
 		<header class="page-head">
 			<h1>Projects</h1>
 			<p class="lede">
-				{{ total }} projects, with notes on why each one existed and what I built. You can open
+				{{ all.length }} projects, with notes on why each one existed and what I built. You can open
 				{{ apps.length }} of them from <RouterLink to="/tools" class="link">Tools</RouterLink>.
 			</p>
 		</header>
 
-		<div class="groups">
-			<section v-for="g in groups" :key="g.thread.id" class="group" :aria-label="g.thread.label">
-				<div class="group-head">
-					<h2>{{ g.thread.label }}</h2>
-					<p>{{ g.thread.line }}</p>
-				</div>
-
-				<ul class="rows">
-					<li v-for="p in g.items" :key="p.slug">
-						<RouterLink
-							:to="`/projects/${p.slug}`"
-							class="row"
-							@click="trackProjectClick(p.slug, p.name, p.status, g.thread.label)"
-						>
-							<span class="row-name">{{ p.name }}</span>
-							<span class="row-intent">{{ p.intent }}</span>
-							<span class="row-meta">
-								<span class="status" :class="`status--${p.status}`">{{
-									appBySlug(p.slug) ? 'live app' : p.status
-								}}</span>
-								<span class="row-year">{{ p.year }}</span>
-							</span>
-						</RouterLink>
-					</li>
-				</ul>
-			</section>
+		<div class="filters" role="group" aria-label="Filter by thread">
+			<button type="button" :aria-pressed="!active" @click="setThread()">Everything</button>
+			<button
+				v-for="t in threads"
+				:key="t.id"
+				type="button"
+				:aria-pressed="active?.id === t.id"
+				@click="setThread(t.id)"
+			>
+				{{ t.label }}
+			</button>
 		</div>
+		<p v-if="active" class="blurb">{{ active.blurb }}</p>
+
+		<TransitionGroup tag="ul" name="wall" class="wall">
+			<li v-for="p in shown" :key="p.slug" :class="sizeOf(p.slug)">
+				<RouterLink
+					:to="`/projects/${p.slug}`"
+					class="tile"
+					:style="{ '--bg': toneFor(p.slug).bg, '--ink': toneFor(p.slug).ink }"
+					@pointerenter="hovered = p.slug"
+					@pointerleave="hovered = null"
+					@focus="hovered = p.slug"
+					@blur="hovered = null"
+					@click="trackProjectClick(p)"
+				>
+					<span class="picture">
+						<SignalStamp :art="p.slug" :live="hovered === p.slug" :dots="sizeOf(p.slug) === 'is-big' ? 64 : 42" />
+					</span>
+					<span class="words">
+						<span class="name display">{{ p.name }}</span>
+						<span class="intent">{{ p.intent }}</span>
+						<span class="facts">
+							<span>{{ p.year }}</span>
+							<span v-if="appBySlug(p.slug)">Live app</span>
+						</span>
+					</span>
+				</RouterLink>
+			</li>
+		</TransitionGroup>
 	</div>
 </template>
 
 <style scoped>
-.banner {
-	height: clamp(8rem, 18vw, 14rem);
-	margin-bottom: 2.5rem;
-	border-radius: var(--radius-lg);
-	background-image:
-		url('/img/projects-vignette.webp'),
-		linear-gradient(
-			165deg,
-			var(--color-sage) 0%,
-			var(--color-paper-raised) 55%,
-			var(--color-sage-deep) 100%
-		);
-	background-size: cover, cover;
-	background-position: center;
-	border: 1px solid var(--color-hairline);
+.projects {
+	padding-top: clamp(2rem, 4vw, 3.5rem);
 }
-.groups {
-	display: grid;
-	gap: clamp(3rem, 6vw, 5rem);
+.page-head,
+.filters,
+.blurb {
+	margin-inline: clamp(1.25rem, 4vw, 3.5rem);
 }
-.group-head {
+.page-head {
+	margin-bottom: 2rem;
+}
+.filters {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: baseline;
-	gap: 0.5rem 1.25rem;
-	padding-bottom: 1rem;
-	border-bottom: 2px solid var(--color-ink);
+	gap: 0.5rem;
+	margin-bottom: 1.75rem;
 }
-.group-head h2 {
-	font-size: var(--text-2xl);
+.filters button {
+	min-height: 44px;
+	padding: 0 1rem;
+	border: 2px solid var(--color-ink);
+	font-weight: 600;
+	cursor: pointer;
 }
-.group-head p {
-	font-size: var(--text-sm);
-	color: var(--color-ink-faint);
-	margin: 0;
+.filters button:hover,
+.filters button[aria-pressed='true'] {
+	background: var(--color-ink);
+	color: var(--color-paper);
 }
-.rows {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-.rows li {
-	border-bottom: 1px solid var(--color-hairline);
-}
-.row {
-	display: grid;
-	grid-template-columns: minmax(9rem, 14rem) 1fr auto;
-	align-items: baseline;
-	gap: 0.4rem 2rem;
-	padding: 1.35rem 0.5rem;
-	text-decoration: none;
-	color: var(--color-ink);
-	transition: background 0.18s var(--ease-out-quint);
-}
-.row:hover {
-	background: var(--color-sage);
-}
-.row-name {
+.blurb {
+	max-width: 68ch;
+	margin-bottom: 2rem;
 	font-size: var(--text-lg);
-	font-weight: 700;
-}
-.row:hover .row-name {
-	color: var(--color-moss-deep);
-}
-.row-intent {
-	color: var(--color-ink-soft);
-	font-size: var(--text-base);
-}
-.row-meta {
-	display: flex;
-	align-items: center;
-	gap: 1rem;
-	justify-self: end;
-	white-space: nowrap;
-}
-.row-year {
-	font-size: var(--text-sm);
-	color: var(--color-ink-faint);
+	line-height: 1.55;
 }
 
-@media (max-width: 720px) {
-	.row {
-		grid-template-columns: 1fr;
-		gap: 0.4rem;
-		padding: 1.25rem 0.25rem;
+.wall {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-auto-rows: 25vw;
+	grid-auto-flow: dense;
+}
+.is-big {
+	grid-column: span 2;
+	grid-row: span 2;
+}
+.is-wide {
+	grid-column: span 2;
+}
+.tile {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: var(--bg);
+	color: var(--ink);
+	text-decoration: none;
+}
+.is-wide .tile {
+	flex-direction: row-reverse;
+}
+.picture {
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+}
+.words {
+	display: flex;
+	flex-direction: column;
+	padding: 0 clamp(1rem, 1.7vw, 1.75rem) clamp(1rem, 1.5vw, 1.5rem);
+}
+.is-wide .words {
+	flex: 0 0 48%;
+	justify-content: flex-end;
+}
+.name {
+	font-size: clamp(1.6rem, 0.8rem + 1.55vw, 2.7rem);
+	line-height: 0.95;
+}
+.is-big .name {
+	font-size: clamp(2.6rem, 1rem + 4vw, 6rem);
+	line-height: 0.88;
+}
+.is-wide .name {
+	font-size: clamp(1.9rem, 0.8rem + 2.2vw, 3.6rem);
+}
+/* Single tiles only have room for the name. */
+.intent {
+	display: none;
+	max-width: 46ch;
+	margin-top: 0.7rem;
+	line-height: 1.4;
+}
+.is-big .intent {
+	display: block;
+}
+.facts {
+	display: flex;
+	gap: 0.9rem;
+	margin-top: 0.5rem;
+	font-size: var(--text-sm);
+	font-weight: 600;
+}
+.tile:focus-visible {
+	outline: 4px solid var(--ink);
+	outline-offset: -8px;
+}
+.tile:hover .name {
+	text-decoration: underline;
+	text-decoration-thickness: 0.06em;
+	text-underline-offset: 0.08em;
+}
+
+.wall-move,
+.wall-enter-active {
+	transition:
+		transform 0.55s var(--ease-out-quint),
+		opacity 0.35s ease;
+}
+.wall-leave-active {
+	display: none;
+}
+.wall-enter-from {
+	opacity: 0;
+}
+
+@media (min-width: 1100px) {
+	.is-wide .intent {
+		display: block;
+		font-size: var(--text-sm);
 	}
-	.row-meta {
-		justify-self: start;
-		margin-top: 0.3rem;
+}
+@media (max-width: 760px) {
+	.wall {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-rows: 54vw;
+	}
+	.name {
+		font-size: clamp(1.35rem, 6vw, 2rem);
+	}
+	.is-big .name {
+		font-size: clamp(2.6rem, 13vw, 4.4rem);
+	}
+	.is-wide .name {
+		font-size: clamp(1.7rem, 7.4vw, 2.8rem);
+	}
+	.facts {
+		flex-wrap: wrap;
+		gap: 0 0.7rem;
 	}
 }
 </style>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
-import { nav, site } from '@/data/site'
+import { nav } from '@/data/site'
+import { chromeOverride, chromeTone } from '@/lib/chrome'
 
 const route = useRoute()
 const router = useRouter()
-const open = ref(false)
 const prefetchedRoutes = new Set<string>()
 type RouteComponentLoader = () => Promise<unknown>
 
@@ -34,19 +34,16 @@ const prefetchRoute = (to: RouteLocationRaw) => {
 	}
 }
 
-watch(
-	() => route.fullPath,
-	() => {
-		open.value = false
-	},
-)
+const tone = computed(() => chromeOverride.value ?? chromeTone(route))
 </script>
 
 <template>
-	<header class="site-header">
-		<div
-			class="bar"
-		>
+	<header
+		class="site-header"
+		:class="{ 'is-toned': tone }"
+		:style="tone ? { '--chrome-bg': tone.bg, '--chrome-ink': tone.ink } : undefined"
+	>
+		<div class="bar">
 			<RouterLink
 				to="/"
 				class="wordmark"
@@ -54,24 +51,13 @@ watch(
 				@pointerenter="prefetchRoute('/')"
 				@focus="prefetchRoute('/')"
 			>
-				Jin<span class="dot" aria-hidden="true"></span>
+				Jin
 			</RouterLink>
 
-			<p class="role">{{ site.role }}</p>
-
-			<button
-				class="menu-toggle"
-				:aria-expanded="open"
-				aria-controls="primary-nav-v3"
-				@click="open = !open"
-			>
-				{{ open ? 'Close' : 'Menu' }}
-			</button>
-
-			<nav id="primary-nav-v3" class="nav" :class="{ 'is-open': open }" aria-label="Primary">
+			<nav class="nav" aria-label="Primary">
 				<RouterLink
 					v-for="item in nav"
-					:key="`v3-${item.to}`"
+					:key="item.to"
 					:to="item.to"
 					class="nav-link"
 					:class="{ 'nav-link--active': isActiveNavItem(item.to) }"
@@ -88,113 +74,103 @@ watch(
 
 <style scoped>
 .site-header {
+	--chrome-bg: var(--color-paper);
+	--chrome-ink: var(--color-ink);
 	position: sticky;
 	top: 0;
 	z-index: 40;
-	background: var(--color-paper);
-	border-bottom: 1px solid var(--color-hairline);
+	background: var(--chrome-bg);
+	color: var(--chrome-ink);
+}
+.site-header :focus-visible {
+	outline-color: var(--chrome-ink);
 }
 .bar {
 	display: flex;
-	align-items: center;
+	align-items: stretch;
+	justify-content: space-between;
 	gap: 1.5rem;
-	max-width: 78rem;
-	margin: 0 auto;
-	padding: 0.7rem clamp(1.25rem, 4vw, 3.5rem);
+	height: var(--header-height);
+	padding: 0 clamp(1.25rem, 4vw, 3.5rem);
 }
 .wordmark {
-	min-height: 44px;
-	font-size: 1.5rem;
-	font-weight: 800;
-	letter-spacing: 0;
-	text-decoration: none;
-	color: var(--color-ink);
 	display: inline-flex;
 	align-items: center;
+	font-family: var(--font-display);
+	font-size: 2.1rem;
+	font-weight: 800;
+	font-stretch: 75%;
+	letter-spacing: -0.02em;
+	text-decoration: none;
 }
-.dot {
-	width: 7px;
-	height: 7px;
-	border-radius: 99px;
-	background: var(--color-moss);
-	margin-left: 3px;
-}
-.role {
-	min-width: 0;
-	max-width: 34rem;
-	margin: 0 auto 0 0;
-	padding: 0;
-	font-size: var(--text-sm);
-	letter-spacing: 0.02em;
-	color: var(--color-ink-faint);
-	overflow: hidden;
-	text-overflow: ellipsis;
-	white-space: nowrap;
-}
+/* The nav is a short dial: fine ticks along its foot, and a needle on this page. */
 .nav {
 	display: flex;
-	gap: clamp(1.55rem, 2vw, 2.15rem);
-	margin-left: auto;
+	background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 9px) left
+		bottom / 100% 0.38rem no-repeat;
 }
 .nav-link {
-	font-size: var(--text-sm);
-	font-weight: 500;
-	text-decoration: none;
-	color: var(--color-ink-soft);
-	padding-bottom: 2px;
-	border-bottom: 1.5px solid transparent;
-	transition: color 0.18s var(--ease-out-quint);
-}
-.nav-link:hover {
-	color: var(--color-ink);
-}
-.nav-link--active {
-	color: var(--color-moss-deep);
-	border-bottom-color: var(--color-moss);
-}
-.menu-toggle {
-	display: none;
-	margin-left: auto;
-	font: inherit;
-	font-size: var(--text-sm);
+	position: relative;
+	display: flex;
+	align-items: center;
+	padding: 0 clamp(0.7rem, 1.35vw, 1.25rem);
+	font-size: var(--text-base);
 	font-weight: 600;
-	background: none;
-	border: 1px solid var(--color-hairline);
-	border-radius: var(--radius-md);
-	min-height: 44px;
-	padding: 0.45rem 0.9rem;
-	color: var(--color-ink);
-	cursor: pointer;
+	text-decoration: none;
+}
+.nav-link::after {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 50%;
+	width: 4px;
+	height: 1.1rem;
+	margin-left: -2px;
+	background: currentColor;
+	transform: scaleY(0);
+	transform-origin: bottom;
+	transition: transform 0.32s var(--ease-out-quint);
+}
+.nav-link:hover::after {
+	transform: scaleY(0.62);
+}
+.nav-link--active::after {
+	transform: scaleY(1);
 }
 
 @media (max-width: 720px) {
-	.role {
-		display: none;
-	}
-	.menu-toggle {
-		display: inline-block;
-	}
-	.nav {
-		display: none;
+	.bar {
 		flex-direction: column;
 		gap: 0;
-		width: 100%;
-		margin: 0.5rem 0 0;
-		border-top: 1px solid var(--color-hairline);
+		padding: 0 1.25rem;
 	}
-	.nav.is-open {
-		display: flex;
+	.wordmark {
+		flex: 0 0 2.9rem;
+		align-self: flex-start;
+		font-size: 1.85rem;
 	}
-	.bar {
-		flex-wrap: wrap;
+	.nav {
+		flex: 1;
+		justify-content: space-between;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+	.nav::-webkit-scrollbar {
+		display: none;
 	}
 	.nav-link {
-		padding: 0.85rem 0;
-		border-bottom: 1px solid var(--color-hairline);
+		min-height: 44px;
+		padding: 0 0.3rem 0.35rem;
+		font-size: 0.95rem;
 	}
-	.nav-link--active {
-		border-bottom-color: var(--color-hairline);
-		font-weight: 700;
+	.nav-link:first-child {
+		padding-left: 0;
+	}
+	.nav-link:last-child {
+		padding-right: 0;
+	}
+	.nav-link::after {
+		height: 0.8rem;
 	}
 }
 </style>

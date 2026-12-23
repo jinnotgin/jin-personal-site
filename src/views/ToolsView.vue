@@ -1,17 +1,28 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useHead } from '@unhead/vue'
 import { apps } from '@/data/apps'
+import { toneFor } from '@/data/tones'
+import { chromeOverride } from '@/lib/chrome'
 import { toolsSeo } from '@/lib/seo'
 import { trackAppOpened } from '@/lib/trackApp'
 
 useHead(toolsSeo())
 
-const active = ref(apps[0]?.slug)
+const active = ref(apps[0]!.slug)
+const tone = computed(() => toneFor(active.value))
+
+/** The page and the header take the colours of the app being considered. */
+watch(active, () => {
+	chromeOverride.value = tone.value
+})
+onBeforeUnmount(() => {
+	chromeOverride.value = null
+})
 </script>
 
 <template>
-	<div class="shell">
+	<div class="tools" :style="{ '--bg': tone.bg, '--ink': tone.ink }">
 		<header class="page-head">
 			<h1>I want to…</h1>
 		</header>
@@ -22,7 +33,7 @@ const active = ref(apps[0]?.slug)
 				:key="app.slug"
 				class="want"
 				:class="{ active: active === app.slug }"
-				:style="{ '--app': app.color }"
+				:style="{ '--app-bg': toneFor(app.slug).bg, '--app-ink': toneFor(app.slug).ink }"
 				@pointerenter="active = app.slug"
 				@focusin="active = app.slug"
 			>
@@ -47,7 +58,7 @@ const active = ref(apps[0]?.slug)
 				<p class="more">
 					<RouterLink
 						:to="`/projects/${app.slug}`"
-						class="link"
+						class="making"
 						:aria-label="`How I built ${app.name}`"
 						>How I built it</RouterLink
 					>
@@ -59,83 +70,94 @@ const active = ref(apps[0]?.slug)
 		<p class="rest">
 			These are the public tools I built and keep running. For more of my work, including projects
 			that aren’t open to the public,
-			<RouterLink to="/projects" class="link">browse the Projects page</RouterLink>.
+			<RouterLink to="/projects" class="making">browse the Projects page</RouterLink>.
 		</p>
 	</div>
 </template>
 
 <style scoped>
+.tools {
+	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(3rem, 6vw, 5rem);
+	margin-bottom: calc(-1 * clamp(4rem, 9vw, 8rem));
+	background: var(--bg);
+	color: var(--ink);
+	transition:
+		background-color 0.45s var(--ease-out-quint),
+		color 0.45s var(--ease-out-quint);
+}
+.tools :focus-visible {
+	outline-color: currentColor;
+}
 .page-head {
-	margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+	margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+}
+.page-head h1 {
+	color: inherit;
 }
 .wants {
 	position: relative;
-	margin: 0;
-	padding: 0 52% 0 0;
-	list-style: none;
+	padding-right: 46%;
 }
 .want {
-	padding: 0.85rem 0;
+	padding: 0.7rem 0;
 }
 .open {
 	display: flex;
 	align-items: center;
-	gap: 1.1rem;
-	color: var(--color-ink);
+	gap: 1.3rem;
 	text-decoration: none;
 }
 .app-icon {
 	flex: none;
-	width: 3.5rem;
+	width: 4rem;
 	height: auto;
 	aspect-ratio: 1;
 }
 .line {
 	display: block;
 	font-family: var(--font-display);
-	font-size: clamp(1.6rem, 0.9rem + 1.55vw, 2.2rem);
-	font-weight: 700;
-	line-height: 1.1;
+	font-size: clamp(2rem, 0.7rem + 2.7vw, 3.9rem);
+	font-weight: 800;
+	font-stretch: 75%;
+	line-height: 0.95;
 	letter-spacing: -0.02em;
 	text-wrap: balance;
 }
 .name {
 	display: block;
-	margin-top: 0.3rem;
-	color: var(--color-ink-soft);
+	margin-top: 0.35rem;
+	font-weight: 600;
 }
 .more {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 1rem;
-	margin: 0.2rem 0 0 4.6rem;
+	margin: 0.2rem 0 0 5.3rem;
 	font-size: var(--text-sm);
-	color: var(--color-ink-soft);
 }
-
+.making {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.25em;
+}
 .stage {
 	position: absolute;
-	inset: 0 0 0 52%;
+	inset: 0 0 0 58%;
 }
 .panel {
 	position: sticky;
-	top: 5.5rem;
+	top: calc(var(--header-height) + 1.5rem);
 	display: block;
-	height: min(36rem, 100svh - 7rem);
+	height: min(42rem, 100svh - var(--header-height) - 3rem);
 	min-height: 22rem;
 	overflow: hidden;
-	background: var(--app);
-	border-radius: var(--radius-lg);
+	border: 3px solid var(--app-ink);
 }
 .shot {
-	position: absolute;
-	left: 11%;
-	top: 11%;
-	width: calc(89% + 1px);
-	height: 89%;
+	width: 100%;
+	height: 100%;
 	object-fit: cover;
 	object-position: left top;
-	border-top-left-radius: var(--radius-lg);
 }
 
 /* Beside the list there is one stage, showing the app being considered. */
@@ -144,41 +166,46 @@ const active = ref(apps[0]?.slug)
 		visibility: hidden;
 	}
 	.panel {
-		clip-path: inset(100% 0 0 0 round var(--radius-lg));
+		clip-path: inset(100% 0 0 0);
 	}
 	.active .stage {
 		z-index: 1;
 		visibility: visible;
 	}
 	.active .panel {
-		clip-path: inset(0 round var(--radius-lg));
+		clip-path: inset(0);
 		transition: clip-path 0.45s var(--ease-out-quint);
 	}
-	.wants:has(.want:hover, .want:focus-within) .want:not(.active) .words {
-		opacity: 0.6;
-	}
-	.words {
-		transition: opacity 0.2s var(--ease-out-quint);
+	.active .line {
+		text-decoration: underline;
+		text-decoration-thickness: 0.07em;
+		text-underline-offset: 0.09em;
 	}
 }
 
-/* Without room for a stage beside the list, each app brings its own. */
+/* Without room for a stage, each app fills the width in its own colours. */
 @media (max-width: 860px) {
+	.tools {
+		padding: 0;
+	}
+	.page-head {
+		margin: 0;
+		padding: 2rem 1.25rem 0;
+	}
 	.wants {
 		padding: 0;
 	}
 	.want {
-		padding: 0 0 2.75rem;
+		padding: 1.75rem 1.25rem 2.5rem;
+		background: var(--app-bg);
+		color: var(--app-ink);
 	}
 	.open {
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: 1.1rem;
 	}
 	.words {
 		flex: 1;
-	}
-	.line {
-		font-size: 1.6rem;
 	}
 	.stage {
 		position: relative;
@@ -189,23 +216,29 @@ const active = ref(apps[0]?.slug)
 	.panel {
 		position: relative;
 		top: auto;
-		height: clamp(15rem, 52vw, 26rem);
+		height: clamp(17rem, 78vw, 34rem);
 		min-height: 0;
 	}
 	.more {
-		margin-left: 4.5rem;
+		margin-top: 0.8rem;
+		margin-left: 5.1rem;
+	}
+	.rest {
+		padding: 2.5rem 1.25rem 3rem;
+		background: var(--color-paper);
+		color: var(--color-ink);
 	}
 }
 @media (prefers-reduced-motion: reduce) {
 	.active .panel,
-	.words {
+	.tools {
 		transition: none;
 	}
 }
-
-.rest {
-	margin: clamp(2.5rem, 5vw, 4rem) 0 0;
-	max-width: 62ch;
-	color: var(--color-ink-soft);
+@media (min-width: 861px) {
+	.rest {
+		margin-top: clamp(2.5rem, 5vw, 4rem);
+		max-width: 62ch;
+	}
 }
 </style>

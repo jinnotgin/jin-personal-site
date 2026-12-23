@@ -1,0 +1,738 @@
+<script setup lang="ts">
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import posthog from 'posthog-js'
+import { HOME_TONE } from '@/data/tones'
+import { chromeOverride } from '@/lib/chrome'
+import { Halftone } from '@/lib/halftone'
+import { paintArt, STILL_TIME, whenPortraitReady } from '@/lib/signalArt'
+import { trackAppOpened } from '@/lib/trackApp'
+import { lastTuned } from '@/lib/lastTuned'
+import {
+	clampPosition,
+	HOME_STATION,
+	nearestStation,
+	signalAt,
+	stations,
+	toCss,
+	toRgb,
+	type Rgb,
+} from '@/lib/tuner'
+import type { TunerSound } from '@/lib/tunerSound'
+
+defineProps<{ focus?: string }>()
+
+const station = ref(lastTuned.index ?? HOME_STATION)
+const current = computed(() => stations[station.value]!)
+const isHome = computed(() => station.value === HOME_STATION)
+const scanning = ref(false)
+const sounding = ref(false)
+const peek = ref<number | null>(null)
+
+const root = ref<HTMLElement | null>(null)
+const stage = ref<HTMLElement | null>(null)
+const readout = ref<HTMLElement | null>(null)
+const scale = ref<HTMLElement | null>(null)
+const canvas = ref<HTMLCanvasElement | null>(null)
+
+const place = (i: number) => `${(i / HOME_STATION) * 100}%`
+/** The first station of each year carries the label; a few are kept on small screens. */
+const marks = stations.map((s, i) => ({
+	...s,
+	label: s.slug === 'jin' ? 'Now' : stations[i - 1]?.year === s.year ? '' : String(s.year),
+	major: s.slug === 'jin' || [2012, 2016, 2020, 2024].includes(s.year),
+}))
+
+/* ---- The set itself. Per-frame state stays out of Vue. ---- */
+
+const picture = typeof document === 'undefined' ? null : document.createElement('canvas')
+let halftone: Halftone | null = null
+let sound: TunerSound | null = null
+let position = station.value
+let target = station.value
+let needle = station.value
+let warm = 0
+let time = 0
+let last = 0
+let raf = 0
+let onScreen = true
+let reduced = false
+let bg: Rgb = toRgb(current.value.tone.bg)
+let ink: Rgb = toRgb(current.value.tone.ink)
+let quiet: [number, number, number, number] = [0, 0, 0, 0]
+const pointer = { x: 0, y: 0, strength: 0, wanted: 0 }
+let scanTimer: ReturnType<typeof setTimeout> | undefined
+const cleanups: (() => void)[] = []
+
+function measure() {
+	const box = readout.value?.getBoundingClientRect()
+	const origin = root.value?.getBoundingClientRect()
+	if (!box || !origin) return
+	quiet = [
+		box.left - origin.left - 24,
+		box.top - origin.top,
+		box.right - origin.left,
+		box.bottom - origin.top,
+	]
+}
+
+function pictureRect(w: number, stageHeight: number): [number, number, number, number] {
+	const portrait = isHome.value
+	if (w < 760) {
+		const room = quiet[1]
+		const side = Math.min(w * (portrait ? 1 : 0.82), room * (portrait ? 1.06 : 0.9))
+		return [(w - side) / 2, portrait ? room - side : (room - side) / 2, side, side]
+	}
+	const side = Math.min(w * 0.5, stageHeight * (portrait ? 1 : 0.82))
+	const centre = w * 0.735
+	return [centre - side / 2, portrait ? stageHeight - side : (stageHeight - side) / 2, side, side]
+}
+
+function render() {
+	const el = root.value
+	if (!el || !picture) return
+	const w = el.clientWidth
+	const h = el.clientHeight
+	const signal = Math.min(signalAt(position), warm)
+	el.style.setProperty('--signal', signal.toFixed(3))
+	el.style.setProperty('--needle', `${((needle / HOME_STATION) * 100).toFixed(3)}%`)
+	el.style.setProperty('--bg', toCss(bg))
+	el.style.setProperty('--ink', toCss(ink))
+	const worn = chromeOverride.value
+	if (worn?.bg !== toCss(bg)) chromeOverride.value = { bg: toCss(bg), ink: toCss(ink) }
+	sound?.update(station.value, signal)
+
+	if (!halftone) return
+	const dpr = Math.min(window.devicePixelRatio || 1, 2)
+	const px = <T extends number[]>(v: T) => v.map((n) => n * dpr) as T
+	paintArt(current.value.slug, picture, time)
+	halftone.draw(picture, {
+		width: Math.round(w * dpr),
+		height: Math.round(h * dpr),
+		cell: (w < 760 ? 4.6 : Math.max(6, Math.min(9, w / 225))) * dpr,
+		rect: px(pictureRect(w, stage.value?.clientHeight ?? h)),
+		bg,
+		ink,
+		signal,
+		time,
+		base: 0.022,
+		quiet: px(quiet),
+		floor: (stage.value?.clientHeight ?? h) * dpr,
+		pointer: { x: pointer.x * dpr, y: pointer.y * dpr, strength: pointer.strength },
+	})
+}
+
+const approach = (from: number, to: number, rate: number, dt: number) =>
+	from + (to - from) * (1 - Math.exp(-rate * dt))
+
+function frame(now: number) {
+	raf = 0
+	const dt = Math.min(0.05, (now - last) / 1000)
+	last = now
+	time += dt
+	warm = Math.min(1, warm + dt / 1.3)
+	position = approach(position, target, dragging ? 16 : 6.5, dt)
+	if (Math.abs(position - target) < 0.004) position = target
+	needle = approach(needle, target, dragging ? 24 : 9, dt)
+	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
+	settle()
+	// Colour follows slowly, so sweeping the dial never strobes the page.
+	const tone = current.value.tone
+	const [toBg, toInk] = [toRgb(tone.bg), toRgb(tone.ink)]
+	bg = bg.map((v, i) => approach(v, toBg[i]!, 7, dt)) as Rgb
+	ink = ink.map((v, i) => approach(v, toInk[i]!, 7, dt)) as Rgb
+	render()
+	wake()
+}
+
+function settle() {
+	const now = nearestStation(position)
+	if (now === station.value) return
+	station.value = now
+	lastTuned.index = now
+	void nextTick(measure)
+}
+
+function wake() {
+	if (raf || reduced || !onScreen) return
+	raf = requestAnimationFrame(frame)
+}
+
+/** Without motion: change station outright and draw one still. */
+async function showStill() {
+	position = needle = target
+	warm = 1
+	time = STILL_TIME
+	settle()
+	bg = toRgb(current.value.tone.bg)
+	ink = toRgb(current.value.tone.ink)
+	await nextTick()
+	measure()
+	render()
+}
+
+function tuneTo(index: number, how: 'dial' | 'keys' | 'buttons' | 'swipe' | 'scan') {
+	const to = nearestStation(index)
+	// From far away, arrive from the next station over instead of flashing through all of them.
+	if (Math.abs(to - position) > 1.3) position = to - Math.sign(to - position) * 1.3
+	target = to
+	if (how !== 'scan') {
+		stopScan()
+		posthog.capture('station_tuned', { station: stations[to]!.slug, how })
+	}
+	if (reduced) void showStill()
+}
+
+/* ---- Dragging the dial ---- */
+
+let dragging = false
+
+function stationAt(clientX: number) {
+	const box = scale.value!.getBoundingClientRect()
+	return clampPosition(((clientX - box.left) / box.width) * HOME_STATION)
+}
+
+function onDialDown(e: PointerEvent) {
+	if (e.button) return
+	dragging = true
+	stopScan()
+	;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+	onDialMove(e)
+}
+
+function onDialMove(e: PointerEvent) {
+	const at = stationAt(e.clientX)
+	peek.value = e.pointerType === 'mouse' || dragging ? nearestStation(at) : null
+	if (!dragging) return
+	// Stations pull the needle in, so it is easy to stop on one.
+	const near = Math.round(at)
+	target = near + Math.sign(at - near) * Math.min(0.5, Math.abs(at - near) ** 1.6 * 1.52)
+	if (Math.abs(target - position) > 3) position = target - Math.sign(target - position) * 1.3
+	if (reduced && nearestStation(at) !== station.value) {
+		target = nearestStation(at)
+		void showStill()
+	}
+}
+
+function onDialUp(e: PointerEvent) {
+	if (!dragging) return
+	dragging = false
+	if (e.pointerType !== 'mouse') peek.value = null
+	tuneTo(stationAt(e.clientX), 'dial')
+}
+
+function onKey(e: KeyboardEvent) {
+	const steps: Record<string, number> = {
+		ArrowLeft: -1,
+		ArrowDown: -1,
+		ArrowRight: 1,
+		ArrowUp: 1,
+		PageDown: -5,
+		PageUp: 5,
+		Home: -999,
+		End: 999,
+	}
+	const step = steps[e.key]
+	if (!step) return
+	e.preventDefault()
+	tuneTo(nearestStation(target) + step, 'keys')
+}
+
+/* ---- Swiping the picture ---- */
+
+let swipe: { x: number; id: number; from: number; moved: boolean } | null = null
+
+function onStageDown(e: PointerEvent) {
+	if (e.button || (e.target as HTMLElement).closest('a, button')) return
+	swipe = { x: e.clientX, id: e.pointerId, from: nearestStation(target), moved: false }
+}
+
+function onStageMove(e: PointerEvent) {
+	const box = root.value!.getBoundingClientRect()
+	pointer.x = e.clientX - box.left
+	pointer.y = e.clientY - box.top
+	pointer.wanted = e.pointerType === 'mouse' ? 1 : 0
+	if (!swipe || swipe.id !== e.pointerId) return
+	const dx = e.clientX - swipe.x
+	if (!swipe.moved && Math.abs(dx) < 10) return
+	if (!swipe.moved) {
+		swipe.moved = true
+		stopScan()
+		;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+	}
+	const travel = (-dx / Math.min(box.width * 0.6, 420)) * 1
+	target = clampPosition(swipe.from + Math.max(-1, Math.min(1, travel)))
+}
+
+function onStageUp(e: PointerEvent) {
+	if (!swipe) return
+	const { moved, from, x } = swipe
+	swipe = null
+	if (!moved) return
+	const dx = e.clientX - x
+	tuneTo(from + (Math.abs(dx) > 45 ? -Math.sign(dx) : 0), 'swipe')
+}
+
+function onStageLeave() {
+	pointer.wanted = 0
+}
+
+function onStageCancel() {
+	if (swipe?.moved) target = swipe.from
+	swipe = null
+}
+
+/* ---- Scan and sound ---- */
+
+function stopScan() {
+	scanning.value = false
+	clearTimeout(scanTimer)
+}
+
+function scanNext() {
+	scanTimer = setTimeout(() => {
+		if (onScreen) tuneTo(station.value === 0 ? HOME_STATION : station.value - 1, 'scan')
+		scanNext()
+	}, 3400)
+}
+
+function toggleScan() {
+	if (scanning.value) return stopScan()
+	posthog.capture('tuner_scan_started')
+	scanning.value = true
+	tuneTo(station.value === 0 ? HOME_STATION : station.value - 1, 'scan')
+	scanNext()
+}
+
+async function toggleSound() {
+	sounding.value = !sounding.value
+	if (!sounding.value) {
+		sound?.close()
+		sound = null
+		return
+	}
+	const { TunerSound } = await import('@/lib/tunerSound')
+	if (!sounding.value || sound) return
+	sound = new TunerSound()
+	sound.update(station.value, signalAt(position))
+}
+
+onMounted(() => {
+	reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+	picture!.width = picture!.height = 480
+	halftone = Halftone.create(canvas.value!)
+	measure()
+
+	const resize = new ResizeObserver(() => {
+		measure()
+		if (reduced) render()
+	})
+	resize.observe(root.value!)
+	resize.observe(readout.value!)
+
+	const seen = new IntersectionObserver(([entry]) => {
+		onScreen = entry!.isIntersecting
+		last = performance.now()
+		if (!onScreen && sounding.value) void toggleSound()
+		wake()
+	})
+	seen.observe(root.value!)
+	cleanups.push(
+		() => resize.disconnect(),
+		() => seen.disconnect(),
+		whenPortraitReady(() => {
+			if (reduced) render()
+		}),
+	)
+
+	if (reduced) void showStill()
+	last = performance.now()
+	wake()
+})
+
+onBeforeUnmount(() => {
+	cancelAnimationFrame(raf)
+	onScreen = false
+	stopScan()
+	sound?.close()
+	cleanups.forEach((fn) => fn())
+	chromeOverride.value = null
+})
+</script>
+
+<template>
+	<section
+		ref="root"
+		class="receiver"
+		:style="{ '--bg': HOME_TONE.bg, '--ink': HOME_TONE.ink }"
+		aria-label="Tune through Jin’s projects"
+	>
+		<canvas ref="canvas" class="field" aria-hidden="true"></canvas>
+
+		<div
+			ref="stage"
+			class="stage"
+			@pointerdown="onStageDown"
+			@pointermove="onStageMove"
+			@pointerup="onStageUp"
+			@pointercancel="onStageCancel"
+			@pointerleave="onStageLeave"
+		>
+			<div ref="readout" class="readout" :class="{ 'is-home': isHome }">
+				<template v-if="isHome">
+					<p class="hello">Hi, I’m Jin.</p>
+					<h1 class="statement">I track early signals, then build to understand them.</h1>
+					<p v-if="focus" class="line">Current focus: {{ focus }}</p>
+				</template>
+				<template v-else>
+					<p class="hello">{{ current.period }}</p>
+					<h1 class="statement" :class="{ 'is-long': current.name.length > 18 }">
+						{{ current.name }}
+					</h1>
+					<p class="line">{{ current.line }}</p>
+					<p class="ways">
+						<a
+							v-if="current.app"
+							:href="current.app.url"
+							target="_blank"
+							rel="noopener"
+							class="way way--main"
+							@click="trackAppOpened(current.app, 'home')"
+							>Open the app ↗</a
+						>
+						<RouterLink
+							:to="`/projects/${current.slug}`"
+							class="way"
+							:class="{ 'way--main': !current.app }"
+							>Why I built it</RouterLink
+						>
+					</p>
+				</template>
+			</div>
+		</div>
+
+		<div class="controls">
+			<p class="hint">Drag the dial to go back through {{ HOME_STATION }} projects.</p>
+			<button type="button" aria-label="Older project" @click="tuneTo(station - 1, 'buttons')">
+				←
+			</button>
+			<button type="button" aria-label="Newer project" @click="tuneTo(station + 1, 'buttons')">
+				→
+			</button>
+			<button type="button" class="wide" :aria-pressed="scanning" @click="toggleScan">
+				{{ scanning ? 'Stop' : 'Scan' }}
+			</button>
+			<button type="button" class="wide" :aria-pressed="sounding" @click="toggleSound">
+				{{ sounding ? 'Sound on' : 'Sound off' }}
+			</button>
+		</div>
+
+		<div
+			class="dial"
+			role="slider"
+			tabindex="0"
+			aria-label="Project dial"
+			aria-valuemin="0"
+			:aria-valuemax="HOME_STATION"
+			:aria-valuenow="station"
+			:aria-valuetext="isHome ? 'Now: Jin' : `${current.name}, ${current.period}`"
+			@pointerdown="onDialDown"
+			@pointermove="onDialMove"
+			@pointerup="onDialUp"
+			@pointercancel="onDialUp"
+			@pointerleave="peek = null"
+			@keydown="onKey"
+		>
+			<div ref="scale" class="scale">
+				<span
+					v-for="(m, i) in marks"
+					:key="m.slug"
+					class="mark"
+					:class="{ 'has-app': m.app, 'is-major': m.major }"
+					:style="{ left: place(i) }"
+				>
+					<span v-if="m.label" class="year">{{ m.label }}</span>
+				</span>
+				<span
+					v-if="peek !== null && peek !== station"
+					class="peek"
+					:class="{ 'to-left': peek > HOME_STATION * 0.75, 'to-right': peek < HOME_STATION * 0.25 }"
+					:style="{ left: place(peek) }"
+					>{{ stations[peek]!.name }}</span
+				>
+				<span class="needle" aria-hidden="true"></span>
+			</div>
+		</div>
+	</section>
+</template>
+
+<style scoped>
+.receiver {
+	--signal: 1;
+	--needle: 100%;
+	--gutter: clamp(1.25rem, 4vw, 3.5rem);
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: calc(100svh - var(--header-height));
+	min-height: 35rem;
+	max-height: 70rem;
+	background: var(--bg);
+	color: var(--ink);
+	overflow: clip;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.field {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+.stage {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	align-items: center;
+	padding: 0 var(--gutter);
+	touch-action: pan-y;
+	cursor: grab;
+}
+.stage:active {
+	cursor: grabbing;
+}
+.readout {
+	width: min(47%, 44rem);
+	opacity: calc(0.02 + var(--signal) * 0.98);
+	transform: translateX(calc((1 - var(--signal)) * -1.2rem));
+	cursor: auto;
+}
+.hello {
+	font-size: var(--text-xl);
+	font-weight: 600;
+	line-height: 1.2;
+}
+.statement {
+	margin: 0.6rem 0 0;
+	font-size: clamp(3rem, 1rem + min(5.2vw, 9.2svh), 7.2rem);
+	font-weight: 800;
+	font-stretch: 75%;
+	line-height: 0.9;
+	letter-spacing: -0.025em;
+	color: inherit;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+.statement.is-long {
+	font-size: clamp(2.4rem, 1rem + min(4vw, 7svh), 5.4rem);
+}
+.line {
+	margin-top: 1.4rem;
+	max-width: 34ch;
+	font-size: var(--text-xl);
+	line-height: 1.35;
+	text-wrap: pretty;
+}
+.ways {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.6rem;
+	margin-top: 1.6rem;
+}
+.way {
+	display: inline-flex;
+	align-items: center;
+	min-height: 48px;
+	padding: 0 1.2rem;
+	border: 2px solid var(--ink);
+	font-weight: 700;
+	text-decoration: none;
+}
+.way--main,
+.way:hover {
+	background: var(--ink);
+	color: var(--bg);
+}
+.way--main:hover {
+	background: var(--bg);
+	color: var(--ink);
+}
+
+.controls {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0 var(--gutter);
+	font-size: var(--text-sm);
+	font-weight: 600;
+}
+.hint {
+	margin-right: auto;
+}
+.controls button {
+	min-width: 44px;
+	min-height: 44px;
+	border: 2px solid var(--ink);
+	background: var(--bg);
+	cursor: pointer;
+}
+.controls .wide {
+	min-width: 6.4rem;
+}
+.controls button:hover,
+.controls button[aria-pressed='true'] {
+	background: var(--ink);
+	color: var(--bg);
+}
+
+.dial {
+	position: relative;
+	padding: 3rem calc(var(--gutter) + 0.4rem) 0.9rem;
+	touch-action: none;
+	cursor: ew-resize;
+}
+.receiver :focus-visible {
+	outline-color: var(--ink);
+}
+.dial:focus-visible {
+	outline-offset: -5px;
+}
+.scale {
+	position: relative;
+	height: 3.6rem;
+	border-top: 2px solid var(--ink);
+	/* Four fine ticks between each pair of stations (22 gaps). */
+	background: repeating-linear-gradient(
+			to right,
+			var(--ink) 0 1px,
+			transparent 1px calc(100% / 110)
+		)
+		0 0 / 100% 0.6rem no-repeat;
+}
+.mark {
+	position: absolute;
+	top: 0;
+	width: 2px;
+	height: 1.5rem;
+	margin-left: -1px;
+	background: var(--ink);
+}
+.mark.has-app {
+	width: 6px;
+	margin-left: -3px;
+}
+.year {
+	position: absolute;
+	top: 1.9rem;
+	left: 50%;
+	transform: translateX(-50%);
+	font-family: var(--font-display);
+	font-size: 1.15rem;
+	font-weight: 700;
+	font-stretch: 75%;
+	line-height: 1;
+	white-space: nowrap;
+}
+.needle {
+	position: absolute;
+	top: -1.2rem;
+	height: 2.9rem;
+	left: var(--needle);
+	width: 4px;
+	margin-left: -2px;
+	background: var(--ink);
+	box-shadow: 0 0 0 3px var(--bg);
+	pointer-events: none;
+}
+.needle::after {
+	content: '';
+	position: absolute;
+	top: -0.7rem;
+	left: 50%;
+	width: 1.7rem;
+	height: 1.7rem;
+	border-radius: 50%;
+	background: var(--ink);
+	box-shadow: 0 0 0 3px var(--bg);
+	transform: translateX(-50%);
+	transition: transform 0.2s var(--ease-out-quint);
+}
+.dial:hover .needle::after {
+	transform: translateX(-50%) scale(1.18);
+}
+.peek {
+	position: absolute;
+	bottom: calc(100% + 0.9rem);
+	z-index: 1;
+	padding: 0.3rem 0.6rem;
+	background: var(--ink);
+	color: var(--bg);
+	font-size: var(--text-sm);
+	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+.peek.to-left {
+	transform: translateX(-100%);
+}
+.peek.to-right {
+	transform: none;
+}
+
+@media (max-width: 1000px) {
+	.mark:not(.is-major) .year {
+		display: none;
+	}
+}
+
+@media (max-width: 759px) {
+	.receiver {
+		min-height: 36rem;
+	}
+	.stage {
+		align-items: flex-end;
+		padding-bottom: 1rem;
+	}
+	.readout {
+		width: 100%;
+	}
+	.hello,
+	.line {
+		font-size: 1.1rem;
+	}
+	.line {
+		margin-top: 0.75rem;
+		max-width: 40ch;
+	}
+	.statement {
+		margin-top: 0.3rem;
+		font-size: clamp(2.5rem, 12vw, 4rem);
+	}
+	.statement.is-long {
+		font-size: clamp(2rem, 9vw, 3rem);
+	}
+	.ways {
+		margin-top: 0.9rem;
+	}
+	.hint {
+		display: none;
+	}
+	.controls .wide {
+		flex: 1;
+	}
+	.dial {
+		padding-top: 2.7rem;
+		padding-bottom: 0.4rem;
+	}
+	.scale {
+		height: 3.4rem;
+	}
+	.mark.has-app {
+		width: 4px;
+		margin-left: -2px;
+	}
+}
+</style>

@@ -44,8 +44,6 @@ export interface Thread {
   line: string
   /** Longer framing shown when the trail opens. */
   blurb: string
-  /** Angle in degrees around the identity centre, 0 = right, 270 = top. */
-  angle: number
   journey: string[]
   external?: ProjectLink[]
 }
@@ -96,6 +94,8 @@ export interface JourneyEntry {
   org: string
   summary: string | string[]
   threads: ThreadId[]
+  /** Slugs of the projects this work produced. */
+  projects?: string[]
 }
 
 export interface ShelfItem {

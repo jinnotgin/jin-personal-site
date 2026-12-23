@@ -39,7 +39,7 @@ import { trackAppOpened } from '@/lib/trackApp'
 	text-decoration: none;
 }
 .app-icon {
-	width: 4.5rem;
+	width: clamp(4.5rem, 6.4vw, 6.5rem);
 	height: auto;
 	aspect-ratio: 1;
 	margin-bottom: 0.8rem;

@@ -106,9 +106,7 @@ watch([safePage, currentPage], ([safe, current]) => {
 </script>
 
 <template>
-	<div class="shell">
-		<div class="banner" aria-hidden="true"></div>
-
+	<div class="writing">
 		<header class="page-head">
 			<h1>Thinking out loud</h1>
 			<p class="lede">
@@ -142,7 +140,7 @@ watch([safePage, currentPage], ([safe, current]) => {
 				</li>
 			</ul>
 			<ul v-else :key="listTransitionKey" class="posts">
-						<li v-for="p in visiblePosts" :key="p.slug">
+				<li v-for="p in visiblePosts" :key="p.slug">
 					<RouterLink :to="`/writing/${p.slug}`" class="post">
 						<span class="post-meta">
 							<time :datetime="p.date">{{ formatDate(p.date) }}</time>
@@ -184,21 +182,11 @@ watch([safePage, currentPage], ([safe, current]) => {
 </template>
 
 <style scoped>
-.banner {
-	height: clamp(8rem, 18vw, 14rem);
-	margin-bottom: 2.5rem;
-	border-radius: var(--radius-lg);
-	background-image:
-		url('/img/writing-vignette-v2.webp'),
-		linear-gradient(
-			170deg,
-			var(--color-sage) 0%,
-			var(--color-paper-raised) 55%,
-			var(--color-sage-deep) 100%
-		);
-	background-size: cover, cover;
-	background-position: center;
-	border: 1px solid var(--color-hairline);
+.writing {
+	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) 0;
+}
+.page-head {
+	margin-bottom: 2rem;
 }
 .filters {
 	display: flex;
@@ -207,26 +195,16 @@ watch([safePage, currentPage], ([safe, current]) => {
 	margin-bottom: 2.5rem;
 }
 .chip {
-	font: inherit;
-	font-size: var(--text-sm);
+	min-height: 44px;
+	padding: 0 1rem;
+	border: 2px solid var(--color-ink);
 	font-weight: 600;
-	padding: 0.4rem 0.95rem;
-	border-radius: 99px;
-	border: 1px solid var(--color-hairline);
-	background: none;
-	color: var(--color-ink-soft);
 	cursor: pointer;
-	transition:
-		background 0.16s var(--ease-out-quint),
-		color 0.16s var(--ease-out-quint);
 }
-.chip:hover {
-	color: var(--color-ink);
-}
+.chip:hover,
 .chip[aria-pressed='true'] {
-	background: var(--color-forest);
-	border-color: var(--color-forest);
-	color: var(--color-forest-ink);
+	background: var(--color-ink);
+	color: var(--color-paper);
 }
 .posts {
 	list-style: none;
@@ -249,10 +227,10 @@ watch([safePage, currentPage], ([safe, current]) => {
 	opacity: 0;
 }
 .posts li {
-	border-top: 1px solid var(--color-hairline);
+	border-top: 2px solid var(--color-ink);
 }
 .posts li:last-child {
-	border-bottom: 1px solid var(--color-hairline);
+	border-bottom: 2px solid var(--color-ink);
 }
 
 /* ── Pagination skeleton ── */
@@ -304,44 +282,72 @@ watch([safePage, currentPage], ([safe, current]) => {
 		opacity: 0.6;
 	}
 }
+/* Dates down the left, like marks on a scale; everything to read on the right. */
 .post {
 	display: grid;
-	gap: 0.5rem;
-	padding: 2rem 0.25rem;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: 0.6rem clamp(1.5rem, 5vw, 5rem);
+	padding: 2rem 0 2.2rem;
 	text-decoration: none;
 	color: var(--color-ink);
 }
 .post-meta {
+	grid-row: 1 / span 3;
 	display: flex;
-	align-items: center;
-	gap: 0.6rem;
-	font-size: var(--text-xs);
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-	color: var(--color-ink-faint);
+	flex-direction: column;
+	padding-top: 0.3rem;
+	color: var(--color-ink-soft);
+}
+.post-meta .dot {
+	display: none;
 }
 .post-meta .cat {
 	color: var(--color-moss-deep);
 	font-weight: 700;
 }
+.post-title,
+.post-excerpt,
+.post-tags {
+	grid-column: 2;
+}
 .post-title {
-	font-size: var(--text-2xl);
-	font-weight: 700;
-	transition: color 0.18s var(--ease-out-quint);
+	font-family: var(--font-display);
+	font-size: clamp(2rem, 1.4rem + 2vw, 3.3rem);
+	font-weight: 800;
+	font-stretch: 75%;
+	line-height: 0.98;
+	letter-spacing: -0.02em;
 }
 .post:hover .post-title {
-	color: var(--color-moss-deep);
+	text-decoration: underline;
+	text-decoration-thickness: 0.06em;
+	text-underline-offset: 0.1em;
 }
 .post-excerpt {
 	color: var(--color-ink-soft);
 	font-size: var(--text-lg);
-	margin: 0;
+	line-height: 1.5;
 }
 .post-tags {
-	font-size: var(--text-xs);
-	line-height: 1.45;
+	font-size: var(--text-sm);
 	color: var(--color-ink-faint);
-	margin-top: 0.55rem;
+}
+@media (max-width: 760px) {
+	.post {
+		grid-template-columns: 1fr;
+	}
+	.post-meta {
+		grid-row: auto;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 0 0.9rem;
+		font-size: var(--text-sm);
+	}
+	.post-title,
+	.post-excerpt,
+	.post-tags {
+		grid-column: 1;
+	}
 }
 /* ── Pagination ── */
 .pagination {

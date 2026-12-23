@@ -1,156 +1,280 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue'
+import SignalStamp from '@/components/SignalStamp.vue'
 import { journey } from '@/data/journey'
 import { threadById } from '@/data/threads'
+import { toneFor } from '@/data/tones'
+import { projectBySlug } from '@/lib/projectsIndex'
+
+const FIRST = 2011
+const LAST = Number(journey[0]!.period.includes('now') ? new Date().getFullYear() : 2026)
+
+const entries = journey.map((j) => {
+	const [from, to] = j.period.split('–').map((s) => s.trim())
+	const at = (s: string, fallback: number) => {
+		const year = Number(s.match(/\d{4}/)?.[0] ?? fallback)
+		const month = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(s.slice(0, 3)) / 3
+		return year + Math.max(0, month) / 12
+	}
+	return {
+		...j,
+		paragraphs: Array.isArray(j.summary) ? j.summary : [j.summary],
+		built: (j.projects ?? []).map((slug) => projectBySlug(slug)).filter((p) => p !== undefined),
+		start: at(from!, FIRST),
+		end: to === 'now' ? LAST + 1 : at(to!, LAST) + 1 / 12,
+	}
+})
+
+const years = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i)
+const place = (year: number) => `${((year - FIRST) / (LAST + 1 - FIRST)) * 100}%`
+
+const current = ref(0)
+const items = ref<HTMLElement[]>([])
+let raf = 0
+
+function follow() {
+	raf = 0
+	const line = window.innerHeight * 0.42
+	let index = 0
+	items.value.forEach((el, i) => {
+		if (el.getBoundingClientRect().top <= line) index = i
+	})
+	current.value = index
+}
+const onScroll = () => {
+	raf ||= requestAnimationFrame(follow)
+}
+
+onMounted(() => {
+	follow()
+	window.addEventListener('scroll', onScroll, { passive: true })
+	window.addEventListener('resize', onScroll, { passive: true })
+})
+onBeforeUnmount(() => {
+	cancelAnimationFrame(raf)
+	window.removeEventListener('scroll', onScroll)
+	window.removeEventListener('resize', onScroll)
+})
 </script>
 
 <template>
-  <div class="shell shell--reading journey-shell">
-    <div class="banner" aria-hidden="true"></div>
+	<div class="journey">
+		<header class="page-head">
+			<h1>My journey so far.</h1>
+			<p class="lede">
+				I started by building small tools around problems I could see in front of me. Over time, the
+				work grew into larger products, public platforms, AI adoption, and the human side of getting
+				change to actually stick.
+			</p>
+		</header>
 
-    <header class="page-head">
-      <h1>My journey so far.</h1>
-      <p class="lede">
-        I started by building small tools around problems I could see in front
-        of me. Over time, the work grew into larger products, public platforms,
-        AI adoption, and the human side of getting change to actually stick.
-      </p>
-    </header>
+		<!-- A scale of the years. The bar covers the role being read. -->
+		<div class="scale" aria-hidden="true">
+			<div class="track">
+				<span
+					v-for="y in years"
+					:key="y"
+					class="tick"
+					:class="{ 'is-major': (y - FIRST) % 3 === 0 }"
+					:style="{ left: place(y) }"
+					><span>{{ y }}</span></span
+				>
+				<span
+					class="span"
+					:style="{
+						left: place(entries[current]!.start),
+						right: `calc(100% - ${place(entries[current]!.end)})`,
+					}"
+				></span>
+			</div>
+		</div>
 
-    <ol class="timeline">
-      <li v-for="j in journey" :key="j.id" class="timeline-item">
-        <span :id="j.id" class="anchor"></span>
-        <div class="when">
-          <span class="period">{{ j.period }}</span>
-        </div>
-        <div class="what">
-          <h2>{{ j.role }}</h2>
-          <p class="org">{{ j.org }}</p>
-          <div v-if="Array.isArray(j.summary)" class="summary">
-            <p v-for="paragraph in j.summary" :key="paragraph">
-              {{ paragraph }}
-            </p>
-          </div>
-          <p v-else class="summary">{{ j.summary }}</p>
-          <ul class="threads">
-            <li v-for="tid in j.threads" :key="tid">
-              {{ threadById(tid)?.label }}
-            </li>
-          </ul>
-        </div>
-      </li>
-    </ol>
-  </div>
+		<ol class="roles">
+			<li
+				v-for="(j, i) in entries"
+				:id="j.id"
+				:key="j.id"
+				ref="items"
+				class="role"
+				:class="{ 'is-current': current === i }"
+			>
+				<p class="year display">{{ Math.floor(j.start) }}</p>
+				<div class="what">
+					<h2>{{ j.role }}</h2>
+					<p class="org">
+						{{ j.org }}<br />
+						{{ j.period }}
+					</p>
+					<p v-for="paragraph in j.paragraphs" :key="paragraph" class="summary">
+						{{ paragraph }}
+					</p>
+					<ul v-if="j.built.length" class="built">
+						<li v-for="p in j.built" :key="p.slug">
+							<RouterLink
+								:to="`/projects/${p.slug}`"
+								class="made"
+								:style="{ '--bg': toneFor(p.slug).bg, '--ink': toneFor(p.slug).ink }"
+							>
+								<span class="made-picture"
+									><SignalStamp :art="p.slug" :dots="38" :live="current === i"
+								/></span>
+								<span class="made-name">{{ p.name }}</span>
+							</RouterLink>
+						</li>
+					</ul>
+					<p class="threads">{{ j.threads.map((id) => threadById(id)?.label).join(', ') }}</p>
+				</div>
+			</li>
+		</ol>
+	</div>
 </template>
 
 <style scoped>
-.journey-shell {
-  max-width: 54rem;
+.journey {
+	--gutter: clamp(1.25rem, 4vw, 3.5rem);
+	padding: clamp(2rem, 4vw, 3.5rem) 0 0;
 }
-.banner {
-  height: clamp(7rem, 16vw, 12rem);
-  margin-bottom: 2.5rem;
-  border-radius: var(--radius-lg);
-  background-image: url('/img/journey-vignette.webp'),
-    linear-gradient(
-      195deg,
-      var(--color-sage-deep) 0%,
-      var(--color-sage) 50%,
-      var(--color-paper-raised) 100%
-    );
-  background-size: cover, cover;
-  background-position: center;
-  border: 1px solid var(--color-hairline);
+.page-head {
+	margin: 0 var(--gutter) 2.5rem;
 }
-.timeline {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0;
+.scale {
+	position: sticky;
+	top: var(--header-height);
+	z-index: 2;
+	padding: 0.9rem var(--gutter) 0;
+	background: var(--color-paper);
 }
-.timeline > li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 10.75rem minmax(0, 1fr);
-  gap: 2rem;
-  padding: 2.25rem 0;
-  border-top: 1px solid var(--color-hairline);
+.track {
+	position: relative;
+	height: 3.2rem;
+	border-bottom: 2px solid var(--color-ink);
 }
-.anchor {
-  position: absolute;
-  top: -80px;
-  visibility: hidden;
-  pointer-events: none;
+.tick {
+	position: absolute;
+	bottom: 0;
+	width: 2px;
+	height: 0.8rem;
+	background: var(--color-ink);
 }
-.timeline > li:last-child {
-  border-bottom: 1px solid var(--color-hairline);
+.tick span {
+	position: absolute;
+	bottom: 1.1rem;
+	left: 0;
+	font-family: var(--font-display);
+	font-weight: 700;
+	font-stretch: 75%;
+	line-height: 1;
 }
-.period {
-  font-size: var(--text-sm);
-  font-weight: 700;
-  color: var(--color-moss-deep);
-  display: inline-block;
-  padding-top: 0.4rem;
-  white-space: nowrap;
+@media (max-width: 900px) {
+	.tick:last-of-type span,
+	.tick:nth-last-child(2) span {
+		left: auto;
+		right: -1rem;
+	}
+}
+.span {
+	position: absolute;
+	bottom: -2px;
+	height: 0.8rem;
+	min-width: 0.5rem;
+	background: var(--color-moss-deep);
+	transition:
+		left 0.6s var(--ease-out-quint),
+		right 0.6s var(--ease-out-quint);
+}
+.role {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	gap: 0 clamp(1.5rem, 5vw, 5rem);
+	padding: clamp(2.5rem, 5vw, 4.5rem) var(--gutter);
+	scroll-margin-top: calc(var(--header-height) + 4rem);
+}
+.role + .role {
+	border-top: 2px solid var(--color-ink);
+}
+.year {
+	position: sticky;
+	top: calc(var(--header-height) + 6rem);
+	align-self: start;
+	font-size: clamp(5rem, 17vw, 17rem);
+	line-height: 0.76;
+	letter-spacing: -0.045em;
+	color: var(--color-sage-deep);
+	transition: color 0.4s var(--ease-out-quint);
+}
+.is-current .year {
+	color: var(--color-moss-deep);
 }
 .what h2 {
-  font-size: var(--text-2xl);
-  margin: 0;
+	font-family: var(--font-display);
+	font-size: clamp(2rem, 1.4rem + 2vw, 3.3rem);
+	font-weight: 800;
+	font-stretch: 75%;
+	line-height: 0.98;
+	letter-spacing: -0.02em;
 }
 .org {
-  margin: 0.25rem 0 1rem;
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-ink-faint);
+	margin: 0.9rem 0 1.2rem;
+	font-weight: 600;
 }
 .summary {
-  margin: 0;
-  font-size: var(--text-lg);
-  color: var(--color-ink-soft);
-  line-height: 1.6;
-  max-width: 60ch;
+	max-width: 62ch;
+	font-size: var(--text-lg);
+	line-height: 1.6;
 }
-.summary p {
-  margin: 0;
+.summary + .summary {
+	margin-top: 0.9rem;
 }
-.summary p + p {
-  margin-top: 0.85rem;
+.built {
+	display: flex;
+	flex-wrap: wrap;
+	margin-top: 1.75rem;
+}
+.built li {
+	width: min(33.33%, 14rem);
+}
+.made {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	background: var(--bg);
+	color: var(--ink);
+	text-decoration: none;
+}
+.made:focus-visible {
+	outline-color: var(--ink);
+	outline-offset: -5px;
+}
+.made-picture {
+	aspect-ratio: 1;
+}
+.made-name {
+	padding: 0 0.8rem 0.8rem;
+	font-weight: 700;
+	line-height: 1.2;
+	hyphens: auto;
+}
+.made:hover .made-name {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
 }
 .threads {
-  list-style: none;
-  margin: 1.15rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem 0.75rem;
+	margin-top: 1.4rem;
+	color: var(--color-ink-soft);
 }
-.threads li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42rem;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--color-ink-soft);
-  background: transparent;
-  padding: 0;
+@media (max-width: 900px) {
+	.tick:not(.is-major) span {
+		display: none;
+	}
 }
-.threads li::before {
-  content: '';
-  width: 0.44rem;
-  height: 0.44rem;
-  border-radius: 99px;
-  background: var(--color-signal);
-  box-shadow: inset 0 0 0 1px oklch(0.424 0.078 152 / 0.2);
-}
-@media (max-width: 640px) {
-  .timeline > li {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-  .period {
-    padding-top: 0;
-  }
+@media (max-width: 760px) {
+	.role {
+		grid-template-columns: 1fr;
+	}
+	.year {
+		position: static;
+		margin-bottom: 1.2rem;
+		font-size: 34vw;
+	}
 }
 </style>
