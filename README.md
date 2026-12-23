@@ -1,73 +1,68 @@
 # Jin Personal Site
 
-This is the source for Jin's personal site: a public archive of writing, projects, experiments, and working ideas around emerging trends and technology, including AI, and how they affect people, organisations, and the systems they work in.
+Source code and content archive for [itsjin.com](https://itsjin.com)—Jin's writing, projects, public tools, and working ideas around emerging technology (including AI) and how it shapes people, organisations, and systems.
 
-The 2026 revision is not only a portfolio site. It is also a small publishing system and a memory structure for work that is still evolving.
+The 2026 revision is both a personal site and a small publishing archive for work that is still evolving. Older projects and essays remain part of the record even when priorities move on.
 
-## Notes For AI Agents
+## Context Docs
 
-Use this README for context that is hard to infer from file inspection alone. For framework details, scripts, dependencies, routes, and component structure, read the source files directly.
+Before changing product framing, visual direction, or content voice, read:
 
-This project is developed with AI assistance, including Codex, Claude Code, and the [Impeccable](https://impeccable.style) skill for interface critique and frontend refinement. Human review remains important for content voice, factual claims, visual taste, privacy, and whether something should be published at all.
+- **[PRODUCT.md](PRODUCT.md)** — Audience, positioning, information architecture, content strategy, and strategic principles.
+- **[DESIGN.md](DESIGN.md)** — Visual tokens, surfaces, motion, and component behaviour.
+- **[docs/ssg-hydration.md](docs/ssg-hydration.md)** — SSG route hydration and lazy content caching.
 
-When working as an agent, prefer the repo's existing content model and design documents over generic web defaults. Start with the source material, preserve the author's wording where content is being imported, and keep unrelated refactors out of content changes.
+These files are active inputs for both humans and coding agents.
 
-## Editorial Shape
+## Notes for AI Agents
 
-Older projects and essays belong to the archive, even when they no longer represent current priorities exactly.
+Use this README for repo conventions that aren't obvious from reading code alone. For scripts, dependencies, routes, and components, inspect the source files directly.
 
-The site should feel editorial, personal, and deliberate. Avoid turning it into a generic portfolio, SaaS landing page, or AI tooling showcase unless the source material genuinely calls for that tone.
+This site is built with AI assistance (including Codex, Claude Code, and the [Impeccable](https://impeccable.style) skill). Human review still owns voice, factual claims, visual taste, privacy, and what gets published.
 
-Before changing product framing, visual direction, or content voice, check the context documents:
+When making changes:
 
-- [PRODUCT.md](PRODUCT.md) for audience, purpose, tone, and strategic principles
-- [DESIGN.md](DESIGN.md) for the current visual system and interaction direction
-- [DESIGN_BRIEF.md](DESIGN_BRIEF.md) for positioning, information architecture, and content strategy
-
-These files are active workflow inputs for both humans and coding agents.
+- Follow [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md) rather than generic portfolio defaults.
+- Preserve the author's wording when importing content.
+- Keep unrelated refactors out of content updates.
 
 ## Content Conventions
 
-Most meaningful updates begin as content, not component work.
+Most updates start as content, not component changes.
 
-Writing posts live at:
+- **Writing posts:** `src/content/writing/{year}/{date}-{slug}/index.md`
+- **Projects:** `src/content/projects/{slug}/index.md`
+- **Site profile & navigation:** `src/data/site.ts`
+- **Public apps on `/tools`:** `src/data/apps.ts` (each entry must match an active project slug and have an icon + screenshot in `public/img/apps/`).
 
-```txt
-src/content/writing/{year}/{date}-{slug}/index.md
-```
+Folder names keep the archive tidy, while public URLs come from each file's frontmatter `slug`. Place supporting images beside the relevant `index.md` and reference them with relative paths (`./cover.jpg`, `./screenshot.png`).
 
-Projects live at:
+### Adding a New Project
 
-```txt
-src/content/projects/{slug}/index.md
-```
+A new project needs two extra pieces beyond its Markdown file (unit tests fail until both exist):
 
-Folder names keep the archive organized, but public identity comes from frontmatter. In particular, published writing and project URLs use each file's frontmatter `slug`, not the folder name.
+1. A two-colour pair (≥ 4.5:1 contrast) in `src/data/tones.ts`.
+2. A halftone drawing in `src/lib/signalArt.ts` (with a `coarse` fallback if fine details blur at small sizes).
 
-Place supporting images next to the relevant `index.md` and reference them with relative paths such as `./cover.jpg` or `./screenshot.png`.
+Optionally update `BIG` or `WIDE` in `src/views/ProjectListView.vue` so the project wall packs cleanly, and add an entry to `src/data/apps.ts` if it has a public web app.
 
-A new project also needs a colour pair in `src/data/tones.ts` and a drawing in `src/lib/signalArt.ts`. The unit tests fail until both exist.
-
-For profile, navigation, and site-level facts, start with `src/data/site.ts`. Only change Vue components when the content model cannot express the intended result.
-
-For SSG route hydration and lazy content loading, see [docs/ssg-hydration.md](docs/ssg-hydration.md).
+If you edit `public/favicon.svg`, regenerate `public/favicon.ico` with `node scripts/build-ico.mjs`.
 
 ## Markdown Images
 
-Writing images should stay simple in source Markdown:
+Keep writing images simple in source Markdown:
 
 ```md
 ![Descriptive alt text](./cover.jpg)
 ![Descriptive alt text](./inline-1.png "Optional visible caption")
 ```
 
-The optional Markdown title field is treated as a visible caption. Use it when the source material has a real caption or when the image needs one to be understood. Omit it for cover images or purely illustrative images that do not need caption text.
-
-Local `jpg`, `jpeg`, and `png` images under `src/content` are optimized during the normal dev, test, and build flows. The generated files are derived build input and are intentionally ignored by git.
+- The optional title string renders as a visible caption below the image. Use it when the source has a real caption or needs explanation; omit it for cover images and self-explanatory visuals.
+- Local `jpg`, `jpeg`, and `png` files under `src/content` are optimised automatically during `dev`, `test:unit`, and `build`. Generated assets are git-ignored.
 
 ### Two-Column Images
 
-Use the custom `:::cols` directive when exactly two Markdown images should sit beside each other on wider screens:
+Wrap exactly two images in `:::cols` to place them side by side on wider screens (they stack on small screens):
 
 ```md
 :::cols
@@ -77,4 +72,4 @@ Use the custom `:::cols` directive when exactly two Markdown images should sit b
 :::
 ```
 
-Treat `:::cols` as a two-column directive. On smaller screens, the images stack. For three or more related images, use separate `:::cols` pairs or keep the images in the normal article flow.
+For three or more images, use separate `:::cols` pairs or keep them in normal article flow.

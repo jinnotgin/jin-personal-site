@@ -36,120 +36,167 @@ typography:
     fontStretch: "75%"
     lineHeight: 0.98
     letterSpacing: "-0.02em"
-  body:
-    fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
+  interface:
+    fontFamily: "Barlow, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.02rem"
     fontWeight: 400
     lineHeight: 1.62
+  body:
+    fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "clamp(1.04rem, 1rem + 0.2vw, 1.16rem)"
+    fontWeight: 400
+    lineHeight: 1.74
 spacing:
   gutter: "clamp(1.25rem, 4vw, 3.5rem)"
 ---
 
 # Design System: Jin Personal Site
 
+Visual tokens, surfaces, motion, and component behaviour. For audience, positioning, and content strategy, see [PRODUCT.md](PRODUCT.md).
+
 ## 1. Overview
 
 **Creative North Star: "The Receiver"**
 
-The site takes Jin's own line literally: *I track early signals, then build to understand them.* The homepage is a radio dial that runs from 2012 to now. Between stations there is static. On a station, a project appears as a moving halftone picture, and the page takes that project's two colours. Writing is the opposite: warm paper, quiet greens, nothing moving.
+The site takes Jin's own line literally: *I track early signals, then build to understand them.* The homepage is a radio dial running from 2012 to now. Between stations there is static; on a station, a project resolves into a moving halftone picture and the page takes that project's two colours. Writing is the opposite: warm paper, quiet greens, nothing moving.
 
-**How it is built**
-- `src/data/tones.ts`: one background and ink pair per project. Pairs must reach 4.5:1 (`tuner.test.ts`).
-- `src/lib/signalArt.ts`: one small moving drawing per project, saying what the project does. **A new project needs a tone and a drawing**; the tests fail without them.
-- `src/lib/halftone.ts`: the single shader that turns drawings into dots and mixes in static.
-- `src/components/SignalReceiver.vue`: the homepage dial. `SignalStamp.vue`: the same picture at any size, anywhere else.
-- `src/lib/chrome.ts`: lets the header wear the page's colours.
+**Key files**
+
+- `src/data/tones.ts` — One ground/ink pair per project, plus `HOME_TONE` and `PAPER_TONE`. Pairs must reach 4.5:1 (`tuner.test.ts`).
+- `src/lib/signalArt.ts` — One small moving drawing per project, showing what it does. **Every new project needs a tone and a drawing**; unit tests fail without both.
+- `src/lib/halftone.ts` — The WebGL shader that turns drawings into halftone dots and mixes in static.
+- `src/lib/stampRenderer.ts` — Shared single WebGL context for small stamps across the site.
+- `src/components/SignalReceiver.vue` & `SignalStamp.vue` — The homepage dial and reusable stamp component.
+- `src/lib/chrome.ts`, `src/lib/pageSwap.ts`, `src/composables/useHeaderOver.ts` — Keep the header in step with the active surface, easing to paper on scroll and holding colours across route swaps until the incoming page is ready.
 
 ## 2. Colors
 
-The site has two worlds, and each surface belongs to one of them.
+Every surface belongs to one of two worlds. Pure white and pure black are never used, and every foreground/background pair must meet at least 4.5:1 contrast.
 
-**Signal surfaces** are the homepage dial, project headers and tiles, Tools, Contact, the 404 and the footer. Each uses exactly two colours: a ground and an ink. Text, dots, rules and buttons are all the ink. There are no tints and no third colour; hierarchy comes from size and weight.
-- Each project owns a pair, taken from how the project itself looks where possible.
-- Jin's own pair is `home-bg` and `home-ink`, the forest green at the "Now" end of the dial.
-- Shelf spines use the same kind of pair, set in `ShelfView.vue`.
+### Signal surfaces
 
-**Reading surfaces** are articles, the writing index, project write-ups and Journey. They sit on warm paper with green-tinted ink.
-- **Moss** marks structure: list markers, quotes, focus outlines, categories.
-- **River** means a link you can follow. Do not use it as decoration.
-- **Sage** is a quiet fill for inline code, tags and hover.
-- **Forest** is the ground for code blocks.
-- **Clay** is an occasional warm note, never a brand colour.
+Used for the homepage dial, project headers and tiles, Tools, Contact, 404, and the footer.
 
-Pure white and pure black are not used in either world. Every pair must reach 4.5:1.
+- **Strictly two colours:** one ground and one ink. Text, dots, rules, and buttons all use the ink—no tints, no third colour. Hierarchy comes from size and weight.
+- **Project pairs:** Each project owns a pair in `src/data/tones.ts`, drawn from how the project itself looks where possible.
+- **Jin's pair:** `home-bg` (`#1d3a2c`) and `home-ink` (`#e8f0d6`), used at the "Now" end of the dial, on Contact/404/footer, and in the mobile full-screen menu.
+- **Shelf spines:** Use the same two-colour rule, defined in `ShelfView.vue`.
+
+### Reading surfaces
+
+Used for articles, the writing index, project write-ups, and Journey. Warm paper ground (`paper`) with green-tinted ink (`ink`).
+
+- **Moss (`moss`, `moss-deep`):** Structure—list markers, quotes, focus outlines, active timeline bars, categories.
+- **River (`river`, `river-deep`):** Followable links only. Never decorative.
+- **Sage (`sage`, `sage-deep`):** Quiet fill for inline code, tags, hover states, and inactive timeline years.
+- **Forest (`forest`, `forest-ink`):** Ground and text for code blocks and the skip link.
+- **Clay (`clay`):** An occasional warm accent (e.g. archived status dot), never a brand colour.
 
 ## 3. Typography
 
-- **Display** (`.display`): Bricolage Grotesque at its narrowest and heaviest. Page titles, project names, section headings.
-- **Title**: the same face, smaller, for post titles and roles.
-- **Interface**: Barlow, for the menu, buttons, labels, and intro lines.
-- **Body**: Hanken Grotesk, for long-form reading (`--font-reading`).
-- **Notes**: Source Serif 4 italic, only for Jin's own reflective notes: article excerpts, quotes and the Shelf.
-- **Code**: monospace is for code only. It is not shorthand for "technical".
+- **Display (`.display`, `.page-head h1`):** Bricolage Grotesque at its narrowest and heaviest (`weight: 800`, `stretch: 75%`). Used for page titles, project names, and section headings.
+- **Title:** Bricolage Grotesque, smaller, for post titles, role headings, and Shelf spines.
+- **Interface (`--font-sans`):** Barlow, for navigation, buttons, labels, metadata, and intro copy.
+- **Body (`--font-reading`):** Hanken Grotesk, for long-form reading in `.prose` and Journey summaries.
+- **Notes (`.note-serif`):** Source Serif 4 italic, reserved for Jin's own reflective notes—article excerpts, blockquotes, and Shelf notes.
+- **Code:** System monospace for code only; never used as shorthand for "technical".
 
-Labels are plain sentence case. Article metadata is the one place that keeps small tracked capitals.
+Labels use plain sentence case. Article metadata, post-pager directions, and prose table headers are the only places that keep small tracked capitals.
 
-## 4. Surfaces And Motion
+## 4. Elevation, Surfaces, and Motion
 
-- Signal surfaces are flat, square-cornered and ruled with 2px lines. Colour blocks sit edge to edge, without gaps, shadows or cards.
-- Reading surfaces use hairlines, and small corner radii on images and code.
-- No glass, blur panels or gradients.
-- Motion comes from the signal: static clearing, or a drawing moving. Avoid separate entrance animations.
-- Colour changes are eased, so sweeping the dial never strobes the page.
-- With reduced motion, pictures are stills and stations change at once. Without WebGL, pages are flat colour and text. No information may exist only in a picture.
+- **Flat signal surfaces:** Square corners, 2px rules, and edge-to-edge colour blocks with no gaps, drop shadows, or cards.
+- **Quiet reading surfaces:** 1px hairlines and small corner radii (`3px`–`10px`) on code blocks and media frames.
+- **No glass, blur panels, or decorative gradients.** (Only subtle paper grain, loading sheen, and the footer's halftone dot transition use CSS gradients.)
+- **Motion comes from the signal:** Static clearing or a project drawing moving. Avoid separate entrance animations.
+- **Eased colour changes:** Colour transitions are eased so sweeping the dial or scrolling past a header never strobes the page.
+- **Graceful fallbacks:** With `prefers-reduced-motion: reduce`, pictures render as stills (`STILL_TIME`) and stations change immediately. Without WebGL, surfaces remain flat colour and text. No information may exist only in a picture.
 
 ## 5. Components
 
 ### The Dial
 
-A slider with one stop per project, oldest to newest, then Jin at "Now". Thick marks are projects with an app anyone can open; on phones the marks are all thin, without fine ticks or the drag label. Phones get one row, play then dial, with the arrows left to swiping (and screen readers) and no sound. The receiver never gets in the way of scrolling: vertical swipes always move the page, and on phones the next heading shows below it. It works by drag, swipe, arrow keys, the step buttons and Scan, which stays five seconds on each project and waits while its text is pointed at or focused. Swipes, the step buttons and Scan join the two ends of the dial; the knob stretches past an end and springs back, and the arrow keys stop there. On every arrival at the homepage, until the dial is used, it slips towards the last project and back every few seconds, to show that it can be tuned; the headline stays steady. A full scan never starts by itself. Sound is off until asked for.
+The homepage receiver (`SignalReceiver.vue`) is a horizontal slider with one stop per project, oldest (2012) to newest, ending on Jin at "Now".
+
+- **Desktop scale:** Thick marks indicate projects with a live public app; four fine ticks sit between each pair of stations. Controls include Scan, Previous/Next arrows, and Sound (off until requested).
+- **Phone layout (`≤ 759px`):** Collapses to one row—play button, then dial—with step arrows left to swiping (and screen readers) and sound hidden. Fine ticks, thick app marks, and the drag prompt are dropped; labelled major years (`2012`, `2016`, `2020`, `2024`, `Now`) get taller marks. Below the readout text, static clears edge-to-edge so the text and dial sit on clean colour.
+- **Scrolling & discovery:** Vertical swipes always scroll the page, and on phones the next section heading peeks below the receiver. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. A full scan never starts on its own.
+- **Controls & wrapping:** Supports drag, picture swipe, arrow/Page/Home/End keys, step buttons, and Scan (5 seconds per station; pauses while the readout is hovered or focused). Swipes, step buttons, and Scan wrap around the ends; dragging past an end stretches the knob and springs back; arrow keys stop at the ends.
 
 ### Pictures
 
-Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. If one drawing can't do both, give it a bolder version for small pictures with the `coarse` flag, keeping the same idea and composition. Pictures move when they are the subject of the page or hovered; otherwise they are stills. On the dial each picture plays from its start on arrival, so a drawing should make sense from `t = 0`.
+Every drawing in `src/lib/signalArt.ts` depicts what the project does rather than a generic icon, and must read clearly both at full size and at ~30 dots across.
+
+- Use the `coarse` flag (active below 56 dots across) when a drawing needs a bolder, simplified version at thumbnail sizes, preserving the same idea and composition.
+- Pictures animate when they are the subject of the page or hovered/focused; otherwise they stay still.
+- On the dial, each picture starts from `t = 0` once static clears, so every drawing should make sense from its opening frame.
 
 ### Site Icon
 
-One clear signal among static: a big dot beside small ones, in Jin's own pair. The tab icon (`favicon.svg`, `favicon.ico`) has five small dots, with every edge on a 32-pixel grid so they stay sharp on high-density screens, and the big dot lines up with their outer edges; the phone icon (`apple-touch-icon.png`) has room for the full diagonal field.
+One clear signal among static, in Jin's own colour pair:
 
-### Buttons And Focus
+- **Tab icon (`public/favicon.svg`, `public/favicon.ico`):** Five small dots beside one large dot, aligned on a 32px pixel grid so edges stay sharp at 16/32/48px and the big dot aligns with the small dots' outer edges. Rebuild `.ico` via `node scripts/build-ico.mjs`.
+- **Phone icon (`public/apple-touch-icon.png`):** Uses the larger canvas for the full diagonal dot field.
 
-Buttons are square with a 2px border in the ink colour. The main action is filled with the ink, and hover swaps the two colours. Focus is a 2px outline, moss on paper and the ink colour elsewhere. Touch targets are at least 44px.
+### Buttons and Focus
+
+- Square buttons with a 2px border in the ink colour; the primary action is filled with ink, and hover swaps ground and ink.
+- Focus rings are a 2px outline (`moss` on paper, current ink elsewhere).
+- Interactive touch targets are at least 44px.
 
 ### Navigation
 
-The nav is a short dial: fine ticks along its foot and a needle on the current page. Phones have room for three links beside Jin's name: Writing and Projects always, then Tools, or the current page if it would otherwise be hidden. “More” opens a full-screen menu of all six in Jin's own pair. Phones drop the ticks and underline the current page, so a page's own dial or timeline is the only ruler on screen. The header wears the colours of whatever is under it: on the homepage and project pages it eases from the dial's or project's pair to paper once that block has scrolled past, and back again.
+- **Desktop:** A short dial—fine ticks along the bottom edge and a vertical needle under the active page.
+- **Phone (`≤ 720px`):** Single 52px row with no ticks (so a page's own dial or timeline is the only ruler on screen) and an underline on the current page. Shows "Jin", **Writing**, **Projects**, a third slot (**Tools**, or the active page if it would otherwise be hidden), and **More**.
+- **Full-screen menu:** Tapping "More" opens a `<dialog>` listing all six pages in fixed order in Jin's own colour pair, with a dot beside the current page and "Close" in place of "More". Locks background scroll, closes on Escape/Close/route change, and stays open until the incoming page is rendered.
+- **Dynamic chrome:** Clicking "Jin" returns the homepage dial to "Now". The header wears the surface colours underneath it: on Home and Project Detail it eases to paper once the hero/title block scrolls past, and `pageSwap.ts` holds colours across navigations so the header and page swap in one frame.
 
 ### Project Wall
 
-`/projects` is one wall of coloured tiles in three sizes, newest first, filterable by thread (`?thread=signals`). Tiles move on hover or focus. The sizes are set by hand to fill the grid; see `BIG` and `WIDE` in `ProjectListView.vue` when adding a project.
+`/projects` is a 4-column (2-column on phones) wall of edge-to-edge coloured tiles in three sizes, newest first, filterable by thread (`?thread=signals`). Tiles animate on hover or focus. Sizes are tuned by hand to pack cleanly; update `BIG` and `WIDE` in `src/views/ProjectListView.vue` when adding a project.
+
+### Project Detail
+
+`/projects/:slug` opens with a two-colour title block carrying the thread, date, display title, one-line intent, actions (app launch + GitHub, or status), and a live halftone picture.
+
+- The title block scales with viewport height—`min(clamp(30rem, 64svh, 44rem), calc(100svh - var(--header-height)))`—so screenshots peek above the fold on 1080p screens while staying capped at 704px on tall monitors.
+- The write-up sits on warm paper below, followed by metadata, same-thread links, and edge-to-edge **Older / Newer** dial neighbour blocks flush with the footer.
 
 ### Tools Page
 
-`/tools` is a launcher written from the visitor's side: "I want to…" followed by one large line per app. The page takes the colours of the app being considered and shows its real screen. On narrow screens each app has its own full-width panel. Apps are listed in `src/data/apps.ts`, and each needs a matching project, an icon and a screenshot.
+`/tools` is a visitor-framed launcher: *"I want to…"* followed by one large display line per public app. On desktop, hovering or focusing an item switches the page and header to that app's colour pair and reveals a sticky screenshot stage; on narrow screens (`≤ 860px`), each app gets its own full-width coloured panel. Apps live in `src/data/apps.ts` and each requires a matching active project, an icon, and a screenshot (`apps.test.ts`).
 
-### Journey and Shelf
+### Journey
 
-Journey keeps a scale of the years pinned under the header, with a bar over the role being read. Shelf is a row of spines that pull out to show Jin's note; on narrow screens they lie in a stack.
+`/journey` lists career roles newest-first from 2011, closing on ongoing personal projects ("All along").
+
+- A scale of the years stays pinned beneath the header, with a moss bar highlighting the role currently in view.
+- Clicking any year jumps smoothly to its role; years without a job route to the nearest role (`src/lib/timeline.ts`).
+- Personal projects alongside jobs have their own `∞` button at the right end of the scale.
+- On phones (`≤ 760px`), the pinned timeline slims down so the header and timeline read as one compact bar while keeping 44px tap targets.
+
+### Shelf
+
+`/shelf` renders books, people, and ideas as a row of coloured vertical spines that expand horizontally to reveal Jin's italic serif note and link. On narrow screens (`≤ 900px`), the spines stack horizontally and open downward.
 
 ### Long-Form Prose
 
-Articles keep generous line height, a 65-75ch measure, hairline-separated sections, moss list markers, river links and forest code blocks. Nothing on an article page moves.
+Articles keep a 65–75ch reading measure (`shell--reading`), generous line height (`1.74`), hairline-separated `h2` sections, moss list markers, river links, serif italic blockquotes, and forest code blocks. Nothing on an article page moves.
 
-## 6. Do's And Don'ts
+## 6. Do's and Don'ts
 
 ### Do
 
-- Lead with plain credibility, and let projects and writing carry the detail.
-- Let visitors read who Jin is before asking them to play with anything.
-- Give every new project a colour pair and a drawing.
-- Keep status and category readable without colour.
-- Keep articles calm.
+- Lead with plain credibility and let projects and writing carry the detail.
+- Let visitors understand who Jin is before asking them to interact with anything.
+- Give every new project a colour pair (`tones.ts`) and a drawing (`signalArt.ts`).
+- Keep status and categories readable without relying on colour.
+- Keep reading pages calm.
 
 ### Don't
 
-- Don't build generic portfolio heroes, resume templates or LinkedIn reformatted into cards.
-- Don't use inflated AI or innovation language, neon AI motifs or hacker styling.
-- Don't make every project tile the same size and weight.
+- Don't build generic portfolio heroes, resume templates, or LinkedIn cards.
+- Don't use inflated AI/innovation copy, neon AI motifs, or hacker styling.
+- Don't flatten every project tile to the same size and weight.
 - Don't add radio or static effects that say nothing about the work.
-- Don't put a third colour on a signal surface.
+- Don't introduce a third colour onto a signal surface.
