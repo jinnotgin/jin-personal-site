@@ -153,7 +153,7 @@ The heartbeat: a flat line that dips and then spikes, with the dip and the rise 
 
 ### Project Wall
 
-`/projects` is a 4-column (2-column on phones) wall of edge-to-edge coloured tiles in three sizes, newest first, filterable by thread (`?thread=signals`). Tiles animate on hover or focus. Sizes are tuned by hand to pack cleanly; update `BIG` and `WIDE` in `src/views/ProjectListView.vue` when adding a project.
+`/projects` is a 4-column (2-column on phones) wall of edge-to-edge coloured tiles in three sizes, newest first, filterable by thread (`?thread=signals`). Tiles animate on hover or focus. Sizes are tuned by hand to pack cleanly; update `BIG` and `WIDE` in `src/views/ProjectListView.vue` when adding a project. On a filtered wall the newest projects grow to fill any short row (`src/lib/projectWall.ts`), so colour always runs edge to edge.
 
 ### Thread Trails
 

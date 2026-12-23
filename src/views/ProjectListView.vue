@@ -8,6 +8,7 @@ import { appBySlug, apps } from '@/data/apps'
 import { threads } from '@/data/threads'
 import { toneFor } from '@/data/tones'
 import type { ProjectMeta } from '@/data/types'
+import { filteredTileSize } from '@/lib/projectWall'
 import { listProjects, byMostRecentProject } from '@/lib/projectsIndex'
 import { projectsIndexSeo } from '@/lib/seo'
 
@@ -33,8 +34,10 @@ const WIDE = [
 	'coingossip',
 	'timemoo',
 ]
-const sizeOf = (slug: string) =>
-	active.value ? '' : BIG.includes(slug) ? 'is-big' : WIDE.includes(slug) ? 'is-wide' : ''
+const sizeOf = (slug: string, index: number) => {
+	if (active.value) return filteredTileSize(index, shown.value.length)
+	return BIG.includes(slug) ? 'is-big' : WIDE.includes(slug) ? 'is-wide' : ''
+}
 
 const hovered = ref<string | null>(null)
 
@@ -78,7 +81,7 @@ function trackProjectClick(p: ProjectMeta) {
 		<p v-if="active" class="blurb">{{ active.blurb }}</p>
 
 		<TransitionGroup tag="ul" name="wall" class="wall">
-			<li v-for="p in shown" :key="p.slug" :class="sizeOf(p.slug)">
+			<li v-for="(p, i) in shown" :key="p.slug" :class="sizeOf(p.slug, i)">
 				<RouterLink
 					:to="`/projects/${p.slug}`"
 					class="tile"
@@ -90,7 +93,7 @@ function trackProjectClick(p: ProjectMeta) {
 					@click="trackProjectClick(p)"
 				>
 					<span class="picture">
-						<SignalStamp :art="p.slug" :live="hovered === p.slug" :dots="sizeOf(p.slug) === 'is-big' ? 64 : 42" />
+						<SignalStamp :art="p.slug" :live="hovered === p.slug" :dots="sizeOf(p.slug, i) === 'is-big' ? 64 : 42" />
 					</span>
 					<span class="words">
 						<span class="name display">{{ p.name }}</span>
