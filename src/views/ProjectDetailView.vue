@@ -219,7 +219,7 @@ function trackExternalLinkClick(label: string, href: string) {
 .head {
 	display: grid;
 	grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-	min-height: min(44rem, calc(100svh - var(--header-height)));
+	min-height: min(clamp(30rem, 64svh, 44rem), calc(100svh - var(--header-height)));
 	background: var(--bg);
 	color: var(--ink);
 }
