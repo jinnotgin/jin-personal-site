@@ -146,9 +146,9 @@ function trackHomePostClick(slug: string, title: string) {
 
 .post {
 	display: grid;
-	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-	gap: 0.4rem clamp(1.5rem, 5vw, 5rem);
-	padding: 1.7rem 0;
+	grid-template-columns: 9.5rem minmax(0, 1fr);
+	gap: 0.6rem clamp(1.75rem, 5vw, 5rem);
+	padding: clamp(1.8rem, 2.4vw, 2.2rem) 0;
 	border-top: 2px solid var(--color-ink);
 	text-decoration: none;
 }
@@ -164,6 +164,7 @@ function trackHomePostClick(slug: string, title: string) {
 	font-stretch: 75%;
 	line-height: 0.98;
 	letter-spacing: -0.02em;
+	text-wrap: balance;
 }
 .post:hover .post-title {
 	text-decoration: underline;
@@ -173,8 +174,9 @@ function trackHomePostClick(slug: string, title: string) {
 .post-excerpt {
 	display: block;
 	max-width: 62ch;
-	margin-top: 0.6rem;
+	margin-top: 0.75rem;
 	color: var(--color-ink-soft);
+	text-wrap: pretty;
 }
 
 @media (max-width: 760px) {
