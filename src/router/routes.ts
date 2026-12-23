@@ -117,7 +117,12 @@ export const scrollBehavior: RouterScrollBehavior = async (to, from, savedPositi
 		return rememberedPosition ?? savedPosition
 	}
 
-	if (to.hash) return { el: to.hash, behavior: 'auto' }
+	if (to.hash) {
+		// The router ignores scroll-margin-top, which keeps targets clear of pinned bars.
+		const target = document.getElementById(decodeURIComponent(to.hash.slice(1)))
+		const top = target ? parseFloat(getComputedStyle(target).scrollMarginTop) || 0 : 0
+		return { el: to.hash, top, behavior: 'auto' }
+	}
 
 	return { top: 0, left: 0, behavior: 'auto' }
 }
