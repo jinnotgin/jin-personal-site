@@ -17,6 +17,14 @@ describe('responsive content loading', () => {
 		}
 	})
 
+	it('renders inline project screenshots with responsive assets', async () => {
+		const project = await getProject('skills-framework-explorer')
+
+		expect(project?.html).toContain('<picture class="content-picture">')
+		expect(project?.html).toContain('type="image/avif"')
+		expect(project?.html).not.toContain('src="./skill-reader.png"')
+	})
+
 	it('renders responsive picture elements for writing posts in dated folders', async () => {
 		const post = await getPost('building-without-a-spec-xiexie-opus-5-5')
 

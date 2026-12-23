@@ -2,6 +2,7 @@ import type { Project, ProjectImage, ProjectLink, ProjectSource } from '@/data/t
 import {
 	buildResponsiveImageMap,
 	resolveContentAsset,
+	resolveMarkdownAssetReferences,
 	type ResponsiveImageManifestEntry,
 } from '@/lib/contentAssets'
 import { renderMarkdown } from '@/lib/renderMarkdown'
@@ -88,12 +89,13 @@ export async function getProject(slug: string): Promise<Project | undefined> {
 
 	const links = parseLinks(projectSource.rawLinks, projectSource.markdownPath, assets)
 	const images = parseImages(projectSource.rawImages, projectSource.markdownPath, assets, responsiveImages)
+	const body = resolveMarkdownAssetReferences(projectSource.body.trim(), projectSource.markdownPath, assets)
 
 	const project = {
 		...projectSource.meta,
 		...(links ? { links } : {}),
 		...(images ? { images } : {}),
-		html: renderMarkdown(projectSource.body.trim(), responsiveImages),
+		html: renderMarkdown(body, responsiveImages),
 	}
 	projectCache.set(slug, project)
 	return project
