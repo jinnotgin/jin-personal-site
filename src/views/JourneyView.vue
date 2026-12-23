@@ -409,8 +409,32 @@ onBeforeUnmount(() => {
 	}
 }
 @media (max-width: 760px) {
+	/* Slim, as it stays on screen. The years can still be tapped over 44px. */
+	.scale {
+		padding-top: 0.3rem;
+	}
+	.track {
+		height: 2.6rem;
+	}
+	.tick {
+		top: -0.3rem;
+	}
+	.tick::before,
+	.along::before,
+	.along::after,
+	.span:not(.span--peek) {
+		height: 0.55rem;
+	}
+	.tick span {
+		bottom: 0.8rem;
+	}
+	.along {
+		margin-top: -0.3rem;
+		padding-bottom: 0.95rem;
+	}
 	.role {
 		grid-template-columns: 1fr;
+		scroll-margin-top: calc(var(--header-height) + 2.75rem);
 	}
 	.year {
 		position: static;
