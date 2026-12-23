@@ -285,9 +285,10 @@ watch([safePage, currentPage], ([safe, current]) => {
 /* Dates down the left, like marks on a scale; everything to read on the right. */
 .post {
 	display: grid;
-	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-	gap: 0.6rem clamp(1.5rem, 5vw, 5rem);
-	padding: 2rem 0 2.2rem;
+	/* Wide enough for the longest category; titles line up with the homepage list. */
+	grid-template-columns: 11rem minmax(0, 1fr);
+	gap: 0.75rem clamp(1.5rem, 4vw, 3.5rem);
+	padding: clamp(1.8rem, 2.4vw, 2.2rem) 0;
 	text-decoration: none;
 	color: var(--color-ink);
 }
