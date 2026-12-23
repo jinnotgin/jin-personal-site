@@ -106,7 +106,7 @@ A slider with one stop per project, oldest to newest, then Jin at "Now". Thick m
 
 ### Pictures
 
-Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. Pictures move when they are the subject of the page or hovered; otherwise they are stills. On the dial each picture plays from its start on arrival, so a drawing should make sense from `t = 0`.
+Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. If one drawing can't do both, give it a bolder version for small pictures with the `coarse` flag, keeping the same idea and composition. Pictures move when they are the subject of the page or hovered; otherwise they are stills. On the dial each picture plays from its start on arrival, so a drawing should make sense from `t = 0`.
 
 ### Site Icon
 

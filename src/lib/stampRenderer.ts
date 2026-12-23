@@ -38,7 +38,7 @@ export function drawStamp(target: HTMLCanvasElement, o: StampOptions) {
 		target.height = height
 	}
 	const side = Math.min(width, height) * o.scale
-	paintArt(o.art, s.picture, o.time)
+	paintArt(o.art, s.picture, o.time, o.dots)
 	s.halftone.draw(s.picture, {
 		width,
 		height,

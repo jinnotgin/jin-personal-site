@@ -4,9 +4,12 @@
  * seconds, and every drawing should also hold up as a still at STILL_TIME.
  */
 type Ctx = CanvasRenderingContext2D
-type Art = (c: Ctx, t: number) => void
+/** `coarse` is set when there are too few dots for fine detail. */
+type Art = (c: Ctx, t: number, coarse: boolean) => void
 
 export const STILL_TIME = 2.4
+/** Below this many dots across, a drawing may leave out its fine detail. */
+const COARSE_DOTS = 56
 const TAU = Math.PI * 2
 const CJK = '"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Noto Sans SC","Microsoft YaHei",sans-serif'
 
@@ -451,16 +454,40 @@ const arts: Record<string, Art> = {
 		}
 	},
 
-	// Scenarios, passing one at a time.
-	testforge(c, t) {
-		const at = (t * 0.9) % 6.5
-		for (let i = 0; i < 4; i++) {
-			const y = 12 + i * 20
-			box(c, 10, y, 16, 16, 3.5, 0.95)
-			box(c, 13, y + 3, 10, 10, 1.5, 0.06)
-			box(c, 34, y + 2, [54, 42, 50, 36][i]!, 4.6, 2, 0.8)
-			box(c, 34, y + 10, [38, 50, 30, 44][i]!, 3.4, 1.7, 0.35)
-			pen(c, [[12, y + 7], [17, y + 12.5], [28, y - 1]], ease((at - i) * 2.4), 4.4, 1)
+	// One requirement fans out into scenarios. Each one runs, and one breaks.
+	testforge(c, t, coarse) {
+		const ends = coarse ? [16, 50, 84] : [10, 30, 50, 70, 90]
+		const [edge, x, r, weight] = coarse ? [36, 84, 13, 6.5] : [32, 88, 8.5, 4]
+		const broken = coarse ? 1 : 3
+		const at = (t * 1.15) % (ends.length + 2.2)
+		ends.forEach((y, i) => {
+			const route = Array.from({ length: 25 }, (_, j) => {
+				const k = j / 24
+				return [edge + (x - r - edge) * k, 50 + (y - 50) * ease(k)]
+			})
+			line(c, route, coarse ? 4 : 2.4, 0.22)
+			pen(c, route, ease(at - i), weight, 0.95)
+			disc(c, x, y, r, 0.3)
+			disc(c, x, y, r - 2.2, 0)
+
+			const k = ease((at - i - 0.9) * 5)
+			if (!k) return
+			const z = r * k * (1 + 0.25 * Math.sin(k * Math.PI))
+			if (i === broken) {
+				const d = z * 0.62
+				disc(c, x, y, z, 0)
+				line(c, [[x - d, y - d], [x + d, y + d]], coarse ? 6 : 4.4, 1)
+				line(c, [[x + d, y - d], [x - d, y + d]], coarse ? 6 : 4.4, 1)
+			} else {
+				const d = z * 0.5
+				disc(c, x, y, z, 1)
+				line(c, [[x - d, y + d * 0.1], [x - d * 0.25, y + d * 0.8], [x + d, y - d * 0.75]], coarse ? 4.6 : 3, 0)
+			}
+		})
+		box(c, 3, coarse ? 26 : 28, edge - 1, coarse ? 48 : 44, 3, 1)
+		for (let i = 0; i < (coarse ? 3 : 4); i++) {
+			const y = 37 + i * (coarse ? 13 : 8.7)
+			line(c, [[9, y], [[27, 22, 26, 18][i]!, y]], coarse ? 5 : 3, 0)
 		}
 	},
 
@@ -656,13 +683,13 @@ const arts: Record<string, Art> = {
 
 export const artIds = Object.keys(arts)
 
-/** Paints one picture into a square canvas. */
-export function paintArt(id: string, canvas: HTMLCanvasElement, time: number) {
+/** Paints one picture into a square canvas. `dots` is how many will cross it. */
+export function paintArt(id: string, canvas: HTMLCanvasElement, time: number, dots = Infinity) {
 	const c = canvas.getContext('2d')!
 	const s = canvas.width / 100
 	c.setTransform(1, 0, 0, 1, 0, 0)
 	c.fillStyle = '#000'
 	c.fillRect(0, 0, canvas.width, canvas.height)
 	c.setTransform(s, 0, 0, s, 0, 0)
-	arts[id]?.(c, time)
+	arts[id]?.(c, time, dots < COARSE_DOTS)
 }
