@@ -5,7 +5,7 @@ import { journey } from '@/data/journey'
 import { threadById } from '@/data/threads'
 import { toneFor } from '@/data/tones'
 import { projectBySlug } from '@/lib/projectsIndex'
-import { roleAt } from '@/lib/timeline'
+import { roleForYear } from '@/lib/timeline'
 
 const FIRST = 2011
 const LAST = Number(journey[0]!.period.includes('now') ? new Date().getFullYear() : 2026)
@@ -26,7 +26,10 @@ const entries = journey.map((j) => {
 	}
 })
 
-const years = Array.from({ length: LAST - FIRST + 1 }, (_, i) => FIRST + i)
+const years = Array.from({ length: LAST - FIRST + 1 }, (_, i) => {
+	const year = FIRST + i
+	return { year, role: roleForYear(entries, year) }
+})
 const place = (year: number) => `${((year - FIRST) / (LAST + 1 - FIRST)) * 100}%`
 
 const current = ref(0)
@@ -46,73 +49,22 @@ const onScroll = () => {
 	raf ||= requestAnimationFrame(follow)
 }
 
-/* ---- Moving through the page from the scale ---- */
-
-const track = ref<HTMLElement | null>(null)
-/** The role under the pointer, named before you go there. */
+/** The role a year leads to, named before you go there. */
 const peek = ref<number | null>(null)
-let dragging = false
-let heading: number | null = null
 
 function goTo(index: number) {
-	const to = Math.max(0, Math.min(entries.length - 1, index))
-	if (to === heading) return
-	heading = to
 	const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-	items.value[to]?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
-}
-
-function roleUnder(e: PointerEvent) {
-	const box = track.value!.getBoundingClientRect()
-	return roleAt(entries, FIRST + ((e.clientX - box.left) / box.width) * (LAST + 1 - FIRST))
-}
-
-function onDown(e: PointerEvent) {
-	if (e.button) return
-	dragging = true
-	heading = null
-	;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-	onMove(e)
-}
-function onMove(e: PointerEvent) {
-	if (e.pointerType !== 'mouse' && !dragging) return
-	peek.value = roleUnder(e)
-	if (dragging) goTo(peek.value)
-}
-function onUp(e: PointerEvent) {
-	dragging = false
-	if (e.pointerType !== 'mouse') peek.value = null
-}
-
-/** Right moves towards now. The page lists the newest role first. */
-function onKey(e: KeyboardEvent) {
-	const from = heading ?? current.value
-	const to = {
-		ArrowRight: from - 1,
-		ArrowUp: from - 1,
-		ArrowLeft: from + 1,
-		ArrowDown: from + 1,
-		Home: entries.length - 1,
-		End: 0,
-	}[e.key]
-	if (to === undefined) return
-	e.preventDefault()
-	goTo(to)
-}
-const onSettled = () => {
-	heading = null
+	items.value[index]?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' })
 }
 
 onMounted(() => {
 	follow()
-	window.addEventListener('scrollend', onSettled)
 	window.addEventListener('scroll', onScroll, { passive: true })
 	window.addEventListener('resize', onScroll, { passive: true })
 })
 onBeforeUnmount(() => {
 	cancelAnimationFrame(raf)
 	window.removeEventListener('scroll', onScroll)
-	window.removeEventListener('scrollend', onSettled)
 	window.removeEventListener('resize', onScroll)
 })
 </script>
@@ -128,32 +80,23 @@ onBeforeUnmount(() => {
 			</p>
 		</header>
 
-		<!-- A scale of the years. The bar covers the role being read; press or drag to move. -->
-		<div
-			class="scale"
-			role="slider"
-			tabindex="0"
-			aria-label="Career timeline"
-			aria-valuemin="0"
-			:aria-valuemax="entries.length - 1"
-			:aria-valuenow="entries.length - 1 - current"
-			:aria-valuetext="`${entries[current]!.role}, ${entries[current]!.period}`"
-			@pointerdown="onDown"
-			@pointermove="onMove"
-			@pointerup="onUp"
-			@pointercancel="onUp"
-			@pointerleave="peek = null"
-			@keydown="onKey"
-		>
-			<div ref="track" class="track">
-				<span
+		<!-- A scale of the years. The bar covers the role being read; each year is a way there. -->
+		<nav class="scale" aria-label="Jump to a year">
+			<div class="track">
+				<button
 					v-for="y in years"
-					:key="y"
+					:key="y.year"
+					type="button"
 					class="tick"
-					:class="{ 'is-major': (y - FIRST) % 3 === 0, 'is-last': y === LAST }"
-					:style="{ left: place(y) }"
-					><span>{{ y }}</span></span
+					:class="{ 'is-major': (y.year - FIRST) % 3 === 0, 'is-last': y.year === LAST }"
+					:style="{ left: place(y.year), width: `${100 / years.length}%` }"
+					:aria-label="`${y.year}: ${entries[y.role]!.role}`"
+					@click="goTo(y.role)"
+					@pointerenter="(e) => e.pointerType === 'mouse' && (peek = y.role)"
+					@pointerleave="peek = null"
 				>
+					<span>{{ y.year }}</span>
+				</button>
 				<span
 					class="span"
 					:style="{
@@ -180,7 +123,7 @@ onBeforeUnmount(() => {
 					>
 				</template>
 			</div>
-		</div>
+		</nav>
 
 		<ol class="roles">
 			<li
@@ -236,11 +179,6 @@ onBeforeUnmount(() => {
 	z-index: 2;
 	padding: 0.9rem var(--gutter) 0;
 	background: var(--color-paper);
-	cursor: ew-resize;
-	/* Sideways drags are ours; up and down still scroll the page. */
-	touch-action: pan-y;
-	user-select: none;
-	-webkit-user-select: none;
 }
 .track {
 	position: relative;
@@ -249,10 +187,23 @@ onBeforeUnmount(() => {
 }
 .tick {
 	position: absolute;
+	top: 0;
 	bottom: 0;
+	cursor: pointer;
+}
+.tick::before {
+	content: '';
+	position: absolute;
+	bottom: 0;
+	left: 0;
 	width: 2px;
 	height: 0.8rem;
 	background: var(--color-ink);
+}
+.tick:hover span {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.15em;
 }
 .tick span {
 	position: absolute;
@@ -266,10 +217,11 @@ onBeforeUnmount(() => {
 @media (max-width: 900px) {
 	.tick.is-last span {
 		left: auto;
-		right: -1rem;
+		right: 0;
 	}
 }
 .span {
+	pointer-events: none;
 	position: absolute;
 	bottom: -2px;
 	height: 0.8rem;
@@ -334,6 +286,7 @@ onBeforeUnmount(() => {
 	font-weight: 600;
 }
 .summary {
+	font-family: var(--font-reading);
 	max-width: 62ch;
 	font-size: var(--text-lg);
 	line-height: 1.6;

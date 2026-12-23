@@ -17,3 +17,12 @@ export function roleAt(roles: Span[], year: number): number {
 	})
 	return best
 }
+
+/** Where a year on the scale leads: the last role begun that year, or else what was happening then. */
+export function roleForYear(roles: Span[], year: number): number {
+	let begun = -1
+	roles.forEach((r, i) => {
+		if (Math.floor(r.start) === year && (begun < 0 || r.start > roles[begun]!.start)) begun = i
+	})
+	return begun < 0 ? roleAt(roles, year + 0.5) : begun
+}
