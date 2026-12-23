@@ -271,6 +271,23 @@ const LESSONS: ((c: Ctx) => void)[][] = [
 	],
 ]
 
+/** One loop of talk: when each phrase starts, how long it lasts, how loud it peaks. */
+const PHRASES = [
+	[0, 0.9, 0.35], [0.7, 1, 0.6], [1.6, 1.7, 1], [3.2, 0.8, 0.3], [3.9, 1.3, 0.8], [5.1, 0.9, 0.5],
+] as const
+const TALK = 6
+
+/** How loud the speaker is, 0–1: murmurs, a raised voice, and only short pauses. */
+export function speechLevel(t: number): number {
+	const at = t % TALK
+	return clamp(
+		PHRASES.reduce((sum, [start, length, peak]) => {
+			const k = (at - start) / length
+			return k > 0 && k < 1 ? sum + peak * Math.sin(k * Math.PI) ** 2 : sum
+		}, 0),
+	)
+}
+
 const arts: Record<string, Art> = {
 	jin(c) {
 		loadPortrait()
@@ -710,10 +727,10 @@ const arts: Record<string, Art> = {
 		// Wound the same way as the bubble, so the overlap stays filled.
 		c.moveTo(24, 70); c.lineTo(45, 71); c.lineTo(20, 91)
 		c.fill()
-		const loud = 0.25 + 0.75 * Math.max(0, Math.sin(t * 0.8))
+		const loud = 0.06 + 0.94 * speechLevel(t)
 		for (let i = 0; i < 11; i++) {
 			const env = Math.sin(((i + 0.8) / 11.6) * Math.PI)
-			const h = 3 + env * 33 * loud * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.9 + t * 5)))
+			const h = 3 + env * 45 * loud * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.9 + t * 5)))
 			box(c, 17.5 + i * 6.1, 44 - h / 2, 3.6, h, 1.8, 0)
 		}
 	},
