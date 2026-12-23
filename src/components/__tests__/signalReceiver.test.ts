@@ -227,10 +227,100 @@ describe('clicking the site name', () => {
 		expect(dial()).toBe(HOME_STATION)
 	})
 
+	it('opens on Jin when clicked from another page', async () => {
+		lastTuned.index = 5
+		callHome()
+		open(true)
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
 	it('does nothing when Jin is already showing', async () => {
 		open(true)
 		callHome()
 		await pass(0)
+		expect(posthog.capture).not.toHaveBeenCalled()
+		expect(wrapper.find('.invite').exists()).toBe(true)
+	})
+})
+
+describe('the ends of the dial', () => {
+	const send = (where: string, type: string, clientX: number) => {
+		const event = new MouseEvent(type, { clientX, bubbles: true })
+		Object.assign(event, { pointerId: 1, pointerType: 'mouse' })
+		wrapper.get(where).element.dispatchEvent(event)
+		return flushPromises()
+	}
+	const needle = () =>
+		parseFloat((wrapper.get('.receiver').element as HTMLElement).style.getPropertyValue('--needle'))
+
+	async function ready(reduced: boolean) {
+		open(reduced)
+		for (const where of ['.receiver', '.scale']) {
+			wrapper.get(where).element.getBoundingClientRect = () =>
+				({ left: 0, top: 0, width: HOME_STATION * 10, height: 100 }) as DOMRect
+		}
+		for (const where of ['.stage', '[role=slider]']) {
+			wrapper.get(where).element.setPointerCapture = () => {}
+		}
+		await pass(10)
+	}
+
+	it('joins up for the arrow buttons', async () => {
+		await ready(true)
+		await wrapper.get('[aria-label="Newer project"]').trigger('click')
+		await pass(0)
+		expect(dial()).toBe(0)
+		await wrapper.get('[aria-label="Older project"]').trigger('click')
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
+	it('joins up for swipes in either direction', async () => {
+		await ready(true)
+		await send('.stage', 'pointerdown', 200)
+		await send('.stage', 'pointermove', 100)
+		await send('.stage', 'pointerup', 100)
+		await pass(0)
+		expect(dial()).toBe(0)
+		await send('.stage', 'pointerdown', 100)
+		await send('.stage', 'pointermove', 200)
+		await send('.stage', 'pointerup', 200)
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
+	it('moves one project per swipe, however long the swipe', async () => {
+		lastTuned.index = 5
+		await ready(true)
+		await send('.stage', 'pointerdown', 600)
+		await send('.stage', 'pointermove', 100)
+		await send('.stage', 'pointerup', 100)
+		await pass(0)
+		expect(dial()).toBe(6)
+	})
+
+	it('holds for the arrow keys, as sliders do', async () => {
+		await ready(true)
+		await wrapper.get('[role=slider]').trigger('keydown', { key: 'ArrowRight' })
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
+	it('stretches when the knob is pulled past the end, then springs back', async () => {
+		await ready(false)
+		await pass(1500)
+		await send('[role=slider]', 'pointerdown', HOME_STATION * 10)
+		await pass(300)
+		expect(needle()).toBe(100)
+		await send('[role=slider]', 'pointermove', HOME_STATION * 10 + 120)
+		await pass(500)
+		expect(needle()).toBeGreaterThan(101)
+		expect(dial()).toBe(HOME_STATION)
+		await send('[role=slider]', 'pointerup', HOME_STATION * 10 + 120)
+		await send('[role=slider]', 'pointerleave', HOME_STATION * 10 + 120)
+		await pass(1500)
+		expect(needle()).toBeCloseTo(100, 1)
 		expect(posthog.capture).not.toHaveBeenCalled()
 		expect(wrapper.find('.invite').exists()).toBe(true)
 	})

@@ -7,5 +7,7 @@ export const lastTuned: { index: number | null } = { index: null }
 export const homeCalls = ref(0)
 
 export const callHome = () => {
+	// From another page there is no receiver to ask yet, so forget where it was left.
+	lastTuned.index = null
 	homeCalls.value++
 }

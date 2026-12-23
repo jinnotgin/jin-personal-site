@@ -173,7 +173,8 @@ function frame(now: number) {
 	)
 		steady = false
 	// In the nudge the knob travels further than the picture, which only starts to break up.
-	needle = approach(needle, nudging.value ? HOME_STATION - 0.85 : target, dragging ? 24 : 9, dt)
+	const needleTo = nudging.value ? HOME_STATION - 0.85 : target + stretch
+	needle = approach(needle, needleTo, dragging ? 24 : 9, dt)
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
 	// Colour follows slowly, so sweeping the dial never strobes the page.
@@ -211,7 +212,15 @@ async function showStill() {
 	render()
 }
 
-function tuneTo(index: number, how: 'drag' | 'keys' | 'buttons' | 'swipe' | 'scan' | 'site_name') {
+type How = 'drag' | 'keys' | 'buttons' | 'swipe' | 'scan' | 'site_name'
+
+/** One station along. The ends join up, so every step does something. */
+function step(by: 1 | -1, how: How) {
+	const to = nearestStation(target) + by
+	tuneTo(to < 0 ? HOME_STATION : to > HOME_STATION ? 0 : to, how)
+}
+
+function tuneTo(index: number, how: How) {
 	const to = nearestStation(index)
 	used.value = true
 	// From far away, arrive from the next station over instead of flashing through all of them.
@@ -238,6 +247,17 @@ let dragging = false
 /** A finger is down but may be about to scroll the page, so nothing has moved yet. */
 let pressed: { x: number; from: number } | null = null
 
+/** How much further than its station the knob is drawn, in stations, while pulled past an end. */
+let stretch = 0
+
+/** How hard the knob is being pulled past an end: -1 to 1, and 0 anywhere on the scale. */
+function pullAt(clientX: number) {
+	const box = scale.value!.getBoundingClientRect()
+	const past = clientX - Math.max(box.left, Math.min(box.left + box.width, clientX))
+	// Half the knob is already past the end, so taking hold of it is not a pull.
+	return Math.sign(past) * (1 - Math.exp(-Math.max(0, Math.abs(past) - 14) / 40))
+}
+
 function stationAt(clientX: number) {
 	const box = scale.value!.getBoundingClientRect()
 	return clampPosition(((clientX - box.left) / box.width) * HOME_STATION)
@@ -253,7 +273,6 @@ function onDialDown(e: PointerEvent) {
 
 function startDrag(e: PointerEvent) {
 	dragging = true
-	used.value = true
 	stopScan()
 	;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 }
@@ -267,6 +286,11 @@ function onDialMove(e: PointerEvent) {
 	const near = Math.round(at)
 	target = near + Math.sign(at - near) * Math.min(0.5, Math.abs(at - near) ** 1.6 * 1.52)
 	if (Math.abs(target - position) > 3) position = target - Math.sign(target - position) * 1.3
+	// Past an end the knob gives a little and the picture breaks up, then both spring back.
+	const pull = reduced ? 0 : pullAt(e.clientX)
+	const width = scale.value!.getBoundingClientRect().width
+	target += pull * 0.38
+	stretch = pull * ((Math.max(10, Math.min(24, width * 0.016)) / width) * HOME_STATION - 0.38)
 	if (reduced && nearestStation(at) !== station.value) {
 		target = nearestStation(at)
 		void showStill()
@@ -275,21 +299,31 @@ function onDialMove(e: PointerEvent) {
 
 function onDialUp(e: PointerEvent) {
 	if (!pressed) return
-	pressed = null
-	dragging = false
+	const { from } = pressed
+	letGo()
 	if (e.pointerType !== 'mouse') peek.value = null
-	tuneTo(stationAt(e.clientX), 'drag')
+	const to = nearestStation(stationAt(e.clientX))
+	// Let go where it was picked up: nothing was chosen, so the invitation stays.
+	if (to === from) return backTo(from)
+	tuneTo(to, 'drag')
 }
 
 /** The browser took the touch to scroll the page: go back to where the dial was. */
 function onDialCancel() {
-	if (dragging && pressed) {
-		target = pressed.from
-		if (reduced) void showStill()
-	}
+	if (dragging && pressed) backTo(pressed.from)
+	letGo()
+	peek.value = null
+}
+
+function letGo() {
 	pressed = null
 	dragging = false
-	peek.value = null
+	stretch = 0
+}
+
+function backTo(index: number) {
+	target = index
+	if (reduced) void showStill()
 }
 
 function onKey(e: KeyboardEvent) {
@@ -303,10 +337,10 @@ function onKey(e: KeyboardEvent) {
 		Home: -999,
 		End: 999,
 	}
-	const step = steps[e.key]
-	if (!step) return
+	const by = steps[e.key]
+	if (!by) return
 	e.preventDefault()
-	tuneTo(nearestStation(target) + step, 'keys')
+	tuneTo(nearestStation(target) + by, 'keys')
 }
 
 /* ---- Swiping the picture ---- */
@@ -332,7 +366,9 @@ function onStageMove(e: PointerEvent) {
 		;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 	}
 	const travel = (-dx / Math.min(box.width * 0.6, 420)) * 1
-	target = clampPosition(swipe.from + Math.max(-1, Math.min(1, travel)))
+	// Past an end there is only static, until letting go lands on the other end.
+	const to = swipe.from + Math.max(-1, Math.min(1, travel))
+	target = Math.max(-0.46, Math.min(HOME_STATION + 0.46, to))
 }
 
 function onStageUp(e: PointerEvent) {
@@ -341,7 +377,9 @@ function onStageUp(e: PointerEvent) {
 	swipe = null
 	if (!moved) return
 	const dx = e.clientX - x
-	tuneTo(from + (Math.abs(dx) > 45 ? -Math.sign(dx) : 0), 'swipe')
+	if (Math.abs(dx) <= 45) return backTo(from)
+	target = from
+	step(dx > 0 ? -1 : 1, 'swipe')
 }
 
 function onStageLeave() {
@@ -366,7 +404,7 @@ function stopScan() {
 
 function scanOn() {
 	progress.value = 0
-	tuneTo(station.value === 0 ? HOME_STATION : station.value - 1, 'scan')
+	step(-1, 'scan')
 }
 
 function toggleScan() {
@@ -570,20 +608,10 @@ onBeforeUnmount(() => {
 					</svg>
 					<span class="scan-word">{{ scanning ? 'Pause' : 'Scan' }}</span>
 				</button>
-				<button
-					type="button"
-					class="step"
-					aria-label="Older project"
-					@click="tuneTo(station - 1, 'buttons')"
-				>
+				<button type="button" class="step" aria-label="Older project" @click="step(-1, 'buttons')">
 					←
 				</button>
-				<button
-					type="button"
-					class="step"
-					aria-label="Newer project"
-					@click="tuneTo(station + 1, 'buttons')"
-				>
+				<button type="button" class="step" aria-label="Newer project" @click="step(1, 'buttons')">
 					→
 				</button>
 				<button
