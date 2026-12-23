@@ -56,7 +56,7 @@ const year = new Date().getFullYear()
 	gap: 2.5rem;
 	justify-content: space-between;
 	align-items: flex-end;
-	padding: 1rem clamp(1.25rem, 4vw, 3.5rem) 2.5rem;
+	padding: 1rem clamp(1.25rem, 4vw, 3.5rem) clamp(3.25rem, 5vw, 4.5rem);
 }
 .line {
 	max-width: 17ch;
