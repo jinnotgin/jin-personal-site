@@ -110,7 +110,7 @@ Each drawing shows what the project does, not a generic icon, and has to read at
 
 ### Site Icon
 
-One clear signal among static: a big dot beside small ones, in Jin's own pair. The tab icon (`favicon.svg`, `favicon.ico`) has five small dots set on a 16-pixel grid so they stay sharp; the phone icon (`apple-touch-icon.png`) has room for the full diagonal field.
+One clear signal among static: a big dot beside small ones, in Jin's own pair. The tab icon (`favicon.svg`, `favicon.ico`) has five small dots, with every edge on a 32-pixel grid so they stay sharp on high-density screens, and the big dot lines up with their outer edges; the phone icon (`apple-touch-icon.png`) has room for the full diagonal field.
 
 ### Buttons And Focus
 
@@ -118,7 +118,7 @@ Buttons are square with a 2px border in the ink colour. The main action is fille
 
 ### Navigation
 
-The nav is a short dial: fine ticks along its foot and a needle on the current page. All six links stay visible on mobile, on a second row. The header wears the colours of whatever is under it: on the homepage and project pages it eases from the dial's or project's pair to paper once that block has scrolled past, and back again.
+The nav is a short dial: fine ticks along its foot and a needle on the current page. Phones have room for three links beside Jin's name: Writing and Projects always, then Tools, or the current page if it would otherwise be hidden. “More” opens a full-screen menu of all six in Jin's own pair. Phones drop the ticks and underline the current page, so a page's own dial or timeline is the only ruler on screen. The header wears the colours of whatever is under it: on the homepage and project pages it eases from the dial's or project's pair to paper once that block has scrolled past, and back again.
 
 ### Project Wall
 

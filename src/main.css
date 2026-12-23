@@ -529,7 +529,7 @@
 @layer theme {
   @media (max-width: 720px) {
     :root {
-      --header-height: 5.75rem;
+      --header-height: 3.25rem;
     }
   }
 }
