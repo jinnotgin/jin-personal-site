@@ -8,6 +8,9 @@ export interface Tone {
 /** Jin's own colours, used at the "now" end of the dial and by the site chrome. */
 export const HOME_TONE: Tone = { bg: '#1d3a2c', ink: '#e8f0d6' }
 
+/** The reading surface, for when the header sits over an article rather than a colour. */
+export const PAPER_TONE: Tone = { bg: 'var(--color-paper)', ink: 'var(--color-ink)' }
+
 /** One pair per project, taken from how the project itself looks where it can be. */
 export const tones: Record<string, Tone> = {
 	'jt-concierge': { bg: '#0b2036', ink: '#74bbff' },

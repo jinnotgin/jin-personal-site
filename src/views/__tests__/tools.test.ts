@@ -1,12 +1,20 @@
 import { createHead } from '@unhead/vue/client'
 import { flushPromises, mount } from '@vue/test-utils'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { apps } from '@/data/apps'
 import { routes } from '@/router/routes'
 import ProjectDetailView from '@/views/ProjectDetailView.vue'
 import ToolsView from '@/views/ToolsView.vue'
+
+vi.stubGlobal(
+	'IntersectionObserver',
+	class {
+		observe() {}
+		disconnect() {}
+	},
+)
 
 async function mountAt(component: object, path: string) {
 	const router = createRouter({ history: createMemoryHistory(), routes })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, useTemplateRef, watch } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
@@ -10,7 +10,8 @@ import { listProjects } from '@/lib/projectsIndex'
 import { getProject, readProjectCache } from '@/lib/projects'
 import { appBySlug } from '@/data/apps'
 import { threadById } from '@/data/threads'
-import { toneFor } from '@/data/tones'
+import { PAPER_TONE, toneFor } from '@/data/tones'
+import { chromeOverride } from '@/lib/chrome'
 import { stations } from '@/lib/tuner'
 import { projectSeo, projectsIndexSeo } from '@/lib/seo'
 import { trackAppOpened } from '@/lib/trackApp'
@@ -24,6 +25,36 @@ const thread = computed(() => (project.value ? threadById(project.value.threads[
 const app = computed(() => (project.value ? appBySlug(project.value.slug) : undefined))
 const sourceLink = computed(() => project.value?.links?.find((l) => l.label === 'GitHub'))
 const tone = computed(() => toneFor(projectSlug.value))
+
+/** The header wears the project's colours only while the title block is behind it. */
+const head = useTemplateRef<HTMLElement>('head')
+watch(
+	head,
+	(el, _, onCleanup) => {
+		if (!el) return
+		const headerHeight = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0
+		let settled = false
+		const observer = new IntersectionObserver(
+			(entries) => {
+				const overTitle = entries[entries.length - 1]!.isIntersecting
+				// At the top the route's own colours already apply. A page restored
+				// part-way down goes straight to paper, without easing.
+				if (settled || !overTitle) {
+					chromeOverride.value = { ...(overTitle ? tone.value : PAPER_TONE), ease: settled }
+				}
+				settled = true
+			},
+			{ rootMargin: `-${headerHeight}px 0px 0px 0px` },
+		)
+		observer.observe(el)
+		onCleanup(() => observer.disconnect())
+	},
+	{ flush: 'post' },
+)
+onBeforeUnmount(() => {
+	chromeOverride.value = null
+})
+
 /** Next along the dial in each direction. */
 const position = computed(() => stations.findIndex((s) => s.slug === projectSlug.value))
 const neighbours = computed(() =>
@@ -56,7 +87,7 @@ function trackExternalLinkClick(label: string, href: string) {
 	<PageSkeleton v-if="isLoading" />
 
 	<div v-else-if="project" :style="{ '--bg': tone.bg, '--ink': tone.ink }">
-		<header class="head">
+		<header ref="head" class="head">
 			<div class="head-words">
 				<p class="when">
 					<RouterLink
