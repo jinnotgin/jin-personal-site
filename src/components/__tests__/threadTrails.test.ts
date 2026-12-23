@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import ThreadTrails from '@/components/ThreadTrails.vue'
 import { byMostRecentProject, projectsByThread } from '@/lib/projectsIndex'
@@ -40,6 +40,9 @@ afterEach(() => {
 
 const trailOf = (w: ReturnType<typeof mount>, label: string) =>
 	w.findAll('li.trail').find((t) => t.get('h3').text() === label)!
+/** jsdom never matches :focus-visible, so say it does. */
+const focusVisible = (el: Element) =>
+	vi.spyOn(el, 'matches').mockImplementation((q: string) => q === ':focus-visible')
 const homegrown = projectsByThread('homegrown').sort(byMostRecentProject)
 
 describe('ThreadTrails', () => {
@@ -75,7 +78,7 @@ describe('ThreadTrails', () => {
 		const tile = trailOf(w, 'Personal builds').get('a.mini')
 		await tile.trigger('pointerenter', { pointerType: 'touch' })
 		expect(w.find('.pointed').exists()).toBe(false)
-		tile.element.matches = (q: string) => q === ':focus-visible'
+		focusVisible(tile.element)
 		await tile.trigger('focus')
 		expect(w.get('.pointed').text()).toContain(homegrown[0]!.name)
 		await tile.trigger('blur')
@@ -85,7 +88,7 @@ describe('ThreadTrails', () => {
 	it('goes back to the focused project when the mouse leaves another', async () => {
 		const w = await mountTrails()
 		const [first, second] = trailOf(w, 'Personal builds').findAll('a.mini')
-		first!.element.matches = (q: string) => q === ':focus-visible'
+		focusVisible(first!.element)
 		await first!.trigger('focus')
 		await second!.trigger('pointerenter', { pointerType: 'mouse' })
 		expect(w.get('.pointed').text()).toContain(homegrown[1]!.name)
