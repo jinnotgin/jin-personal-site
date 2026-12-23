@@ -17,6 +17,7 @@ import {
 import { installNavigationProgress, isNavigating } from './lib/navigation'
 import { getCachedPost, seedPostCache } from './lib/postMarkdown'
 import { getCachedProject, seedProjectCache } from './lib/projects'
+import { installPageSwap } from './lib/pageSwap'
 import { installScrollPositionStore, routes, scrollBehavior } from './router/routes'
 
 function writingPageState(route: { query: Record<string, unknown> }) {
@@ -71,6 +72,7 @@ export const createApp = ViteSSG(
 
 		if (isClient) {
 			installNavigationProgress(router)
+			installPageSwap(router)
 
 			const chunkLoadRecovery = createChunkLoadRecovery({
 				assign: (path) => window.location.assign(path),

@@ -533,21 +533,3 @@
     }
   }
 }
-
-@layer utilities {
-  .page-enter-active {
-    transition:
-      opacity 0.4s var(--ease-out-quint),
-      filter 0.4s var(--ease-out-quint);
-  }
-  .page-leave-active {
-    transition: opacity 0.18s ease;
-  }
-  .page-enter-from {
-    opacity: 0;
-    filter: blur(4px);
-  }
-  .page-leave-to {
-    opacity: 0;
-  }
-}

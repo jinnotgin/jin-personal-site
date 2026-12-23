@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { nav } from '@/data/site'
-import { chromeOverride, chromeTone } from '@/lib/chrome'
+import { chromeOverride, headerTone } from '@/lib/chrome'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,13 +34,13 @@ const prefetchRoute = (to: RouteLocationRaw) => {
 	}
 }
 
-const tone = computed(() => chromeOverride.value ?? chromeTone(route))
+const tone = computed(() => headerTone(route))
 </script>
 
 <template>
 	<header
 		class="site-header"
-		:class="{ 'is-toned': tone }"
+		:class="{ 'is-toned': tone, 'is-easing': chromeOverride?.ease }"
 		:style="tone ? { '--chrome-bg': tone.bg, '--chrome-ink': tone.ink } : undefined"
 	>
 		<div class="bar">
@@ -81,6 +81,12 @@ const tone = computed(() => chromeOverride.value ?? chromeTone(route))
 	z-index: 40;
 	background: var(--chrome-bg);
 	color: var(--chrome-ink);
+}
+/* Keeps step with a page that eases between its own colours. */
+.is-easing {
+	transition:
+		background-color 0.45s var(--ease-out-quint),
+		color 0.45s var(--ease-out-quint);
 }
 .site-header :focus-visible {
 	outline-color: var(--chrome-ink);

@@ -4,7 +4,10 @@ import { apps } from '@/data/apps'
 import { HOME_TONE, toneFor, type Tone } from '@/data/tones'
 
 /** Colours a page is asking the header to wear right now. Client only. */
-export const chromeOverride = shallowRef<Tone | null>(null)
+export const chromeOverride = shallowRef<(Tone & { ease?: boolean }) | null>(null)
+
+/** Colours kept while one page is being swapped for another; undefined when settled. */
+export const chromeHeld = shallowRef<Tone | null | undefined>(undefined)
 
 /** What the header wears before the page says otherwise; also what SSR renders. */
 export function chromeTone(route: RouteLocationNormalizedLoaded): Tone | null {
@@ -20,4 +23,9 @@ export function chromeTone(route: RouteLocationNormalizedLoaded): Tone | null {
 		default:
 			return null
 	}
+}
+
+export function headerTone(route: RouteLocationNormalizedLoaded): Tone | null {
+	if (chromeHeld.value !== undefined) return chromeHeld.value
+	return chromeOverride.value ?? chromeTone(route)
 }

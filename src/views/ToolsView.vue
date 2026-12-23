@@ -14,7 +14,7 @@ const tone = computed(() => toneFor(active.value))
 
 /** The page and the header take the colours of the app being considered. */
 watch(active, () => {
-	chromeOverride.value = tone.value
+	chromeOverride.value = { ...tone.value, ease: true }
 })
 onBeforeUnmount(() => {
 	chromeOverride.value = null

@@ -1,16 +1,8 @@
+import { whenPageShown } from '@/lib/pageSwap'
 import type { RouteRecordRaw, Router, RouterScrollBehavior } from 'vue-router'
 
-const PAGE_LEAVE_TRANSITION_MS = 180
 const scrollPositions = new Map<string, { left: number; top: number }>()
 const installedScrollRouters = new WeakSet<Router>()
-
-async function waitForRouteView() {
-	if (typeof window === 'undefined') return
-
-	await new Promise((resolve) => window.setTimeout(resolve, PAGE_LEAVE_TRANSITION_MS))
-	await new Promise((resolve) => window.requestAnimationFrame(resolve))
-	await new Promise((resolve) => window.requestAnimationFrame(resolve))
-}
 
 function isWritingIndexQueryNavigation(to: { name?: unknown; fullPath: string }, from: { name?: unknown; fullPath: string }) {
 	return to.name === 'writing' && from.name === 'writing' && to.fullPath !== from.fullPath
@@ -118,7 +110,7 @@ export const scrollBehavior: RouterScrollBehavior = async (to, from, savedPositi
 		return { el: '.filters', top: 112, behavior: 'auto' }
 	}
 
-	await waitForRouteView()
+	await whenPageShown(Boolean(savedPosition || to.hash))
 
 	if (savedPosition) {
 		const rememberedPosition = scrollPositions.get(to.fullPath)
