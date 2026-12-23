@@ -102,7 +102,7 @@ Labels are plain sentence case. Article metadata is the one place that keeps sma
 
 ### The Dial
 
-A slider with one stop per project, oldest to newest, then Jin at "Now". Thick marks are projects with an app anyone can open; on phones the marks are all thin, without fine ticks or the drag label. Phones get one row, play then dial, with the arrows left to swiping (and screen readers) and no sound. The receiver never gets in the way of scrolling: vertical swipes always move the page, and on phones the next heading shows below it. It works by drag, swipe, arrow keys, the step buttons and Scan, which stays five seconds on each project and waits while its text is pointed at or focused. Once per visit the dial slips towards the last project and back, to show that it moves; the headline stays steady. A full scan never starts by itself. Sound is off until asked for.
+A slider with one stop per project, oldest to newest, then Jin at "Now". Thick marks are projects with an app anyone can open; on phones the marks are all thin, without fine ticks or the drag label. Phones get one row, play then dial, with the arrows left to swiping (and screen readers) and no sound. The receiver never gets in the way of scrolling: vertical swipes always move the page, and on phones the next heading shows below it. It works by drag, swipe, arrow keys, the step buttons and Scan, which stays five seconds on each project and waits while its text is pointed at or focused. Until the dial is first used, it slips towards the last project and back every few seconds, to show that it can be tuned; the headline stays steady. A full scan never starts by itself. Sound is off until asked for.
 
 ### Pictures
 
@@ -114,7 +114,7 @@ Buttons are square with a 2px border in the ink colour. The main action is fille
 
 ### Navigation
 
-The nav is a short dial: fine ticks along its foot and a needle on the current page. All six links stay visible on mobile, on a second row.
+The nav is a short dial: fine ticks along its foot and a needle on the current page. All six links stay visible on mobile, on a second row. The header wears the colours of whatever is under it: on a project page it eases from the project's pair to paper once the title block has scrolled past.
 
 ### Project Wall
 

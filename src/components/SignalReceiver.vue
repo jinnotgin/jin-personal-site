@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import posthog from 'posthog-js'
 import { HOME_TONE } from '@/data/tones'
 import { chromeOverride } from '@/lib/chrome'
@@ -158,7 +158,7 @@ function frame(now: number) {
 	)
 		steady = false
 	// In the nudge the knob travels further than the picture, which only starts to break up.
-	needle = approach(needle, nudging.value ? HOME_STATION - 0.7 : target, dragging ? 24 : 9, dt)
+	needle = approach(needle, nudging.value ? HOME_STATION - 0.85 : target, dragging ? 24 : 9, dt)
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
 	// Colour follows slowly, so sweeping the dial never strobes the page.
@@ -362,38 +362,56 @@ function toggleScan() {
 	}, TICK)
 }
 
-/* ---- The nudge: once per visit, the dial slips a little to show that it moves ---- */
+/* ---- The nudge: until the dial is used, it keeps slipping a little, like a set losing its hold ---- */
 
-const NUDGED = 'dial-nudged'
+const USED = 'dial-used'
+const FIRST_WAIT = 2500
+const WAIT = 4000
+const SLIP = 1500
 
-/** Runs whenever the receiver comes into view, so scrolling past does not use it up. */
-function planNudge() {
-	clearTimeout(nudgeTimer)
-	if (reduced || used.value || nudging.value) return
+function wasUsed() {
 	try {
-		if (sessionStorage.getItem(NUDGED)) return
+		return sessionStorage.getItem(USED) !== null
 	} catch {
-		// Storage is blocked: nudge anyway.
+		return false
 	}
-	nudgeTimer = setTimeout(() => {
-		if (document.hidden) return planNudge()
-		try {
-			sessionStorage.setItem(NUDGED, '1')
-		} catch {
-			// As above.
-		}
-		nudging.value = steady = true
-		target = HOME_STATION - 0.25
-		nudgeTimer = setTimeout(endNudge, 1500)
-	}, 2500)
 }
 
-/** Any input ends the nudge, or stops it from happening. */
+watch(used, () => {
+	try {
+		sessionStorage.setItem(USED, '1')
+	} catch {
+		// Storage is blocked: a reload just nudges again.
+	}
+})
+
+function planNudge(wait: number) {
+	clearTimeout(nudgeTimer)
+	if (reduced || used.value) return
+	nudgeTimer = setTimeout(() => {
+		if (used.value) return
+		// Not while the tab is hidden, or while a hand is already on the receiver.
+		if (document.hidden || pressed || swipe || peek.value !== null) return planNudge(WAIT)
+		nudging.value = steady = true
+		target = HOME_STATION - 0.25
+		nudgeTimer = setTimeout(() => {
+			endNudge()
+			planNudge(WAIT)
+		}, SLIP)
+	}, wait)
+}
+
 function endNudge() {
 	clearTimeout(nudgeTimer)
 	if (!nudging.value) return
 	nudging.value = false
 	target = HOME_STATION
+}
+
+/** Any input puts the dial back first, so it acts on where the dial really is. */
+function onInput() {
+	endNudge()
+	planNudge(WAIT)
 }
 
 async function toggleSound() {
@@ -410,6 +428,7 @@ async function toggleSound() {
 }
 
 onMounted(() => {
+	if (wasUsed()) used.value = true
 	reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 	picture!.width = picture!.height = 480
 	halftone = Halftone.create(canvas.value!)
@@ -430,7 +449,7 @@ onMounted(() => {
 			const mostly = onScreen && entry!.intersectionRatio >= 0.5
 			if (mostly !== inView) {
 				inView = mostly
-				if (inView) planNudge()
+				if (inView) planNudge(FIRST_WAIT)
 				else endNudge()
 			}
 			if (!onScreen && sounding.value) void toggleSound()
@@ -469,8 +488,8 @@ onBeforeUnmount(() => {
 		class="receiver"
 		:style="{ '--bg': HOME_TONE.bg, '--ink': HOME_TONE.ink }"
 		aria-label="Tune through Jin’s projects"
-		@pointerdown.capture="endNudge"
-		@keydown.capture="endNudge"
+		@pointerdown.capture="onInput"
+		@keydown.capture="onInput"
 	>
 		<canvas ref="canvas" class="field" aria-hidden="true"></canvas>
 

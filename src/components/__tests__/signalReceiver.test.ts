@@ -110,32 +110,52 @@ describe('scanning', () => {
 describe('the opening nudge', () => {
 	const steady = () => wrapper.get('.receiver').attributes('style') ?? ''
 
-	it('slips towards the last project once, then settles with the headline steady', async () => {
+	const label = () => wrapper.get('.invite').text()
+	const previous = stations[HOME_STATION - 1]!.name
+
+	it('keeps slipping towards the last project, with the headline steady', async () => {
 		open(false)
 		await pass(3400)
-		expect(wrapper.get('.invite').text()).toBe(stations[HOME_STATION - 1]!.name)
+		expect(label()).toBe(previous)
 		expect(steady()).not.toContain('--needle: 100.000%')
 		expect(steady()).toContain('--text-signal: 1.000')
-		await pass(4000)
+		await pass(3000)
 		expect(steady()).toContain('--needle: 100')
 		expect(dial()).toBe(HOME_STATION)
-		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
-		wrapper.unmount()
-		open(false)
-		await pass(3400)
-		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+		expect(label()).toContain('Drag back through time')
+		await pass(2300)
+		expect(label()).toBe(previous)
 	})
 
-	it('never happens after input, or with reduced motion', async () => {
+	it('stops for good once the dial has been used, even after a reload', async () => {
 		open(false)
-		await wrapper.get('.receiver').trigger('pointerdown')
 		await pass(3400)
-		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+		await wrapper.get('[role=slider]').trigger('keydown', { key: 'ArrowLeft' })
+		await wrapper.get('[role=slider]').trigger('keydown', { key: 'End' })
+		await pass(12000)
+		expect(dial()).toBe(HOME_STATION)
+		expect(steady()).toContain('--needle: 100')
 		wrapper.unmount()
-		sessionStorage.clear()
+		lastTuned.index = null
+		open(false)
+		await pass(3400)
+		expect(wrapper.find('.invite').exists()).toBe(false)
+		expect(steady()).toContain('--needle: 100')
+	})
+
+	it('steps aside for a click elsewhere, then carries on', async () => {
+		open(false)
+		await pass(3400)
+		await wrapper.get('.receiver').trigger('pointerdown')
+		expect(label()).toContain('Drag back through time')
+		await pass(5000)
+		expect(label()).toBe(previous)
+	})
+
+	it('never happens with reduced motion', async () => {
 		open(true)
 		await pass(3400)
-		expect(wrapper.get('.invite').text()).toContain('Drag back through time')
+		expect(label()).toContain('Drag back through time')
 	})
 
 	it('waits for a visitor who scrolled past to come back', async () => {
