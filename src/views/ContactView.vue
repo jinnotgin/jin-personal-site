@@ -63,8 +63,9 @@ const channels = [
 
 <style scoped>
 .contact {
+	--gutter: clamp(1.25rem, 4vw, 3.5rem);
 	position: relative;
-	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem);
+	padding: clamp(2rem, 4vw, 3.5rem) var(--gutter) clamp(2rem, 5vw, 4rem);
 	margin-bottom: calc(-1 * clamp(4rem, 9vw, 8rem));
 	background: #1d3a2c;
 	color: #e8f0d6;
@@ -89,8 +90,12 @@ const channels = [
 .page-head .lede {
 	color: inherit;
 }
+/* Runs to both page edges, so the rings set behind it like a horizon. */
 .channels {
 	position: relative;
+	margin: 0 calc(-1 * var(--gutter));
+	padding: 0 var(--gutter);
+	background: #1d3a2c;
 }
 .channel {
 	display: grid;
@@ -99,7 +104,6 @@ const channels = [
 	gap: 0.3rem 2rem;
 	padding: 1.3rem 0 1.5rem;
 	border-top: 2px solid currentColor;
-	background: #1d3a2c;
 	text-decoration: none;
 }
 .c-label {

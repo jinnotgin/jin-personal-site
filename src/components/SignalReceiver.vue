@@ -87,8 +87,8 @@ function pictureRect(w: number, stageHeight: number): [number, number, number, n
 	const floor = portrait ? stageHeight + CONTROLS_ROW : stageHeight
 	const side = Math.min(w * 0.5, floor * (portrait ? 0.98 : 0.82))
 	const centre = w * 0.735
-	// The portrait stands on the dial, so it also takes the height of the controls row.
-	return [centre - side / 2, portrait ? floor - side : (floor - side) / 2, side, side]
+	// The portrait may also use the height of the controls row; spare height is shared above and below.
+	return [centre - side / 2, (floor - side) / 2, side, side]
 }
 
 function render() {
