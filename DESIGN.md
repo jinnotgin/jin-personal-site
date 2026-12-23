@@ -155,6 +155,10 @@ One clear signal among static, in Jin's own colour pair:
 
 `/projects` is a 4-column (2-column on phones) wall of edge-to-edge coloured tiles in three sizes, newest first, filterable by thread (`?thread=signals`). Tiles animate on hover or focus. Sizes are tuned by hand to pack cleanly; update `BIG` and `WIDE` in `src/views/ProjectListView.vue` when adding a project.
 
+### Thread Trails
+
+The homepage's closing list (`ThreadTrails.vue`) shows every project under its thread as a flush row of small, unlabelled two-colour tiles. Pointing at or focusing a tile enlarges it, moves its picture, and shows the project's name, year and one-line intent under the tiles, in place of the related links. Phones and tablets have nothing to point with, so each project is a row with its picture, name and intent; a thread shows its three newest there, then a link to the rest.
+
 ### Project Detail
 
 `/projects/:slug` opens with a two-colour title block carrying the thread, date, display title, one-line intent, actions (app launch + GitHub, or status), and a live halftone picture.
