@@ -134,7 +134,7 @@ onBeforeUnmount(() => {
 				class="role"
 				:class="{ 'is-current': current === i }"
 			>
-				<p class="year display">{{ Math.floor(j.start) }}</p>
+				<p class="year display" :class="{ 'is-word': j.marker }">{{ j.marker ?? Math.floor(j.start) }}</p>
 				<div class="what">
 					<h2>{{ j.role }}</h2>
 					<p class="org">
@@ -269,6 +269,11 @@ onBeforeUnmount(() => {
 	letter-spacing: -0.045em;
 	color: var(--color-sage-deep);
 	transition: color 0.4s var(--ease-out-quint);
+}
+/* Letters need more air than numerals, or the l's in “All” become one block. */
+.year.is-word {
+	letter-spacing: 0.005em;
+	line-height: 0.8;
 }
 .is-current .year {
 	color: var(--color-moss-deep);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { journey } from '@/data/journey'
 import { roleAt, roleForYear } from '@/lib/timeline'
 
 const roles = [
@@ -39,5 +40,16 @@ describe('roleForYear', () => {
 
 	it('takes the latest when two began in the same year', () => {
 		expect(roleForYear([{ start: 2019.2, end: 2020 }, { start: 2019.8, end: 2020 }], 2019)).toBe(1)
+	})
+})
+
+describe('journey', () => {
+	it('counts down through the years, with side work last', () => {
+		const years = journey
+			.filter((j) => !j.marker)
+			.map((j) => Number(j.period.match(/\d{4}/)![0]))
+		expect(years).toEqual([...years].sort((a, b) => b - a))
+		expect(journey[0]!.marker).toBe('Now')
+		expect(journey[journey.length - 1]!.marker).toBe('All along')
 	})
 })

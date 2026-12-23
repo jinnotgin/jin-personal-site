@@ -89,6 +89,8 @@ export interface ProjectSource {
 
 export interface JourneyEntry {
   id: string
+  /** Shown large in place of the starting year. */
+  marker?: string
   period: string
   role: string
   org: string

@@ -3,10 +3,13 @@ import type { JourneyEntry } from './types'
 /**
  * Career timeline and older context. These are evidence for the thread map,
  * including work that cannot be shown as a public tool.
+ *
+ * Jobs run newest first. Work that ran alongside all of them comes last.
  */
 export const journey: JourneyEntry[] = [
   {
     id: 'applied-innovation-lead',
+    marker: 'Now',
     period: 'Jun 2023 – now',
     role: 'Applied Innovation Lead, Corporate Strategy & AI',
     org: 'Ufinity, Singapore',
@@ -16,16 +19,6 @@ export const journey: JourneyEntry[] = [
     ],
     threads: ['applied-ai'],
     projects: ['promptpal', 'pete', 'testforge'],
-  },
-  {
-    id: 'signals-and-research',
-    period: 'Jan 2012 – now',
-    role: 'Personal projects in signals and research',
-    org: 'Independent',
-    summary:
-      'I maintain a small practice of learning new technology through shipped experiments: Now In Singapore for AI-assisted event discovery, and Skills Framework Explorer for navigating a complex national skills taxonomy with clearer search, synthesis, and exploration paths.',
-    threads: ['signals'],
-    projects: ['now-in-singapore', 'skills-framework-explorer', 'coingossip'],
   },
   {
     id: 'training-allowance-system',
@@ -102,5 +95,16 @@ export const journey: JourneyEntry[] = [
     summary:
       'I performed software and hardware upgrades for MOE schools and used robotic process automation to reduce manual intervention in upgrade workflows.',
     threads: ['human'],
+  },
+  {
+    id: 'signals-and-research',
+    marker: 'All along',
+    period: 'Jan 2012 – now',
+    role: 'Personal projects in signals and research',
+    org: 'Independent',
+    summary:
+      'I maintain a small practice of learning new technology through shipped experiments: Now In Singapore for AI-assisted event discovery, and Skills Framework Explorer for navigating a complex national skills taxonomy with clearer search, synthesis, and exploration paths.',
+    threads: ['signals'],
+    projects: ['now-in-singapore', 'skills-framework-explorer', 'coingossip'],
   },
 ]
