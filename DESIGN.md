@@ -108,6 +108,10 @@ A slider with one stop per project, oldest to newest, then Jin at "Now". Thick m
 
 Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. Pictures move when they are the subject of the page or hovered; otherwise they are stills.
 
+### Site Icon
+
+One clear signal among static: a big dot beside small ones, in Jin's own pair. The tab icon (`favicon.svg`, `favicon.ico`) has five small dots set on a 16-pixel grid so they stay sharp; the phone icon (`apple-touch-icon.png`) has room for the full diagonal field.
+
 ### Buttons And Focus
 
 Buttons are square with a 2px border in the ink colour. The main action is filled with the ink, and hover swaps the two colours. Focus is a 2px outline, moss on paper and the ink colour elsewhere. Touch targets are at least 44px.
