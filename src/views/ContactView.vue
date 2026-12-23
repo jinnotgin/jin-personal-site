@@ -100,9 +100,9 @@ const channels = [
 .channel {
 	display: grid;
 	grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 20rem);
-	align-items: baseline;
+	align-items: center;
 	gap: 0.3rem 2rem;
-	padding: 1.3rem 0 1.5rem;
+	padding: 1.4rem 0;
 	border-top: 2px solid currentColor;
 	text-decoration: none;
 }
