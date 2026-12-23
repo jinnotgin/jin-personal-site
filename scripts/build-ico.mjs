@@ -8,7 +8,7 @@ const root = join(__dirname, '..')
 const svgPath = join(root, 'public', 'favicon.svg')
 const icoPath = join(root, 'public', 'favicon.ico')
 
-const sizes = [16, 32, 48, 64, 128, 256]
+const sizes = [16, 32, 48]
 const svgBuffer = readFileSync(svgPath)
 
 const pngs = await Promise.all(
