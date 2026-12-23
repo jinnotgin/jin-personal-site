@@ -85,6 +85,11 @@ function measure() {
 	const box = readout.value?.getBoundingClientRect()
 	const origin = root.value?.getBoundingClientRect()
 	if (!box || !origin) return
+	// On phones the picture sits above the words, so everything from them down stays clear.
+	if (origin.width < 760) {
+		quiet = [0, box.top - origin.top, origin.width, origin.height]
+		return
+	}
 	quiet = [
 		box.left - origin.left - 24,
 		box.top - origin.top,
@@ -651,7 +656,7 @@ onBeforeUnmount(() => {
 						v-for="(m, i) in marks"
 						:key="m.slug"
 						class="mark"
-						:class="{ 'has-app': m.app, 'is-major': m.major }"
+						:class="{ 'has-app': m.app, 'is-major': m.major, 'is-last': i === HOME_STATION }"
 						:style="{ left: place(i) }"
 					>
 						<span v-if="m.label" class="year">{{ m.label }}</span>
@@ -1029,6 +1034,12 @@ onBeforeUnmount(() => {
 		width: 2px;
 		height: 1.5rem;
 		margin-left: -1px;
+	}
+	/* Ends with the scale, inside the page margin. */
+	.mark.is-last .year {
+		left: auto;
+		right: 0;
+		transform: none;
 	}
 	.invite:not(.is-name) {
 		display: none;
