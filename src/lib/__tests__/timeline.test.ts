@@ -23,8 +23,9 @@ describe('jobForYear', () => {
 		expect(jobForYear(jobs, 2026)).toBe(0)
 	})
 
-	it('leads nowhere in a year without a job', () => {
-		expect(jobForYear(jobs, 2015)).toBeNull()
+	it('goes to the nearest job in a year without one', () => {
+		expect(jobForYear(jobs, 2014)).toBe(4)
+		expect(jobForYear(jobs, 2017)).toBe(3)
 	})
 })
 

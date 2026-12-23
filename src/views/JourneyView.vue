@@ -94,9 +94,8 @@ onBeforeUnmount(() => {
 					class="tick"
 					:class="{ 'is-major': (y.year - FIRST) % 3 === 0, 'is-last': y.year === LAST }"
 					:style="{ left: place(y.year), width: `${100 / years.length}%` }"
-					:disabled="y.job === null"
-					:aria-label="y.job === null ? `${y.year}` : `${y.year}: ${entries[y.job]!.role}`"
-					@click="y.job !== null && goTo(y.job)"
+					:aria-label="`${y.year}: ${entries[y.job]!.role}`"
+					@click="goTo(y.job)"
 					@pointerenter="(e) => e.pointerType === 'mouse' && (peek = y.job)"
 					@pointerleave="peek = null"
 				>
@@ -223,11 +222,7 @@ onBeforeUnmount(() => {
 	height: 0.8rem;
 	background: var(--color-ink);
 }
-.tick:disabled {
-	color: inherit;
-	cursor: default;
-}
-.tick:enabled:hover span {
+.tick:hover span {
 	text-decoration: underline;
 	text-decoration-thickness: 2px;
 	text-underline-offset: 0.15em;
