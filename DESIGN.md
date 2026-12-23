@@ -119,8 +119,8 @@ Labels use plain sentence case. Article metadata, post-pager directions, and pro
 The homepage receiver (`SignalReceiver.vue`) is a horizontal slider with one stop per project, oldest (2012) to newest, ending on Jin at "Now".
 
 - **Desktop scale:** Thick marks indicate projects with a live public app; four fine ticks sit between each pair of stations. Controls include Scan, Previous/Next arrows, and Sound (off until requested).
-- **Phone layout (`≤ 759px`):** Collapses to one row—play button, then dial—with step arrows left to swiping (and screen readers) and sound hidden. Fine ticks, thick app marks, and the drag prompt are dropped; labelled major years (`2012`, `2016`, `2020`, `2024`, `Now`) get taller marks. Below the readout text, static clears edge-to-edge so the text and dial sit on clean colour.
-- **Scrolling & discovery:** Vertical swipes always scroll the page, and on phones the next section heading peeks below the receiver. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. A full scan never starts on its own.
+- **Phone layout (`≤ 759px`):** Only the dial, full width: Scan and sound are hidden, and step arrows are left to swiping (and screen readers). Fine ticks and thick app marks are dropped; labelled major years (`2012`, `2016`, `2020`, `2024`, `Now`) get taller marks. Below the readout text, static clears edge-to-edge so the text and dial sit on clean colour.
+- **Scrolling & discovery:** Vertical swipes always scroll the page, and the receiver fills the screen under the header. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. A full scan never starts on its own.
 - **Controls & wrapping:** Supports drag, picture swipe, arrow/Page/Home/End keys, step buttons, and Scan (5 seconds per station; pauses while the readout is hovered or focused). Swipes, step buttons, and Scan wrap around the ends; dragging past an end stretches the knob and springs back; arrow keys stop at the ends.
 
 ### Pictures

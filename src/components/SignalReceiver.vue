@@ -954,13 +954,11 @@ onBeforeUnmount(() => {
 
 @media (max-width: 759px) {
 	.receiver {
-		/* Leaves the next heading in view, so it is clear the page goes on. */
-		height: calc(100svh - var(--header-height) - 5rem);
-		min-height: 31rem;
+		min-height: 32rem;
 	}
 	.stage {
 		align-items: flex-end;
-		padding-bottom: 1rem;
+		padding-bottom: 1.5rem;
 	}
 	.readout {
 		width: 100%;
@@ -970,7 +968,7 @@ onBeforeUnmount(() => {
 		font-size: 1.1rem;
 	}
 	.line {
-		margin-top: 0.75rem;
+		margin-top: 0.9rem;
 		max-width: 40ch;
 	}
 	.statement {
@@ -981,28 +979,19 @@ onBeforeUnmount(() => {
 		font-size: clamp(2rem, 9vw, 3rem);
 	}
 	.ways {
-		margin-top: 0.9rem;
+		margin-top: 1.3rem;
 	}
-	/* One row, like a player: play, then the dial. Swiping the picture replaces the arrows. */
-	.deck {
-		display: flex;
-		align-items: flex-start;
-	}
-	.controls {
-		width: auto;
-		margin-top: 1.7rem;
-		padding-right: 0;
-	}
-	.controls .scan {
-		min-width: 0;
-		width: 3rem;
-		height: 3rem;
-	}
+	/* Only the dial: swiping the picture replaces the buttons. */
+	.controls .scan,
 	.controls .sound {
 		display: none;
 	}
-	/* Still there for screen readers and the keyboard. */
-	.scan-word,
+	/* Still there for screen readers and the keyboard, taking no room. */
+	.controls {
+		position: absolute;
+		z-index: 1;
+		width: auto;
+	}
 	.controls .step:not(:focus-visible) {
 		position: absolute;
 		width: 1px;
@@ -1013,11 +1002,7 @@ onBeforeUnmount(() => {
 		clip-path: inset(50%);
 	}
 	.dial {
-		flex: 1;
-		min-width: 0;
-		padding-left: 1.5rem;
-		padding-top: 2.7rem;
-		padding-bottom: 0.4rem;
+		padding: 2.7rem var(--gutter) 1.25rem;
 	}
 	/* Too narrow for fine ticks: one short mark per project, tall ones for the labelled years. */
 	.scale {
@@ -1035,14 +1020,15 @@ onBeforeUnmount(() => {
 		height: 1.5rem;
 		margin-left: -1px;
 	}
-	/* Ends with the scale, inside the page margin. */
+	/* The end years stay inside the page margin. */
+	.mark:first-child .year {
+		left: 0;
+		transform: none;
+	}
 	.mark.is-last .year {
 		left: auto;
 		right: 0;
 		transform: none;
-	}
-	.invite:not(.is-name) {
-		display: none;
 	}
 }
 </style>
