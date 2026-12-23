@@ -423,26 +423,32 @@ const arts: Record<string, Art> = {
 		line(c, [[20, 59], [80, 59]], 2.2, 0.05)
 	},
 
-	// Somewhere safe to type.
+	// A chat that locks: a speech bubble for the padlock's body.
 	promptpal(c, t) {
+		// Now and then the loop lifts out on one side, then clicks shut.
+		const at = t % 7
+		const lift = 9 * (at < 5.6 ? ease((at - 4.2) * 2.2) : 1 - clamp((at - 5.6) * 9))
 		c.strokeStyle = grey(0.8)
-		c.lineWidth = 9
+		c.lineWidth = 8.5
+		c.lineCap = 'butt'
 		c.beginPath()
-		c.arc(50, 34, 19, Math.PI, 0)
-		c.lineTo(69, 48)
-		c.moveTo(31, 34)
-		c.lineTo(31, 48)
+		c.moveTo(33, 60)
+		c.lineTo(33, 33 - lift)
+		c.arc(50, 33 - lift, 17, Math.PI, 0)
+		c.lineTo(67, 47 - lift)
 		c.stroke()
-		box(c, 15, 45, 70, 46, 7, 1)
-		const typed = (t * 5) % 16
-		const widths = [30, 42]
-		widths.forEach((w, i) => {
-			const shown = clamp((typed - i * 5) / 5) * w
-			if (shown > 1) box(c, 24, 55 + i * 11, shown, 4.6, 2, 0.05)
-		})
-		const row = typed > 5 ? 1 : 0
-		const x = 24 + clamp((typed - row * 5) / 5) * widths[row]! + 2
-		if (Math.sin(t * 6) > -0.4) box(c, x, 53 + row * 11, 3.4, 9, 0.5, 0.05)
+		box(c, 11, 42, 78, 39, 10, 1)
+		c.fillStyle = grey(1)
+		c.beginPath()
+		c.moveTo(22, 77)
+		c.lineTo(44, 77)
+		c.lineTo(20, 97)
+		c.fill()
+		// Someone is typing.
+		for (let i = 0; i < 3; i++) {
+			const up = Math.max(0, Math.sin(t * 4.2 - i * 0.9))
+			disc(c, 32 + i * 18, 62.5 - up * 3, 5 + up * 1.2, 0)
+		}
 	},
 
 	// Scenarios, passing one at a time.
