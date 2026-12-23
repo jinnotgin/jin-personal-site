@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import posthog from 'posthog-js'
-import { HOME_TONE } from '@/data/tones'
+import { useHeaderOver } from '@/composables/useHeaderOver'
+import { HOME_TONE, PAPER_TONE } from '@/data/tones'
 import { chromeOverride } from '@/lib/chrome'
 import { Halftone } from '@/lib/halftone'
 import { paintArt, STILL_TIME, whenPortraitReady } from '@/lib/signalArt'
@@ -104,6 +105,21 @@ function pictureRect(w: number, stageHeight: number): [number, number, number, n
 	return [centre - side / 2, (floor - side) / 2, side, side]
 }
 
+/** The header follows the dial frame by frame, and eases only as it leaves or returns. */
+let headerOver = true
+let easeUntil = 0
+function wearDial() {
+	chromeOverride.value = { bg: toCss(bg), ink: toCss(ink), ease: performance.now() < easeUntil }
+}
+useHeaderOver(root, (over, first) => {
+	headerOver = over
+	if (!over) chromeOverride.value = { ...PAPER_TONE, ease: !first }
+	else if (!first) {
+		easeUntil = performance.now() + 450
+		wearDial()
+	}
+})
+
 function render() {
 	const el = root.value
 	if (!el || !picture) return
@@ -116,8 +132,7 @@ function render() {
 	el.style.setProperty('--needle', `${((needle / HOME_STATION) * 100).toFixed(3)}%`)
 	el.style.setProperty('--bg', toCss(bg))
 	el.style.setProperty('--ink', toCss(ink))
-	const worn = chromeOverride.value
-	if (worn?.bg !== toCss(bg)) chromeOverride.value = { bg: toCss(bg), ink: toCss(ink) }
+	if (headerOver && chromeOverride.value?.bg !== toCss(bg)) wearDial()
 	sound?.update(station.value, signal)
 
 	if (!halftone) return

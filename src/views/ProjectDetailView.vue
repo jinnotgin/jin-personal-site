@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, useTemplateRef } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
 import PageSkeleton from '@/components/PageSkeleton.vue'
 import SignalStamp from '@/components/SignalStamp.vue'
+import { useHeaderOver } from '@/composables/useHeaderOver'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import { listProjects } from '@/lib/projectsIndex'
 import { getProject, readProjectCache } from '@/lib/projects'
@@ -28,29 +29,11 @@ const tone = computed(() => toneFor(projectSlug.value))
 
 /** The header wears the project's colours only while the title block is behind it. */
 const head = useTemplateRef<HTMLElement>('head')
-watch(
-	head,
-	(el, _, onCleanup) => {
-		if (!el) return
-		const headerHeight = document.querySelector<HTMLElement>('.site-header')?.offsetHeight ?? 0
-		let settled = false
-		const observer = new IntersectionObserver(
-			(entries) => {
-				const overTitle = entries[entries.length - 1]!.isIntersecting
-				// At the top the route's own colours already apply. A page restored
-				// part-way down goes straight to paper, without easing.
-				if (settled || !overTitle) {
-					chromeOverride.value = { ...(overTitle ? tone.value : PAPER_TONE), ease: settled }
-				}
-				settled = true
-			},
-			{ rootMargin: `-${headerHeight}px 0px 0px 0px` },
-		)
-		observer.observe(el)
-		onCleanup(() => observer.disconnect())
-	},
-	{ flush: 'post' },
-)
+useHeaderOver(head, (over, first) => {
+	// At the top the route's own colours already apply.
+	if (over && first) return
+	chromeOverride.value = { ...(over ? tone.value : PAPER_TONE), ease: !first }
+})
 onBeforeUnmount(() => {
 	chromeOverride.value = null
 })

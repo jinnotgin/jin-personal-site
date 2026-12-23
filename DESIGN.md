@@ -114,7 +114,7 @@ Buttons are square with a 2px border in the ink colour. The main action is fille
 
 ### Navigation
 
-The nav is a short dial: fine ticks along its foot and a needle on the current page. All six links stay visible on mobile, on a second row. The header wears the colours of whatever is under it: on a project page it eases from the project's pair to paper once the title block has scrolled past.
+The nav is a short dial: fine ticks along its foot and a needle on the current page. All six links stay visible on mobile, on a second row. The header wears the colours of whatever is under it: on the homepage and project pages it eases from the dial's or project's pair to paper once that block has scrolled past, and back again.
 
 ### Project Wall
 
