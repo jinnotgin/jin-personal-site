@@ -58,8 +58,8 @@ function trackProjectClick(p: ProjectMeta) {
 		<header class="page-head">
 			<h1>Projects</h1>
 			<p class="lede">
-				{{ all.length }} projects, with notes on why each one existed and what I built. You can open
-				{{ apps.length }} of them from <RouterLink to="/tools" class="link">Tools</RouterLink>.
+				What I’ve been building since 2012, and why.
+				<RouterLink to="/tools" class="link">{{ apps.length }} are apps you can use today</RouterLink>.
 			</p>
 		</header>
 
