@@ -5,7 +5,7 @@ import { journey } from '@/data/journey'
 import { threadById } from '@/data/threads'
 import { toneFor } from '@/data/tones'
 import { projectBySlug } from '@/lib/projectsIndex'
-import { roleForYear } from '@/lib/timeline'
+import { jobForYear } from '@/lib/timeline'
 
 const FIRST = 2011
 const LAST = Number(journey[0]!.period.includes('now') ? new Date().getFullYear() : 2026)
@@ -26,9 +26,12 @@ const entries = journey.map((j) => {
 	}
 })
 
+/** Jobs come first in the data, so their indexes match `entries`. */
+const jobs = entries.filter((j) => !j.alongside)
+const along = entries.findIndex((j) => j.alongside)
 const years = Array.from({ length: LAST - FIRST + 1 }, (_, i) => {
 	const year = FIRST + i
-	return { year, role: roleForYear(entries, year) }
+	return { year, job: jobForYear(jobs, year) }
 })
 const place = (year: number) => `${((year - FIRST) / (LAST + 1 - FIRST)) * 100}%`
 
@@ -49,7 +52,7 @@ const onScroll = () => {
 	raf ||= requestAnimationFrame(follow)
 }
 
-/** The role a year leads to, named before you go there. */
+/** The job a year leads to, named before you go there. */
 const peek = ref<number | null>(null)
 
 function goTo(index: number) {
@@ -80,7 +83,8 @@ onBeforeUnmount(() => {
 			</p>
 		</header>
 
-		<!-- A scale of the years. The bar covers the role being read; each year is a way there. -->
+		<!-- A scale of the years. The bar covers the job being read; each year is a way there.
+		     Work alongside the jobs has its own button, and fills the whole scale. -->
 		<nav class="scale" aria-label="Jump to a year">
 			<div class="track">
 				<button
@@ -90,9 +94,10 @@ onBeforeUnmount(() => {
 					class="tick"
 					:class="{ 'is-major': (y.year - FIRST) % 3 === 0, 'is-last': y.year === LAST }"
 					:style="{ left: place(y.year), width: `${100 / years.length}%` }"
-					:aria-label="`${y.year}: ${entries[y.role]!.role}`"
-					@click="goTo(y.role)"
-					@pointerenter="(e) => e.pointerType === 'mouse' && (peek = y.role)"
+					:disabled="y.job === null"
+					:aria-label="y.job === null ? `${y.year}` : `${y.year}: ${entries[y.job]!.role}`"
+					@click="y.job !== null && goTo(y.job)"
+					@pointerenter="(e) => e.pointerType === 'mouse' && (peek = y.job)"
 					@pointerleave="peek = null"
 				>
 					<span>{{ y.year }}</span>
@@ -104,7 +109,7 @@ onBeforeUnmount(() => {
 						right: `calc(100% - ${place(entries[current]!.end)})`,
 					}"
 				></span>
-				<template v-if="peek !== null">
+				<template v-if="peek !== null && peek !== current">
 					<span
 						class="span span--peek"
 						:style="{
@@ -123,6 +128,20 @@ onBeforeUnmount(() => {
 					>
 				</template>
 			</div>
+			<button
+				type="button"
+				class="along"
+				:class="{ 'is-current': current === along }"
+				aria-label="All along: personal projects"
+				@click="goTo(along)"
+			>
+				<svg viewBox="0 0 200 104" aria-hidden="true">
+					<path
+						d="M100 52C82 24 66 16 48 16a36 36 0 0 0 0 72c18 0 34-8 52-36s34-36 52-36a36 36 0 0 1 0 72c-18 0-34-8-52-36z"
+					/>
+				</svg>
+				<span class="peek along-name" aria-hidden="true">All along: personal projects</span>
+			</button>
 		</nav>
 
 		<ol class="roles">
@@ -177,11 +196,14 @@ onBeforeUnmount(() => {
 	position: sticky;
 	top: var(--header-height);
 	z-index: 2;
+	display: flex;
+	gap: clamp(0.8rem, 2vw, 1.75rem);
 	padding: 0.9rem var(--gutter) 0;
 	background: var(--color-paper);
 }
 .track {
 	position: relative;
+	flex: 1;
 	height: 3.2rem;
 	border-bottom: 2px solid var(--color-ink);
 }
@@ -191,7 +213,8 @@ onBeforeUnmount(() => {
 	bottom: 0;
 	cursor: pointer;
 }
-.tick::before {
+.tick::before,
+.along::before {
 	content: '';
 	position: absolute;
 	bottom: 0;
@@ -200,7 +223,11 @@ onBeforeUnmount(() => {
 	height: 0.8rem;
 	background: var(--color-ink);
 }
-.tick:hover span {
+.tick:disabled {
+	color: inherit;
+	cursor: default;
+}
+.tick:enabled:hover span {
 	text-decoration: underline;
 	text-decoration-thickness: 2px;
 	text-underline-offset: 0.15em;
@@ -231,6 +258,38 @@ onBeforeUnmount(() => {
 		left 0.6s var(--ease-out-quint),
 		right 0.6s var(--ease-out-quint);
 }
+.along {
+	position: relative;
+	flex: none;
+	display: flex;
+	align-items: flex-end;
+	min-width: 2.4rem;
+	padding: 0 0 1.25rem;
+	border-bottom: 2px solid var(--color-ink);
+	cursor: pointer;
+}
+/* Sits on the same line as the years, in the same type. */
+/* Drawn to the height and weight of the numerals beside it. */
+.along svg {
+	width: 1.4rem;
+	overflow: visible;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 25;
+}
+.along::after {
+	content: '';
+	position: absolute;
+	inset: auto 0 -2px;
+	height: 0.8rem;
+	background: var(--color-moss-deep);
+	transform: scaleY(0);
+	transform-origin: bottom;
+	transition: transform 0.4s var(--ease-out-quint);
+}
+.along.is-current::after {
+	transform: none;
+}
 .span--peek {
 	bottom: -0.55rem;
 	height: 0.3rem;
@@ -249,6 +308,19 @@ onBeforeUnmount(() => {
 	line-height: 1.25;
 	pointer-events: none;
 	width: max-content;
+	z-index: 1;
+}
+.along-name {
+	right: 0;
+	visibility: hidden;
+}
+@media (hover: hover) {
+	.along:not(.is-current):hover .along-name {
+		visibility: visible;
+	}
+}
+.along:not(.is-current):focus-visible .along-name {
+	visibility: visible;
 }
 .role {
 	display: grid;

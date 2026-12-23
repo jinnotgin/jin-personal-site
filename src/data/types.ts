@@ -91,6 +91,8 @@ export interface JourneyEntry {
   id: string
   /** Shown large in place of the starting year. */
   marker?: string
+  /** Ran alongside the jobs, so it has its own line on the timeline. */
+  alongside?: true
   period: string
   role: string
   org: string
