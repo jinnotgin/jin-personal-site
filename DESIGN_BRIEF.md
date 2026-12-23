@@ -1,10 +1,10 @@
 # Design Brief
 
+The purpose, content model and strategy behind the site. For how it looks and behaves, see [DESIGN.md](DESIGN.md).
+
 ## Summary
 
-Build Jin's personal website as a personal systems map with evidence trails: a calm, credible, slightly novel portfolio and writing home that shows how his work, projects, ideas, and influences connect.
-
-The site should not open like a resume or trophy case. It should open like: here are the threads Jin keeps returning to, and here are the receipts if a visitor wants to go deeper.
+A personal site that shows how Jin's work, projects, ideas and influences connect, without opening like a resume or trophy case. It takes his own line literally: "I track early signals, then build to understand them." The homepage is a receiver, and the projects are what it picks up.
 
 ## Primary Audience
 
@@ -18,126 +18,37 @@ The site is for recruiters, future collaborators, people considering working wit
 - One-line role: Applied innovation | Shaping digital and human systems.
 - Tone: practical, systems-minded, humane, curious, and quietly playful.
 
-## Design Direction
-
-Use a committed green palette with tinted neutrals. Green should feel calm, living, reflective, and systems-oriented, not neon startup green or generic sustainability.
-
-The mood should draw from Braun and Nomos: functional form, precise hierarchy, restrained confidence. Use PostHog's redesign only as permission for an authored world with novel navigation and personality. Do not borrow its maximalism, brand chaos, or heavy illustrative density.
-
-The site should feel like a well-kept workshop near water: structured, serene, useful, and personal.
-
 ## Anti-References
 
 Avoid generic portfolio hero sections, LinkedIn reformatted into cards, overblown AI branding, consultant gloss, decorative hacker aesthetics, and project grids that treat every item as the same kind of object.
 
 ## Information Architecture
 
-- Now: current focus, applied innovation, PromptPal, AI adoption, organisational learning.
-- Workbench: projects and written case studies, grouped by intent.
+- Home: the dial, how Jin works, recent writing, tools, and the threads he returns to.
 - Writing: Markdown posts with list and detail routes.
-- Journey: career timeline and older context.
-- Shelf: books, people, references, places, and ideas shaping Jin's thinking.
-- Contact: simple routes to email, LinkedIn, and GitHub.
+- Tools: apps anyone can open and use.
+- Projects: write-ups of everything built, filterable by thread.
+- Journey: career timeline and the projects each role produced.
+- Shelf: books, people and ideas shaping Jin's thinking.
+- Contact: email, LinkedIn and GitHub.
 
-## Homepage Model
-
-The homepage should be an interactive but calm systems map of recurring threads:
-
-- Applied AI in practice: PromptPal, shhsaid, Bifrost Claude caching plugin, RAG, agents, voice-model experiments, AI-assisted research, and prototyping work.
-- Public platforms: SkillsFuture Mid-Career Training Allowance, Student Learning Space, policy-to-product translation, public service delivery, and platform architecture.
-- Sensemaking tools: Skills Framework Explorer, Now In Singapore, CoinGossip, analytics, scraping, categorisation, trend detection, and social sentiment.
-- Commercial workflows: Relatus, JT Concierge, KPMG audit tooling, BMW Vantage, MINDEF purchase-order tracking, NCS deployment automation, and enterprise operational tools.
-- Personal builds: FavEats, Alastair, Smart Mirror, The Resistance, Nearly, TimeMoo, DIY work, and self-initiated utility projects.
-
-Each thread should lead to writing, work history, project entries, or external links. Metrics and credentials should appear inside relevant trails, not as a loud top-level proof strip.
+Threads are the recurring themes that link projects, posts and roles. They live in `src/data/threads.ts`.
 
 ## Writing
 
-Version 1 should include real Markdown infrastructure:
+Writing pages should be highly readable, quiet and blog-first. The reference is closer to Simon Willison's usefulness than portfolio-blog polish.
 
-- `/writing`
-- `/writing/:slug`
-- Frontmatter fields: `title`, `date`, `excerpt`, `tags`, `status`
-- Initial categories: AI in practice, product systems, human systems, learning notes, maker notes
+## Projects
 
-Writing detail pages should be highly readable, quiet, and blog-first. The reference is closer to Simon Willison's usefulness than portfolio-blog polish.
-
-## Workbench
-
-Use Workbench rather than Projects because it better fits the maker, research, prototype, and archive pattern.
-
-Project entries should support:
-
-- Short intent statement
-- Why it existed
-- What system or friction it responded to
-- What was built
-- Status: active, archived
-- Links to live site, GitHub, or source material when available
-- Optional image from old portfolio assets
-
-Seed project groups from the old portfolio and GitHub:
-
-- Now In Singapore
-- FavEats
-- CoinGossip
-- Smart Mirror
-- The Resistance
-- Alastair
-- Nearly
-- Relatus
-- TimeMoo
-- JT Concierge
-- Bifrost Claude default caching plugin
-- TestForge
-- Pete
-
-## Interaction Model
-
-The main interaction should be a systems map, not a gimmick. Hovering or tapping a thread should reveal connected projects, posts, jobs, or influences. On mobile, the same information should become a clear stacked index.
-
-Reduced motion should show the same content without animated dependency.
+Each write-up says why the project existed, what friction it responded to and what was built, with its status, links and real screenshots where available. Old projects stay in the archive where they show a recurring pattern of noticing friction and building around it.
 
 ## Content Strategy
 
-Lead with plain credibility, then let people follow evidence trails:
-
 - State Jin's current focus directly.
 - Show the terrain he has worked in.
-- Let project and writing pages carry details, metrics, and context.
-- Preserve old project archaeology where it reveals a recurring pattern of noticing friction and building systems around it.
-
-The homepage should say less than a resume but connect to more than a resume.
-
-## Visual And Layout Notes
-
-- Use strong typography with readable long-form line length.
-- Avoid repeated identical card grids.
-- Let sections have different rhythms: index-like for navigation, spacious for reflection, denser where discovery benefits.
-- Use images or screenshots where they reveal real work. Avoid generic stock tech imagery.
-- Keep navigation conventional enough for recruiters while making the site structure feel authored.
-
-## Reference Mockups
-
-Generated reference mockups are stored in `docs/design-references/`.
-
-- `homepage-directions-contact-sheet.png`: four homepage direction probes for the systems-map concept.
-- `content-and-workbench-contact-sheet.png`: mobile homepage, writing index, Markdown article, and Workbench detail probes.
-- `brand-toolkit-reference-sheet.png`: palette, type, layout, interaction, voice, and do/don't board.
-
-Use these as directional references, not literal specs. Preserve the calm systems-map intent, committed green palette, readable hierarchy, and Workbench/Writing content model. Do not copy generated artifacts blindly if they conflict with accessibility, responsiveness, or real content.
+- Let project and writing pages carry details, metrics and context. Credentials belong there, not in a loud proof strip.
+- The homepage should say less than a resume but connect to more than one.
 
 ## Accessibility
 
 Target WCAG AA. Prioritize readable typography, strong contrast, keyboard navigation, reduced-motion support, and content that remains coherent without animation. Do not rely on color alone to communicate categories or status.
-
-## Implementation References
-
-Use these impeccable references when moving into implementation:
-
-- `craft.md` for implementation flow
-- `brand.md` for anti-generic portfolio checks
-- `typeset.md` for Markdown and blog readability
-- `layout.md` for the systems map and section rhythm
-- `adapt.md` for responsive behavior
-- `delight.md` only for the systems-map interaction

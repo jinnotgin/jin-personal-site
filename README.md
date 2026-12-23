@@ -22,7 +22,7 @@ Before changing product framing, visual direction, or content voice, check the c
 
 - [PRODUCT.md](PRODUCT.md) for audience, purpose, tone, and strategic principles
 - [DESIGN.md](DESIGN.md) for the current visual system and interaction direction
-- [DESIGN_BRIEF.md](DESIGN_BRIEF.md), [BRAND_TOOLKIT.md](BRAND_TOOLKIT.md), and the [brand toolkit reference sheet](docs/design-references/brand-toolkit-reference-sheet.png) for supporting design rationale and brand guidance
+- [DESIGN_BRIEF.md](DESIGN_BRIEF.md) for positioning, information architecture, and content strategy
 
 These files are active workflow inputs for both humans and coding agents.
 
@@ -45,6 +45,8 @@ src/content/projects/{slug}/index.md
 Folder names keep the archive organized, but public identity comes from frontmatter. In particular, published writing and project URLs use each file's frontmatter `slug`, not the folder name.
 
 Place supporting images next to the relevant `index.md` and reference them with relative paths such as `./cover.jpg` or `./screenshot.png`.
+
+A new project also needs a colour pair in `src/data/tones.ts` and a drawing in `src/lib/signalArt.ts`. The unit tests fail until both exist.
 
 For profile, navigation, and site-level facts, start with `src/data/site.ts`. Only change Vue components when the content model cannot express the intended result.
 

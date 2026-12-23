@@ -19,67 +19,30 @@ colors:
   river-deep: "oklch(0.438 0.072 224)"
   signal: "oklch(0.7 0.088 122)"
   clay: "oklch(0.582 0.082 52)"
+  home-bg: "#1d3a2c"
+  home-ink: "#e8f0d6"
 typography:
   display:
     fontFamily: "Bricolage Grotesque, Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.85rem, 1.95rem + 4vw, 5rem)"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "0"
-  headline:
-    fontFamily: "Bricolage Grotesque, Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(2.28rem, 1.72rem + 2.4vw, 3.55rem)"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "0"
+    fontSize: "clamp(3.4rem, 1.6rem + 7.4vw, 8.5rem)"
+    fontWeight: 800
+    fontStretch: "75%"
+    lineHeight: 0.9
+    letterSpacing: "-0.025em"
   title:
     fontFamily: "Bricolage Grotesque, Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "clamp(1.82rem, 1.5rem + 1.35vw, 2.45rem)"
-    fontWeight: 700
-    lineHeight: 1.1
-    letterSpacing: "0"
+    fontSize: "clamp(2rem, 1.4rem + 2vw, 3.3rem)"
+    fontWeight: 800
+    fontStretch: "75%"
+    lineHeight: 0.98
+    letterSpacing: "-0.02em"
   body:
     fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.02rem"
     fontWeight: 400
     lineHeight: 1.62
-  label:
-    fontFamily: "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
-    fontSize: "0.8rem"
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: "0.16em"
-rounded:
-  sm: "3px"
-  md: "6px"
-  lg: "10px"
 spacing:
-  shell-y: "clamp(2.5rem, 6vw, 5rem)"
-  shell-x: "clamp(1.25rem, 4vw, 3.5rem)"
-  section: "clamp(4rem, 9vw, 7rem)"
-  row: "1.35rem 0.5rem"
-components:
-  nav-link:
-    textColor: "{colors.ink-soft}"
-    typography: "{typography.label}"
-    padding: "0 0 2px"
-  menu-toggle:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.md}"
-    padding: "0.4rem 0.85rem"
-  link:
-    textColor: "{colors.river-deep}"
-  status-active:
-    textColor: "{colors.moss-deep}"
-    typography: "{typography.label}"
-  row-hover:
-    backgroundColor: "{colors.sage}"
-  code-block:
-    backgroundColor: "{colors.forest}"
-    textColor: "{colors.forest-ink}"
-    rounded: "{rounded.md}"
-    padding: "1.1rem 1.25rem"
+  gutter: "clamp(1.25rem, 4vw, 3.5rem)"
 ---
 
 # Design System: Jin Personal Site
@@ -97,109 +60,56 @@ The site takes Jin's own line literally: *I track early signals, then build to u
 - `src/components/SignalReceiver.vue`: the homepage dial. `SignalStamp.vue`: the same picture at any size, anywhere else.
 - `src/lib/chrome.ts`: lets the header wear the page's colours.
 
-**Rules that replace older ones below**
-- Colour belongs to the projects. Two colours per surface, no tints. Moss, river and clay are for reading pages.
-- Display type is Bricolage Grotesque at 75% width, weight 800 (`.display`).
-- Surfaces in the new world are flat, square-cornered and ruled with 2px lines.
-- Motion always comes from the signal: static clearing, or a drawing moving. Colour changes are eased so sweeping the dial never strobes.
-- With reduced motion, every picture is a still and stations change at once. Without WebGL, the pages are flat colour and text.
-
 ## 2. Colors
 
-The palette is committed muted green on warm paper, with river blue for linkable trails and clay only as a restrained human note.
+The site has two worlds, and each surface belongs to one of them.
 
-### Primary
-- **Moss Marker**: The identity green for active navigation, selected thread nodes, row emphasis, list markers, focus outlines, and structural lines. It should appear deliberately, not as a decorative wash.
-- **Deep Moss**: The stronger active-state green for selected labels, hover titles, and persistent route state.
-- **Forest Ink Ground**: A dark green surface reserved for code blocks, skip links, and rare high-contrast utility surfaces.
+**Signal surfaces** are the homepage dial, project headers and tiles, Tools, Contact, the 404 and the footer. Each uses exactly two colours: a ground and an ink. Text, dots, rules and buttons are all the ink. There are no tints and no third colour; hierarchy comes from size and weight.
+- Each project owns a pair, taken from how the project itself looks where possible.
+- Jin's own pair is `home-bg` and `home-ink`, the forest green at the "Now" end of the dial.
+- Shelf spines use the same kind of pair, set in `ShelfView.vue`.
 
-### Secondary
-- **River Trail Blue**: The link and evidence-trail color. Use it where the visitor can follow a path: prose links, trail links, contact values, and external references.
-- **Deep River**: The default readable link color on paper.
+**Reading surfaces** are articles, the writing index, project write-ups and Journey. They sit on warm paper with green-tinted ink.
+- **Moss** marks structure: list markers, quotes, focus outlines, categories.
+- **River** means a link you can follow. Do not use it as decoration.
+- **Sage** is a quiet fill for inline code, tags and hover.
+- **Forest** is the ground for code blocks.
+- **Clay** is an occasional warm note, never a brand colour.
 
-### Tertiary
-- **Soft Signal Green**: A restrained emphasis color for annotations, soft tags, or positive signal when moss would feel too structural.
-- **Clay Note**: Occasional warmth for reflective notes, shelf items, experiments, or humane side details. Never let clay become the brand color.
-
-### Neutral
-- **Warm Paper**: The primary background. It is never pure white.
-- **Raised Paper**: A subtle alternate surface for lifted or grouped regions.
-- **Sage Wash**: Quiet hover and selected stacked-index backgrounds.
-- **Deep Sage**: Wire, scrollbar, and secondary divider tone.
-- **Hairline Green-Gray**: Borders and dividers.
-- **Ink Green-Gray**: Primary text. It is never pure black.
-- **Soft Ink**: Secondary copy.
-- **Faint Ink**: Metadata, labels, dates, and supportive notes.
-
-### Named Rules
-
-**The Committed Green Rule.** Moss and sage carry the identity; do not replace them with generic blue, purple, or grayscale portfolio defaults.
-
-**The Evidence Trail Rule.** River blue means followable path. Do not use it for passive decoration.
-
-**The No Pure Extremes Rule.** Pure white and pure black are forbidden. Every neutral is tinted toward the green-paper world.
+Pure white and pure black are not used in either world. Every pair must reach 4.5:1.
 
 ## 3. Typography
 
-**Display Font:** Bricolage Grotesque (with Hanken Grotesk, ui-sans-serif, system-ui, sans-serif fallback)  
-**Body Font:** Hanken Grotesk (with ui-sans-serif, system-ui, sans-serif fallback)  
-**Label/Mono Font:** Hanken Grotesk for labels; ui-monospace only for actual code.
+- **Display** (`.display`): Bricolage Grotesque at its narrowest and heaviest. Page titles, project names, section headings.
+- **Title**: the same face, smaller, for post titles and roles.
+- **Body**: Hanken Grotesk, for interface text and long-form reading.
+- **Notes**: Source Serif 4 italic, only for Jin's own reflective notes: article excerpts, quotes and the Shelf.
+- **Code**: monospace is for code only. It is not shorthand for "technical".
 
-**Character:** The typography is practical, humane, and precise. Bricolage Grotesque carries major display moments with a workshop-made warmth, while Hanken Grotesk carries interface and long-form reading so the site feels authored but not magazine-styled; Source Serif 4 appears only for reflective human notes.
+Labels are plain sentence case. Article metadata is the one place that keeps small tracked capitals.
 
-### Hierarchy
-- **Display** (700, `clamp(2.85rem, 1.95rem + 4vw, 5rem)`, 1.1): Large page headlines and rare first-viewport statements.
-- **Headline** (700, `clamp(2.28rem, 1.72rem + 2.4vw, 3.55rem)`, 1.1): Major section ideas such as the map introduction.
-- **Title** (700, `clamp(1.82rem, 1.5rem + 1.35vw, 2.45rem)`, 1.1): Trail heads, group titles, and article section heads.
-- **Body** (400, `1.02rem`, 1.62): Default interface copy and readable content. Long-form prose can rise slightly and should stay around 65-75ch.
-- **Label** (600, `0.8rem`, `0.16em`, uppercase): Metadata only. Use sparingly; labels are not a substitute for structure.
+## 4. Surfaces And Motion
 
-### Named Rules
-
-**The Sans-Led Rule.** Do not use a display serif to make the site feel premium. The brand should feel precise and humane, not over-editorial.
-
-**The Real Mono Rule.** Monospace is allowed only for code or terminal affordances. It is not shorthand for technical credibility.
-
-## 4. Elevation
-
-This system is flat by default. Depth is conveyed through tonal paper shifts, hairline dividers, row rhythm, and active line weight. A single soft lift shadow exists for hover or raised elements, but most surfaces should remain physically quiet.
-
-### Shadow Vocabulary
-- **Lift Shadow** (`0 1px 2px oklch(0.302 0.038 158 / 0.05), 0 8px 26px oklch(0.302 0.038 158 / 0.07)`): Use only for a genuinely raised surface or interactive emphasis that needs physical separation.
-
-### Named Rules
-
-**The Flat-By-Default Rule.** Surfaces are flat at rest. If the design needs hierarchy, use spacing, typography, dividers, or tonal paper before adding shadow.
-
-**The No Glass Rule.** Decorative blur, translucent glass cards, and frosted panels are prohibited.
+- Signal surfaces are flat, square-cornered and ruled with 2px lines. Colour blocks sit edge to edge, without gaps, shadows or cards.
+- Reading surfaces use hairlines, and small corner radii on images and code.
+- No glass, blur panels or gradients.
+- Motion comes from the signal: static clearing, or a drawing moving. Avoid separate entrance animations.
+- Colour changes are eased, so sweeping the dial never strobes the page.
+- With reduced motion, pictures are stills and stations change at once. Without WebGL, pages are flat colour and text. No information may exist only in a picture.
 
 ## 5. Components
 
-### Buttons
+### The Dial
 
-- **Shape:** Small, precise corners (6px for menu and utility buttons; circular dots only for map nodes and status indicators).
-- **Primary:** There is no loud marketing CTA button in the current system. Actions are usually text links, route links, row links, or map nodes. The one filled button is "Open <app>" on a project page whose app anyone can use.
-- **Hover / Focus:** Hover changes color or background quietly; focus uses a 2px moss outline with 3px offset.
-- **Secondary / Ghost / Tertiary:** Ghost controls are plain paper with a hairline border, compact padding, and inherited type.
+A slider with one stop per project, oldest to newest, then Jin at "Now". Thick marks are projects with an app anyone can open. It works by drag, swipe, arrow keys, the step buttons and Scan. Sound is off until asked for.
 
-### Chips
+### Pictures
 
-- **Style:** Status chips are text plus a small dot, never color alone.
-- **State:** Active and experiment statuses use moss or clay; archived and discontinued statuses use faint ink with a hollow dot.
+Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. Pictures move when they are the subject of the page or hovered; otherwise they are stills.
 
-### Cards / Containers
+### Buttons And Focus
 
-- **Corner Style:** Avoid cards as the default. If a framed container is necessary, keep corners tight (6px or 10px).
-- **Background:** Use warm paper at rest and sage wash for selected or hover states.
-- **Shadow Strategy:** Follow the Flat-By-Default Rule. The lift shadow is rare.
-- **Border:** Prefer 1px hairlines and row dividers; group headings may use a stronger 2px ink rule.
-- **Internal Padding:** Rows use compact vertical rhythm (`1.35rem 0.5rem`), while shell gutters use fluid clamps.
-
-### Inputs / Fields
-
-- **Style:** No standalone form field system is present yet. New fields should use paper backgrounds, hairline borders, 6px corners, and Hanken Grotesk body text.
-- **Focus:** Use the global moss focus outline.
-- **Error / Disabled:** Error states should add explicit text and a non-color cue. Do not rely on red-only signaling.
+Buttons are square with a 2px border in the ink colour. The main action is filled with the ink, and hover swaps the two colours. Focus is a 2px outline, moss on paper and the ink colour elsewhere. Touch targets are at least 44px.
 
 ### Navigation
 
@@ -219,26 +129,22 @@ Journey keeps a scale of the years pinned under the header, with a bar over the 
 
 ### Long-Form Prose
 
-Markdown articles use generous line height, 65-75ch measure, hairline-separated sections, moss list markers, river links, forest code blocks, and Source Serif 4 only for reflective blockquotes or notes.
+Articles keep generous line height, a 65-75ch measure, hairline-separated sections, moss list markers, river links and forest code blocks. Nothing on an article page moves.
 
-## 6. Do's and Don'ts
+## 6. Do's And Don'ts
 
-### Do:
+### Do
 
-- **Do** lead with plain credibility and let the evidence trails carry depth.
-- **Do** keep the site structured like a thoughtful map of Jin's work, learning, writing, and influences.
-- **Do** use moss for active structure and river for followable links.
-- **Do** preserve readable long-form writing with a 65-75ch measure.
-- **Do** show maker signal through Workbench archaeology, GitHub references, experiments, and concrete project context.
-- **Do** keep all status and category cues readable without color.
-- **Do** respect reduced-motion users; animation may reveal structure but must never contain the only copy of information.
+- Lead with plain credibility, and let projects and writing carry the detail.
+- Let visitors read who Jin is before asking them to play with anything.
+- Give every new project a colour pair and a drawing.
+- Keep status and category readable without colour.
+- Keep articles calm.
 
-### Don't:
+### Don't
 
-- **Don't** build generic portfolio hero sections.
-- **Don't** turn the site into LinkedIn reformatted into cards.
-- **Don't** use inflated AI or innovation language.
-- **Don't** use corporate resume templates, consultant gloss, or shallow futurism.
-- **Don't** use neon AI motifs, decorative hacker aesthetics, or decorative tech motifs that do not reveal how Jin thinks or works.
-- **Don't** create repeated identical card grids that treat every project as the same kind of object.
-- **Don't** use pure white, pure black, gradient text, glassmorphism, or side-stripe borders greater than 1px.
+- Don't build generic portfolio heroes, resume templates or LinkedIn reformatted into cards.
+- Don't use inflated AI or innovation language, neon AI motifs or hacker styling.
+- Don't make every project tile the same size and weight.
+- Don't add radio or static effects that say nothing about the work.
+- Don't put a third colour on a signal surface.
