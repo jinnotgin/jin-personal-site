@@ -133,10 +133,10 @@ Every drawing in `src/lib/signalArt.ts` depicts what the project does rather tha
 
 ### Site Icon
 
-One clear signal among static, in Jin's own colour pair:
+The heartbeat: a flat line that dips and then spikes, with the dip and the rise drawing a J, in Jin's own colour pair.
 
-- **Tab icon (`public/favicon.svg`, `public/favicon.ico`):** Five small dots beside one large dot, aligned on a 32px pixel grid so edges stay sharp at 16/32/48px and the big dot aligns with the small dots' outer edges. Rebuild `.ico` via `node scripts/build-ico.mjs`.
-- **Phone icon (`public/apple-touch-icon.png`):** Uses the larger canvas for the full diagonal dot field.
+- **Tab icon (`public/favicon.svg`, `public/favicon.ico`):** A 4-unit line on a 32-unit canvas, with every straight edge on an even coordinate so it stays sharp at 16px. Rebuild `.ico` via `node scripts/build-ico.mjs`.
+- **Phone icon (`public/apple-touch-icon.png`):** The same drawing at 180px with square corners, since phones round them.
 
 ### Buttons and Focus
 
