@@ -69,6 +69,23 @@ const XIE: number[][][] = [
 	[[11, 71], [60, 69]],
 ]
 
+/** Jin's outline in the portrait photo, as fractions of its width and height. */
+const CROWN = [
+	[0.352, 0.335], [0.339, 0.285], [0.347, 0.24], [0.38, 0.195], [0.43, 0.16], [0.5, 0.139],
+	[0.57, 0.142], [0.635, 0.172], [0.695, 0.222], [0.735, 0.275], [0.773, 0.325], [0.789, 0.39],
+	[0.784, 0.455], [0.755, 0.503], [0.738, 0.512],
+]
+const HAIRLINE = [
+	[0.728, 0.488], [0.695, 0.476], [0.662, 0.452], [0.655, 0.4], [0.636, 0.345], [0.618, 0.3],
+	[0.56, 0.27], [0.5, 0.252], [0.44, 0.25], [0.395, 0.272], [0.365, 0.325],
+]
+const REST_OF_HIM = [
+	[0.73, 0.545], [0.7, 0.592], [0.665, 0.607], [0.645, 0.65], [0.7, 0.69], [0.82, 0.742],
+	[0.942, 0.808], [0.975, 0.88], [1.01, 1.02], [-0.01, 1.02], [0.025, 0.88], [0.075, 0.798],
+	[0.18, 0.735], [0.3, 0.685], [0.345, 0.655], [0.326, 0.6], [0.315, 0.51], [0.308, 0.44],
+	[0.31, 0.375], [0.345, 0.352],
+]
+
 let portrait: HTMLCanvasElement | null = null
 let portraitRequested = false
 const portraitWaiters = new Set<() => void>()
@@ -116,42 +133,37 @@ function loadPortrait() {
 		const data = c.getImageData(0, 0, size, size)
 		const d = data.data
 
-		// A soft cut-out: head and shoulders, with a plain disc instead of trees behind.
-		const m = sheet().getContext('2d', { willReadFrequently: true })!
-		m.scale(size, size)
-		m.shadowColor = m.fillStyle = '#fff'
-		m.shadowBlur = 9
-		m.beginPath()
-		m.ellipse(0.54, 0.29, 0.215, 0.2, 0.1, 0, TAU)
-		m.ellipse(0.485, 0.385, 0.175, 0.205, 0.1, 0, TAU)
-		m.fill()
-		m.beginPath()
-		m.moveTo(0.36, 0.52)
-		m.lineTo(0.66, 0.48)
-		m.bezierCurveTo(0.72, 0.65, 0.96, 0.66, 1.02, 0.86)
-		m.lineTo(1.02, 1.02)
-		m.lineTo(-0.02, 1.02)
-		m.bezierCurveTo(0, 0.68, 0.22, 0.68, 0.36, 0.52)
-		m.fill()
-		const mask = m.getImageData(0, 0, size, size).data
+		/** How much of each pixel falls inside an outline, 0–1, with a slightly soft edge. */
+		const cutOut = (outline: number[][]) => {
+			const m = sheet().getContext('2d', { willReadFrequently: true })!
+			m.beginPath()
+			outline.forEach(([x, y]) => m.lineTo(x! * size, y! * size))
+			m.fill()
+			const alpha = m.getImageData(0, 0, size, size).data
+			return blur(Float32Array.from({ length: size * size }, (_, i) => alpha[i * 4 + 3]! / 255), size, 3)
+		}
+		const person = cutOut([...CROWN, ...REST_OF_HIM])
+		const hair = cutOut([...CROWN, ...HAIRLINE])
+		const depth = blur(person, size, 15)
 
-		// Compare each point with its surroundings, so eyes and smile survive the dots.
 		const lum = new Float32Array(size * size)
 		for (let i = 0; i < lum.length; i++) {
 			lum[i] = (0.35 * d[i * 4]! + 0.45 * d[i * 4 + 1]! + 0.2 * d[i * 4 + 2]!) / 255
 		}
+		const strands = blur(lum, size, 3)
 		const blurred = blur(lum, size, 15)
 		for (let i = 0; i < lum.length; i++) {
-			const x = (i % size) / size
-			const y = Math.floor(i / size) / size
-			let v = clamp((lum[i]! + (lum[i]! - blurred[i]!) * 1.5 - 0.12) * 1.02) ** 1.55
-			// His hair is as dark as the page, so it needs something lighter behind it.
-			const disc = 1 - ease((Math.hypot(x - 0.52, y - 0.44) - 0.385) / 0.025)
-			const behind = 0.3 * disc
-			const face = Math.hypot((x - 0.46) / 0.17, (y - 0.4) / 0.2) < 1
-			if (y < 0.45 && !face && v > 0.12) v = Math.min(v, y < 0.34 ? behind : 0.62)
-			const inside = mask[i * 4 + 3]! / 255
-			d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = (v * inside + behind * (1 - inside)) * 255
+			// Compare each point with its surroundings, so eyes and smile survive the dots.
+			const skin = clamp((lum[i]! + (lum[i]! - blurred[i]!) * 1.5 - 0.12) * 1.02) ** 1.55
+			// Dark hair would vanish into a dark page, so stretch the little light it has:
+			// the shine across the top shows, and a faint edge holds the shape.
+			const edge = clamp((0.97 - depth[i]!) * 2)
+			const shine = clamp((strands[i]! - 0.06) * 2.4 + (strands[i]! - blurred[i]!) * 1.5)
+			const lit = 0.05 + Math.min(shine, 0.26) * (1 - edge * 0.5) + edge * 0.06
+			const v = skin + (lit - skin) * hair[i]!
+			// He dissolves at the foot of the picture instead of ending in a straight cut.
+			const foot = 1 - ease((i / lum.length - 0.86) / 0.14)
+			d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = v * person[i]! * foot * 255
 		}
 		c.putImageData(data, 0, 0)
 		portrait = canvas

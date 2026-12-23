@@ -75,6 +75,8 @@ function measure() {
 	]
 }
 
+const CONTROLS_ROW = 44
+
 function pictureRect(w: number, stageHeight: number): [number, number, number, number] {
 	const portrait = isHome.value
 	if (w < 760) {
@@ -82,9 +84,11 @@ function pictureRect(w: number, stageHeight: number): [number, number, number, n
 		const side = Math.min(w * (portrait ? 1 : 0.82), room * (portrait ? 1.06 : 0.9))
 		return [(w - side) / 2, portrait ? room - side : (room - side) / 2, side, side]
 	}
-	const side = Math.min(w * 0.5, stageHeight * (portrait ? 1 : 0.82))
+	const floor = portrait ? stageHeight + CONTROLS_ROW : stageHeight
+	const side = Math.min(w * 0.5, floor * (portrait ? 0.98 : 0.82))
 	const centre = w * 0.735
-	return [centre - side / 2, portrait ? stageHeight - side : (stageHeight - side) / 2, side, side]
+	// The portrait stands on the dial, so it also takes the height of the controls row.
+	return [centre - side / 2, portrait ? floor - side : (floor - side) / 2, side, side]
 }
 
 function render() {
@@ -411,19 +415,34 @@ onBeforeUnmount(() => {
 		</div>
 
 		<div class="controls">
-			<p class="hint">Drag the dial to go back through {{ HOME_STATION }} projects.</p>
+			<button type="button" class="scan" @click="toggleScan">
+				{{ scanning ? 'Stop' : 'Scan' }}
+			</button>
 			<button type="button" aria-label="Older project" @click="tuneTo(station - 1, 'buttons')">
 				←
 			</button>
 			<button type="button" aria-label="Newer project" @click="tuneTo(station + 1, 'buttons')">
 				→
 			</button>
-			<button type="button" class="wide" :aria-pressed="scanning" @click="toggleScan">
-				{{ scanning ? 'Stop' : 'Scan' }}
+			<button
+				type="button"
+				aria-label="Sound"
+				:title="sounding ? 'Turn sound off' : 'Turn sound on'"
+				:aria-pressed="sounding"
+				@click="toggleSound"
+			>
+				<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+					<path d="M3 9h4l5-4.5v15L7 15H3z" fill="currentColor" />
+					<path
+						:d="sounding ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6a8.4 8.4 0 0 1 0 12' : 'M16 9.5l5 5M21 9.5l-5 5'"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="square"
+					/>
+				</svg>
 			</button>
-			<button type="button" class="wide" :aria-pressed="sounding" @click="toggleSound">
-				{{ sounding ? 'Sound on' : 'Sound off' }}
-			</button>
+			<p class="hint">Drag the dial or press Scan to go back through {{ HOME_STATION }} projects.</p>
 		</div>
 
 		<div
@@ -560,6 +579,8 @@ onBeforeUnmount(() => {
 
 .controls {
 	position: relative;
+	/* Stay on the text side, clear of the pictures. */
+	width: 52%;
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
@@ -568,7 +589,9 @@ onBeforeUnmount(() => {
 	font-weight: 600;
 }
 .hint {
-	margin-right: auto;
+	max-width: 15rem;
+	margin-left: 0.8rem;
+	line-height: 1.35;
 }
 .controls button {
 	min-width: 44px;
@@ -577,13 +600,24 @@ onBeforeUnmount(() => {
 	background: var(--bg);
 	cursor: pointer;
 }
-.controls .wide {
-	min-width: 6.4rem;
+.controls svg {
+	margin: 0 auto;
 }
-.controls button:hover,
-.controls button[aria-pressed='true'] {
+.controls button:hover {
 	background: var(--ink);
 	color: var(--bg);
+}
+/* The one filled button: the easiest way in. */
+.controls .scan {
+	min-width: 8rem;
+	background: var(--ink);
+	color: var(--bg);
+	font-size: var(--text-base);
+	font-weight: 700;
+}
+.controls .scan:hover {
+	background: var(--bg);
+	color: var(--ink);
 }
 
 .dial {
@@ -683,6 +717,9 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1000px) {
+	.hint {
+		display: none;
+	}
 	.mark:not(.is-major) .year {
 		display: none;
 	}
@@ -717,10 +754,10 @@ onBeforeUnmount(() => {
 	.ways {
 		margin-top: 0.9rem;
 	}
-	.hint {
-		display: none;
+	.controls {
+		width: auto;
 	}
-	.controls .wide {
+	.controls .scan {
 		flex: 1;
 	}
 	.dial {

@@ -42,21 +42,28 @@ function trackHomePostClick(slug: string, title: string) {
 	<div class="home">
 		<SignalReceiver :focus="FOCUS" />
 
-		<section class="moves" aria-label="How I work">
-			<div v-for="m in moves" :key="m.verb" class="move">
-				<div class="move-picture">
-					<SignalStamp
-						art="now-in-singapore"
-						:tone="HOME_TONE"
-						:signal="m.signal"
-						:dots="52"
-						:scale="0.94"
-						live
-					/>
-				</div>
-				<h2 class="display">{{ m.verb }}</h2>
-				<p>{{ m.text }}</p>
+		<section class="band" aria-labelledby="moves-title">
+			<div class="band-head">
+				<h2 id="moves-title" class="display">How I work</h2>
 			</div>
+			<ol class="moves">
+				<li v-for="m in moves" :key="m.verb" class="move">
+					<div class="move-picture">
+						<SignalStamp
+							art="now-in-singapore"
+							:tone="HOME_TONE"
+							:signal="m.signal"
+							:dots="44"
+							:scale="0.86"
+							live
+						/>
+					</div>
+					<div>
+						<h3 class="display">{{ m.verb }}</h3>
+						<p>{{ m.text }}</p>
+					</div>
+				</li>
+			</ol>
 		</section>
 
 		<section class="band" aria-labelledby="latest-title">
@@ -102,27 +109,20 @@ function trackHomePostClick(slug: string, title: string) {
 .moves {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	background: #1d3a2c;
-	color: #e8f0d6;
-	border-top: 2px solid #e8f0d6;
-}
-.move {
-	padding-bottom: 2.75rem;
+	gap: clamp(1.5rem, 4vw, 4rem);
 }
 .move-picture {
-	height: clamp(15rem, 31vw, 30rem);
+	height: clamp(10rem, 15vw, 14rem);
+	margin-bottom: 1.6rem;
 }
-.move h2 {
-	padding: 0 clamp(1.25rem, 4vw, 3.5rem);
-	font-size: clamp(2.6rem, 1rem + 4.4vw, 5.6rem);
-	color: inherit;
+.move h3 {
+	font-size: clamp(2rem, 1.4rem + 2vw, 3.3rem);
 }
 .move p {
-	max-width: 30rem;
-	margin-top: 0.8rem;
-	padding: 0 clamp(1.25rem, 4vw, 3.5rem);
+	max-width: 32ch;
+	margin-top: 0.7rem;
 	font-size: var(--text-lg);
-	line-height: 1.4;
+	line-height: 1.45;
 }
 
 .band {
@@ -182,8 +182,22 @@ function trackHomePostClick(slug: string, title: string) {
 	.post {
 		grid-template-columns: 1fr;
 	}
+	.moves {
+		gap: 1.75rem;
+	}
+	.move {
+		display: grid;
+		grid-template-columns: 7rem minmax(0, 1fr);
+		gap: 1.25rem;
+		align-items: center;
+	}
 	.move-picture {
-		height: 70vw;
+		height: 7rem;
+		margin: 0;
+	}
+	.move p {
+		margin-top: 0.4rem;
+		font-size: var(--text-base);
 	}
 	.post time {
 		padding: 0;
