@@ -562,7 +562,8 @@ const arts: Record<string, Art> = {
 		c.fillStyle = grey(0.95)
 		c.beginPath()
 		c.roundRect(7, 15, 86, 58, 15)
-		c.moveTo(24, 70); c.lineTo(20, 91); c.lineTo(45, 71)
+		// Wound the same way as the bubble, so the overlap stays filled.
+		c.moveTo(24, 70); c.lineTo(45, 71); c.lineTo(20, 91)
 		c.fill()
 		const loud = 0.25 + 0.75 * Math.max(0, Math.sin(t * 0.8))
 		for (let i = 0; i < 11; i++) {

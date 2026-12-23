@@ -102,11 +102,11 @@ Labels are plain sentence case. Article metadata is the one place that keeps sma
 
 ### The Dial
 
-A slider with one stop per project, oldest to newest, then Jin at "Now". Thick marks are projects with an app anyone can open; on phones the marks are all thin, without fine ticks or the drag label. Phones get one row, play then dial, with the arrows left to swiping (and screen readers) and no sound. The receiver never gets in the way of scrolling: vertical swipes always move the page, and on phones the next heading shows below it. It works by drag, swipe, arrow keys, the step buttons and Scan, which stays five seconds on each project and waits while its text is pointed at or focused. Swipes, the step buttons and Scan join the two ends of the dial; the knob stretches past an end and springs back, and the arrow keys stop there. Until the dial is first used, it slips towards the last project and back every few seconds, to show that it can be tuned; the headline stays steady. A full scan never starts by itself. Sound is off until asked for.
+A slider with one stop per project, oldest to newest, then Jin at "Now". Thick marks are projects with an app anyone can open; on phones the marks are all thin, without fine ticks or the drag label. Phones get one row, play then dial, with the arrows left to swiping (and screen readers) and no sound. The receiver never gets in the way of scrolling: vertical swipes always move the page, and on phones the next heading shows below it. It works by drag, swipe, arrow keys, the step buttons and Scan, which stays five seconds on each project and waits while its text is pointed at or focused. Swipes, the step buttons and Scan join the two ends of the dial; the knob stretches past an end and springs back, and the arrow keys stop there. On every arrival at the homepage, until the dial is used, it slips towards the last project and back every few seconds, to show that it can be tuned; the headline stays steady. A full scan never starts by itself. Sound is off until asked for.
 
 ### Pictures
 
-Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. Pictures move when they are the subject of the page or hovered; otherwise they are stills.
+Each drawing shows what the project does, not a generic icon, and has to read at about 30 dots across as well as full size. Pictures move when they are the subject of the page or hovered; otherwise they are stills. On the dial each picture plays from its start on arrival, so a drawing should make sense from `t = 0`.
 
 ### Site Icon
 

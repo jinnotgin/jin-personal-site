@@ -4,12 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SignalReceiver from '@/components/SignalReceiver.vue'
 import { callHome, lastTuned } from '@/lib/lastTuned'
+import { paintArt } from '@/lib/signalArt'
 import { HOME_STATION, stations } from '@/lib/tuner'
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn<() => void>() } }))
-vi.mock('@/lib/halftone', () => ({ Halftone: { create: () => null } }))
+vi.mock('@/lib/halftone', () => ({ Halftone: { create: () => ({ draw: () => {} }) } }))
 vi.mock('@/lib/signalArt', () => ({
-	paintArt: () => {},
+	paintArt: vi.fn<(id: string, canvas: unknown, time: number) => void>(),
 	whenPortraitReady: () => () => {},
 	STILL_TIME: 1,
 }))
@@ -51,7 +52,6 @@ beforeEach(() => {
 	vi.stubGlobal('ResizeObserver', Observer)
 	vi.stubGlobal('IntersectionObserver', Sight)
 	lastTuned.index = null
-	sessionStorage.clear()
 	vi.mocked(posthog.capture).mockClear()
 })
 
@@ -127,20 +127,26 @@ describe('the opening nudge', () => {
 		expect(label()).toBe(previous)
 	})
 
-	it('stops for good once the dial has been used, even after a reload', async () => {
+	it('stops once the dial has been used, and starts afresh on the next arrival', async () => {
 		open(false)
 		await pass(3400)
 		await wrapper.get('[role=slider]').trigger('keydown', { key: 'ArrowLeft' })
 		await wrapper.get('[role=slider]').trigger('keydown', { key: 'End' })
 		await pass(12000)
-		expect(dial()).toBe(HOME_STATION)
-		expect(steady()).toContain('--needle: 100')
-		wrapper.unmount()
-		lastTuned.index = null
-		open(false)
-		await pass(3400)
 		expect(wrapper.find('.invite').exists()).toBe(false)
 		expect(steady()).toContain('--needle: 100')
+		wrapper.unmount()
+		open(false)
+		await pass(3400)
+		expect(label()).toBe(previous)
+	})
+
+	it('leaves a project alone when Back returns to it', async () => {
+		lastTuned.index = 5
+		open(false)
+		await pass(3400)
+		expect(dial()).toBe(5)
+		expect(wrapper.find('.invite').exists()).toBe(false)
 	})
 
 	it('steps aside for a click elsewhere, then carries on', async () => {
@@ -323,5 +329,23 @@ describe('the ends of the dial', () => {
 		expect(needle()).toBeCloseTo(100, 1)
 		expect(posthog.capture).not.toHaveBeenCalled()
 		expect(wrapper.find('.invite').exists()).toBe(true)
+	})
+})
+
+describe('the pictures', () => {
+	it('play from the start each time the dial arrives', async () => {
+		lastTuned.index = 5
+		open(false)
+		await pass(6000)
+		vi.mocked(paintArt).mockClear()
+		await wrapper.get('[aria-label="Newer project"]').trigger('click')
+		await pass(2000)
+		const times = vi
+			.mocked(paintArt)
+			.mock.calls.filter(([id]) => id === stations[6]!.slug)
+			.map(([, , time]) => time)
+		expect(times[0]).toBe(0)
+		expect(times[times.length - 1]).toBeGreaterThan(1)
+		expect(times[times.length - 1]).toBeLessThan(2)
 	})
 })

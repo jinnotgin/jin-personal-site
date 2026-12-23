@@ -34,7 +34,8 @@ const focused = ref(false)
 const held = computed(() => pointed.value || focused.value)
 /** How far through its stay on this station a scan is, 0 to 1. */
 const progress = ref(0)
-const used = ref(lastTuned.index !== null)
+/** Whether the dial has been used since arriving here. Opening on a project counts. */
+const used = ref(!isHome.value)
 const nudging = ref(false)
 
 const root = ref<HTMLElement | null>(null)
@@ -63,6 +64,9 @@ let target = station.value
 let needle = station.value
 let warm = 0
 let time = 0
+/** The picture's own clock. It starts again at each station, once the static has cleared. */
+let played = 0
+let cleared = false
 let last = 0
 let raf = 0
 let onScreen = true
@@ -138,7 +142,7 @@ function render() {
 	if (!halftone) return
 	const dpr = Math.min(window.devicePixelRatio || 1, 2)
 	const px = <T extends number[]>(v: T) => v.map((n) => n * dpr) as T
-	paintArt(current.value.slug, picture, time)
+	paintArt(current.value.slug, picture, played)
 	halftone.draw(picture, {
 		width: Math.round(w * dpr),
 		height: Math.round(h * dpr),
@@ -163,6 +167,8 @@ function frame(now: number) {
 	const dt = Math.min(0.05, (now - last) / 1000)
 	last = now
 	time += dt
+	if (!cleared) cleared = Math.min(signalAt(position), warm) > 0.6
+	if (cleared) played += dt
 	warm = Math.min(1, warm + dt / 1.3)
 	position = approach(position, target, dragging ? 16 : 6.5, dt)
 	if (Math.abs(position - target) < 0.004) position = target
@@ -190,6 +196,8 @@ function settle() {
 	const now = nearestStation(position)
 	if (now === station.value) return
 	station.value = now
+	played = 0
+	cleared = false
 	lastTuned.index = now
 	void nextTick(measure)
 }
@@ -205,6 +213,7 @@ async function showStill() {
 	warm = 1
 	time = STILL_TIME
 	settle()
+	played = STILL_TIME
 	bg = toRgb(current.value.tone.bg)
 	ink = toRgb(current.value.tone.ink)
 	await nextTick()
@@ -421,26 +430,9 @@ function toggleScan() {
 
 /* ---- The nudge: until the dial is used, it keeps slipping a little, like a set losing its hold ---- */
 
-const USED = 'dial-used'
 const FIRST_WAIT = 2500
 const WAIT = 4000
 const SLIP = 1500
-
-function wasUsed() {
-	try {
-		return sessionStorage.getItem(USED) !== null
-	} catch {
-		return false
-	}
-}
-
-watch(used, () => {
-	try {
-		sessionStorage.setItem(USED, '1')
-	} catch {
-		// Storage is blocked: a reload just nudges again.
-	}
-})
 
 function planNudge(wait: number) {
 	clearTimeout(nudgeTimer)
@@ -485,7 +477,6 @@ async function toggleSound() {
 }
 
 onMounted(() => {
-	if (wasUsed()) used.value = true
 	reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 	picture!.width = picture!.height = 480
 	halftone = Halftone.create(canvas.value!)
