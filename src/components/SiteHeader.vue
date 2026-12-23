@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 import { nav } from '@/data/site'
 import { chromeOverride, headerTone } from '@/lib/chrome'
+import { callHome } from '@/lib/lastTuned'
 
 const route = useRoute()
 const router = useRouter()
@@ -50,6 +51,7 @@ const tone = computed(() => headerTone(route))
 				aria-label="Jin, home"
 				@pointerenter="prefetchRoute('/')"
 				@focus="prefetchRoute('/')"
+				@click.exact="callHome"
 			>
 				Jin
 			</RouterLink>

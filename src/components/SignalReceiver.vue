@@ -6,7 +6,7 @@ import { chromeOverride } from '@/lib/chrome'
 import { Halftone } from '@/lib/halftone'
 import { paintArt, STILL_TIME, whenPortraitReady } from '@/lib/signalArt'
 import { trackAppOpened } from '@/lib/trackApp'
-import { lastTuned } from '@/lib/lastTuned'
+import { homeCalls, lastTuned } from '@/lib/lastTuned'
 import {
 	clampPosition,
 	HOME_STATION,
@@ -196,7 +196,7 @@ async function showStill() {
 	render()
 }
 
-function tuneTo(index: number, how: 'drag' | 'keys' | 'buttons' | 'swipe' | 'scan') {
+function tuneTo(index: number, how: 'drag' | 'keys' | 'buttons' | 'swipe' | 'scan' | 'site_name') {
 	const to = nearestStation(index)
 	used.value = true
 	// From far away, arrive from the next station over instead of flashing through all of them.
@@ -212,6 +212,10 @@ function tuneTo(index: number, how: 'drag' | 'keys' | 'buttons' | 'swipe' | 'sca
 	}
 	if (reduced) void showStill()
 }
+
+watch(homeCalls, () => {
+	if (scanning.value || nearestStation(target) !== HOME_STATION) tuneTo(HOME_STATION, 'site_name')
+})
 
 /* ---- Dragging the dial ---- */
 
@@ -870,9 +874,10 @@ onBeforeUnmount(() => {
 }
 .invite {
 	position: absolute;
-	bottom: calc(100% + 0.25rem);
+	/* A thin plate, so it floats clear of the scale. */
+	bottom: calc(100% + 0.5rem);
 	left: var(--needle);
-	padding: 0.3rem 0.6rem;
+	padding: 0.05rem 0.6rem;
 	background: var(--bg);
 	font-size: 1.05rem;
 	font-weight: 700;

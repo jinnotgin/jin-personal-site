@@ -3,7 +3,7 @@ import posthog from 'posthog-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SignalReceiver from '@/components/SignalReceiver.vue'
-import { lastTuned } from '@/lib/lastTuned'
+import { callHome, lastTuned } from '@/lib/lastTuned'
 import { HOME_STATION, stations } from '@/lib/tuner'
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn<() => void>() } }))
@@ -211,5 +211,27 @@ describe('touching the dial', () => {
 		await touch('pointerup', 80)
 		await pass(0)
 		expect(dial()).toBe(8)
+	})
+})
+
+describe('clicking the site name', () => {
+	it('brings the dial back to Jin, and ends a scan', async () => {
+		open(true)
+		await wrapper.get('.scan').trigger('click')
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION - 1)
+		callHome()
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+		await pass(12000)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
+	it('does nothing when Jin is already showing', async () => {
+		open(true)
+		callHome()
+		await pass(0)
+		expect(posthog.capture).not.toHaveBeenCalled()
+		expect(wrapper.find('.invite').exists()).toBe(true)
 	})
 })
