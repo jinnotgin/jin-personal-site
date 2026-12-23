@@ -42,7 +42,7 @@ export function seo(input: SeoInput) {
     { property: 'og:description', content: description },
     { property: 'og:url', content: url },
     { property: 'og:image', content: image },
-    { property: 'og:image:alt', content: input.image?.alt ?? `${site.name} preview card` },
+    { property: 'og:image:alt', content: input.image?.alt ?? site.previewAlt },
     { name: 'twitter:card', content: 'summary_large_image' },
     { name: 'twitter:title', content: title },
     { name: 'twitter:description', content: description },
@@ -67,7 +67,6 @@ export function siteSeo(path = '/', info = buildInfo) {
     title: site.name,
     description: site.description,
     path,
-    image: { src: site.previewImage, alt: `${site.name} site preview` },
     buildInfo: info,
   })
   return {
@@ -91,7 +90,6 @@ export function writingIndexSeo() {
     title: 'Writing',
     description: 'I write to understand what I’ve tried, what surprised me, and where I’ve changed my mind.',
     path: '/writing',
-    image: { src: '/img/writing-vignette-v2.webp', alt: 'Writing preview image' },
   })
 }
 
@@ -111,7 +109,6 @@ export function toolsSeo() {
     title: 'Tools',
     description: 'Small apps by Jin that you can open and use in your browser.',
     path: '/tools',
-    image: { src: '/img/projects-vignette.webp', alt: 'Tools preview image' },
   })
 }
 
@@ -120,7 +117,6 @@ export function projectsIndexSeo() {
     title: 'Projects',
     description: 'Projects by Jin, with write-ups of why each one existed and what was built.',
     path: '/projects',
-    image: { src: '/img/projects-vignette.webp', alt: 'Projects preview image' },
   })
 }
 

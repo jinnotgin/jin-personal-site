@@ -7,7 +7,9 @@ export const site = {
 		"Jin follows where technology and ideas are going, builds real things to test them, and writes about what it means for people and the systems they work in.",
 	previewDescription:
 		'Jin follows where technology and ideas are going, builds real things to test them, and writes about what it means for people and the systems they work in.',
-	previewImage: '/img/og-card.svg',
+	previewImage: '/img/og-card.png',
+	previewAlt:
+		'Halftone portrait of Jin beside the words: I track early signals, then build to understand them.',
 	contact: {
 		email: 'hey@itsjin.com',
 		links: [
