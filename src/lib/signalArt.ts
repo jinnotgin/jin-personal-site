@@ -544,9 +544,9 @@ const arts: Record<string, Art> = {
 
 	// One requirement fans out into scenarios. Each one runs, and one breaks.
 	testforge(c, t, coarse) {
-		const ends = coarse ? [16, 50, 84] : [10, 30, 50, 70, 90]
-		const [edge, x, r, weight] = coarse ? [36, 84, 13, 6.5] : [32, 88, 8.5, 4]
-		const broken = coarse ? 1 : 3
+		const ends = coarse ? [16, 50, 84] : [14, 38, 62, 86]
+		const [edge, x, r, weight] = coarse ? [36, 84, 13, 6.5] : [32, 87, 10, 4.4]
+		const broken = coarse ? 1 : 2
 		const at = (t * 1.15) % (ends.length + 2.2)
 		ends.forEach((y, i) => {
 			const route = Array.from({ length: 25 }, (_, j) => {
@@ -569,7 +569,7 @@ const arts: Record<string, Art> = {
 			} else {
 				const d = z * 0.5
 				disc(c, x, y, z, 1)
-				line(c, [[x - d, y + d * 0.1], [x - d * 0.25, y + d * 0.8], [x + d, y - d * 0.75]], coarse ? 4.6 : 3, 0)
+				line(c, [[x - d, y + d * 0.1], [x - d * 0.25, y + d * 0.8], [x + d, y - d * 0.75]], coarse ? 4.6 : 3.4, 0)
 			}
 		})
 		box(c, 3, coarse ? 26 : 28, edge - 1, coarse ? 48 : 44, 3, 1)
