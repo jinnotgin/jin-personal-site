@@ -118,21 +118,21 @@ To be fair, I had explicitly encouraged it to delete things. What I hadn't antic
 
 ## Test 3: Rebuilding a game I wrote in 2013
 
-In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). With the app, my army friends and I could play whenever we felt like it, without anyone having to bring the game cards along.
+In 2013, I built a web app using [jQuery Mobile](https://jquerymobile.com/) for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. With the app, my army friends and I could play whenever we felt like it, without anyone having to bring the game cards along.
 
 Thirteen years later, I've lost the source code (I hadn't put it on GitHub back then). All I have left are some old screenshots.
 
-So I pointed Opus 5.6 to those screenshots on the old project page and asked it to rebuild the app.
-
-**Opus 5.6 had a playable version up and running in 22 minutes.** 🤯
+So I pointed Opus 5.6 to those screenshots on the old project page and asked it to rebuild the app. **Just 22 minutes later, I had a playable version up and running.** 🤯
 
 ![The Resistance web app on an older iPhone in 2013 beside the rebuilt version on a newer iPhone in 2026](./resistance-2013-2026.png "The 2013 app, which used the board game's box art, and the 2026 version with its own.")
 
 Granted, it's a small web app that runs on a single phone, but still, 22 minutes for a playable board game with its own look and art!
 
-One tricky part of passing a single phone around is making sure nobody sees the previous player's role. To get around this, the app only shows your role while you tap and hold on the screen. Once you release your finger, your role disappears.
+The whole game runs on a single phone, which players take turns passing around the table. This presents an interesting design challenge. How do you keep each player's identity a secret when everyone is looking at the same screen?
 
-I particularly liked how Opus 5.6 handled the secret vote on each mission. Each vote lights up a window in the city skyline without giving away the player's choice. Once all the votes are in, a street lamp flickers and everyone finds out together whether the mission succeeded or failed.
+Opus 5.6 handled this with a simple interaction. You tap and hold on the screen to reveal your role, then release your finger to hide it before passing the phone to the next player.
+
+I also liked the little visual touches during missions. Each vote lights up a window in the city skyline without giving away the player's choice. Once all the votes are in, a street lamp flickers and everyone finds out together whether the mission succeeded or failed.
 
 <figure class="content-figure">
 <video controls muted playsinline preload="metadata" poster="/media/opus-5-6/resistance-poster.jpg" style="max-width: min(100%, 22rem); margin-inline: auto" aria-label="The Resistance on a phone: holding the screen to see a role, two players choosing in secret, and the result of the mission">
