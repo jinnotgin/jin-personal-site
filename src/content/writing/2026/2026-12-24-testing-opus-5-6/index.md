@@ -78,7 +78,7 @@ In total, it took about **four hours** to go from my first prompt to shipping th
 
 **What I learnt about creative direction**
 
-Of the three experiments, this was the one that impressed me the most. Just ten days earlier, I'd written about [how GPT 6.3 Astra drew 13 custom SVG illustrations for Now In Singapore](/writing/modernising-now-in-singapore-gpt-6-3-astra). Opus 5.6 went one step further. What struck me was how bold and fresh the whole site felt. Even the custom halftone animations for my 22 projects were unlike anything I'd had on the site before.
+Of the three experiments, this was the one that impressed me the most. Just ten days earlier, I'd written about [how GPT 6.3 Astra drew 13 custom SVG illustrations for Now In Singapore](/writing/modernising-now-in-singapore-gpt-6-3-astra). Opus 5.6 went one step further. What struck me was how bold and fresh the whole site felt. The custom halftone animations for my 22 projects were unlike anything I'd had on the site before.
 
 Even if I had come up with the radio concept myself, I wouldn't have had the design and animation skills to pull it off.
 
