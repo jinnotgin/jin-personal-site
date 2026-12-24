@@ -55,3 +55,31 @@ describe('renderMarkdown', () => {
     )
   })
 })
+
+describe('links in rendered content', () => {
+  it('opens raw video and caption links in new tabs like Markdown links', () => {
+    const html = renderMarkdown(`<figure>
+<video><a href="/demo.mp4">Watch</a></video>
+<figcaption><a href="/">Home</a> or <a href="https://example.org" rel="nofollow">Play</a></figcaption>
+</figure>
+
+See <a class="more" href='/more' target="_blank">more</a> and [related posts](/writing).`)
+    const container = document.createElement('div')
+    container.innerHTML = html
+    const links = container.querySelectorAll('a')
+    expect(links).toHaveLength(5)
+    for (const link of links) {
+      expect(link.target).toBe('_blank')
+      expect(link.relList.contains('noopener')).toBe(true)
+      expect(link.relList.contains('noreferrer')).toBe(true)
+    }
+    expect(container.querySelector('a.more')?.getAttribute('href')).toBe('/more')
+    expect(container.querySelector('a[rel~="nofollow"]')?.textContent).toBe('Play')
+  })
+
+  it('leaves named anchors and HTML examples alone', () => {
+    const html = renderMarkdown('<a name="sources"></a> and `<a href="/">`')
+    expect(html).toContain('<a name="sources"></a>')
+    expect(html).not.toContain('target=')
+  })
+})
