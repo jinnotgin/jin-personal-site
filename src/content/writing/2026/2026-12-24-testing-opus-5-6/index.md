@@ -120,7 +120,7 @@ In 2013, I made a web app for [The Resistance](/projects/the-resistance), a boar
 
 Thirteen years later, I'd lost the source code (I hadn't put it on GitHub back then). All I had left was a short project page and two pictures.
 
-That got me wondering how much of the app Opus 5.6 could recreate from those two pictures. So I pointed it to the old project page and asked it to reimagine the companion app for a group of friends playing together in person.
+So I pointed Opus 5.6 to the old project page and asked it to rebuild the app.
 
 **Opus 5.6 had a playable version up and running in 22 minutes.** 😱
 
@@ -128,7 +128,7 @@ That got me wondering how much of the app Opus 5.6 could recreate from those two
 
 Granted, it's a small web app that runs on a single phone, but still, 22 minutes for a playable board game with its own look and art!
 
-Because everyone passes the same phone around, the app has to keep secrets. You hold the screen to see your role, and let go to hide it. As each person locks in a choice, a window lights up in the city behind, without showing what they picked. Then a street lamp flickers, and everyone finds out together.
+Because everyone passes the same phone around, the app has to keep secrets. You tap and hold on the screen to see your role, then lift your finger to hide it. As each person locks in a choice, a window lights up in the city behind, without showing what they picked. Then a street lamp flickers, and everyone finds out together.
 
 <figure class="content-figure">
 <video controls muted playsinline preload="metadata" poster="/media/opus-5-6/resistance-poster.jpg" style="max-width: min(100%, 22rem); margin-inline: auto" aria-label="The Resistance on a phone: holding the screen to see a role, two players choosing in secret, and the result of the mission">
