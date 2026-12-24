@@ -14,7 +14,7 @@ images: [./skillsfuture-training-allowance.png::Illustration of two people study
 
 The policy intent was clear: support mid-career Singaporeans as they reskill for career change or progression. The SkillsFuture Mid-Career Training Allowance gives eligible Singapore Citizens aged 40 and above financial support while taking selected long-form training, including full-time and part-time pathways. The product challenge was turning that policy into a service that could work across SSG, WSG, GovTech, implementation teams, and real citizen journeys.
 
-## The friction it answered
+## What made it hard
 
 Different agencies had different policy needs, operational concerns, and timelines. Without a shared product frame, the platform could easily become a bundle of competing requirements instead of one coherent service.
 

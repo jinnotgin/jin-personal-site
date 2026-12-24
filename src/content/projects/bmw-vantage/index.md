@@ -14,7 +14,7 @@ images: [./bmw-vantage.jpg::BMW Vantage membership app interface for earning and
 
 BMW Vantage was a blockchain-based loyalty app built around a simple customer idea: let BMW customers earn rewards and use them for real services. The blockchain layer gave the reward system a more explicit digital asset model, but the product still had to work like a normal membership experience.
 
-## The friction it answered
+## What made it hard
 
 Membership programmes often become abstract points systems. Customers earn points, but it is not always clear what those points are worth or where they can be used.
 

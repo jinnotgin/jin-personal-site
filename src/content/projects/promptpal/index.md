@@ -13,7 +13,7 @@ images: [./promptpal.png::PromptPal’s Generate view with a sample spreadsheet 
 
 Back in 2023, some Ufinity staff wanted to use large language models on real work, including customer and project material. The blocker was not interest. The blocker was whether we could do it without leaking confidential data or violating data residency obligations.
 
-## The friction it answered
+## What made it hard
 
 AI adoption was happening unevenly. Some people were already experimenting with public tools. Others were unsure what was allowed. The organisation needed a safe default so people did not have to rely on shadow tools.
 

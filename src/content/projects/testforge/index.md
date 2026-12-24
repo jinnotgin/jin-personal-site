@@ -14,7 +14,7 @@ images: [./testforge-ai.png::TestForge AI interface for inspecting software test
 
 In 2023, Google AI Trailblazers created an opportunity to test real generative AI use cases with Google Cloud and the early Gemini 1.5 models. For us, one question was whether LLMs could help generate useful test scenarios from software requirements.
 
-## The friction it answered
+## What made it hard
 
 Writing test scenarios takes a lot of context. A tester has to understand the requirement, the product behaviour, the edge cases, and what has broken before. We wanted to see how much of that first draft could be assisted by an LLM.
 

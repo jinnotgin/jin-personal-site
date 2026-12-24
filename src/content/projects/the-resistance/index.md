@@ -13,7 +13,7 @@ images: [./theresistance-cards.jpg::Physical cards from The Resistance board gam
 
 I loved playing The Resistance, but needing the physical cards made impromptu sessions harder than they needed to be.
 
-## The friction it answered
+## What made it hard
 
 The goal was not to replace the table experience. It was to remove the dependency on cards without compromising the original rules or social flow.
 

@@ -14,7 +14,7 @@ images: [./coingossip-main.png::CoinGossip homepage showing cryptocurrency discu
 
 Price charts were everywhere, but crypto chat was diverse and moved quickly. I wanted to see what communities were paying attention to, and whether that attention had any relationship with price action.
 
-## The friction it answered
+## What made it hard
 
 Most sentiment tools were either too shallow or too expensive, and they often hid the raw signals behind a single score.
 

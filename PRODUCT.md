@@ -60,7 +60,7 @@ Recurring themes—defined in `src/data/threads.ts`—link projects, posts, and 
 
 - State Jin's current focus directly and show the terrain he has worked in.
 - Let project and writing pages carry details, metrics, and credentials rather than putting them in a loud proof strip.
-- Write each project entry around why it existed, what friction it answered, and what was built—with status, links, and real screenshots where available. Keep older projects in the archive when they show a recurring pattern of noticing friction and building around it.
+- Write each project entry around why it existed, what made it hard, and what was built—with status, links, and real screenshots where available. Keep older projects in the archive when they show a recurring pattern of noticing friction and building around it.
 - The homepage should say less than a resume, but connect to more than one.
 
 ## Accessibility & Inclusion

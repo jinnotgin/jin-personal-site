@@ -14,7 +14,7 @@ images: [./alastair-illustration.jpeg::Illustration of a phone controlling light
 
 Most smart home systems depended on third-party cloud services. I wanted to see how much could be done locally instead.
 
-## The friction it answered
+## What made it hard
 
 I wanted to control lights, plugs, cooling, presence detection, occupancy detection, and camera streaming without relying on an external provider.
 

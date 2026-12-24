@@ -14,7 +14,7 @@ images: [./compare-roles.png::Skills Framework Explorer comparing proficiency le
 
 The Skills Framework data is useful, but hard to explore when it is presented as dense source material.
 
-## The friction it answered
+## What made it hard
 
 People need to compare occupations, skills, and nearby pathways. Static documents make those relationships hard to see, especially when the question is not one job role in isolation but how two roles differ, or what the full skills universe looks like for a job family or industry.
 

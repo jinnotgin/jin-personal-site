@@ -14,7 +14,7 @@ images: [./nowinsg-desktop.png::Now In Singapore desktop interface showing curat
 
 People often say there is nothing to do in Singapore. A big part of that friction is simply that gigs, markets, exhibitions, and pop-ups are scattered across too many sites.
 
-## The friction it answered
+## What made it hard
 
 Finding weekend plans meant too much searching, too many open tabs, and too many listings that either buried the details or pointed to generic roundup articles and mall homepages instead of the actual event page.
 

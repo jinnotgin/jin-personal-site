@@ -13,7 +13,7 @@ images: [./timezone-conversion.png::Illustration of a calculator over a world ma
 
 Timezone conversion is simple in theory, but annoying in practice. Most tools expected users to follow a specific format, select cities manually, or translate copied event text into the tool's syntax.
 
-## The friction it answered
+## What made it hard
 
 The friction was syntax. I wanted to type naturally, or paste a timing copied from another site, and have the tool infer the source time, target time, and conversion without making me clean everything up first.
 

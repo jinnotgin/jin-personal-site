@@ -13,7 +13,7 @@ images: [./faveats-main.png::FavEats interface showing favourite food places., .
 
 I kept discovering good food places around Singapore, then forgetting them when I was nearby again. Google Maps was useful, but it was not built around how I choose food: cuisine, personal favourites, opening hours, and other food-specific filters mattered more than a generic place search.
 
-## The friction it answered
+## What made it hard
 
 Food apps are good at search and ratings, but less good at answering: what are my own favourite places near here, and are they open?
 

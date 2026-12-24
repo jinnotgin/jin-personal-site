@@ -13,7 +13,7 @@ images: [./relatus-sacs-hillv2.jpg::Reception desk at SACS Centre @ hillV2.]
 
 Relatus started as my NTU capstone project. Our team worked with SACS Employment Support Services on a real operational problem in vocational rehabilitation, where the software had to fit an existing service rather than a classroom-only brief.
 
-## The friction it answered
+## What made it hard
 
 SACS needed a system that fit how the team actually worked. Resource management, reporting, and analysis become hard when operational data is scattered or forced into the wrong tool.
 

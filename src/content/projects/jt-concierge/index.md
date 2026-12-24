@@ -13,7 +13,7 @@ images: [./jt-concierge.png::A car in a workshop illustrating the dealership ser
 
 A small automobile dealership needed a simpler way for customers to request quotes from their phones.
 
-## The friction it answered
+## What made it hard
 
 Customers did not always know which service path they needed. The app had to make it easier to ask for help without first understanding the dealership's internal categories.
 

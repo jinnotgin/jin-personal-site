@@ -14,7 +14,7 @@ images: [./pixelpress-main.png::PixelPress compression queue showing two exporte
 
 PDF compression was usually part of a cloud service or a larger paid application. That creates a problem when the document is sensitive: uploading it to a 3rd party cloud is not acceptable, and I did not want another expensive subscription.
 
-## The friction it answered
+## What made it hard
 
 PixelPress addresses two related gaps:
 

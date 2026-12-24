@@ -13,7 +13,7 @@ images: [./pete.png::Pete web app for searching internal company knowledge., ./p
 
 Useful knowledge existed across HR policies, transition notes, renovation updates, project documentation, Jira stories, and Confluence articles. The problem was not that the information was missing. It was spread across too many places.
 
-## The friction it answered
+## What made it hard
 
 Search works when you already know what to search for. In practice, staff and project teams often had messy questions: what changed, where is the relevant policy, which old requirement explains this behaviour, or what did the team decide years ago?
 

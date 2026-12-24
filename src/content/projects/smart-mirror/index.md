@@ -13,7 +13,7 @@ images: [./smartmirror-hardware.jpeg::Concept image of a smart mirror showing he
 
 Raspberry Pi and IoT hardware made smart mirrors easier to build, but they still needed a simple screen for everyday information.
 
-## The friction it answered
+## What made it hard
 
 A useful glance display should show time, weather, headlines, and market prices without needing a heavy app.
 

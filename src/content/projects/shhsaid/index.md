@@ -14,7 +14,7 @@ images: [./shhsaid-transcript.png::shhsaid showing a timestamped transcript with
 
 I wanted private transcription to be as easy as opening a link. You should be able to transcribe a meeting without uploading the recording or installing an app.
 
-## The friction it answered
+## What made it hard
 
 Cloud services made transcription as simple as dropping in a file. But when the recording was a private conversation, I didn't want to upload it. A desktop app could keep the audio on my computer, but installing one felt like a lot of effort for a single transcript.
 
