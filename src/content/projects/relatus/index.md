@@ -6,7 +6,7 @@ year: 2015
 status: archived
 intent: A bespoke resource management system for vocational rehabilitation services.
 stack: [PHP, resource management, reporting, analysis]
-images: [./relatus-sacs-hillv2.jpg::Relatus resource management system for SACS Employment Support Services.]
+images: [./relatus-sacs-hillv2.jpg::Reception desk at SACS Centre @ hillV2.]
 ---
 
 ## Why it existed

@@ -6,7 +6,7 @@ year: 2013
 status: archived
 intent: A natural-language timezone converter without rigid input syntax.
 stack: [NLP, timezone conversion]
-images: [./timezone-conversion.png::TimeMoo timezone conversion interface showing natural-language time conversion.]
+images: [./timezone-conversion.png::Illustration of a calculator over a world map with three linked locations.]
 ---
 
 ## Why it existed

@@ -4,26 +4,28 @@ name: Skills Framework Explorer
 thread: signals
 year: 2026
 status: active
-intent: Compare the skills and proficiency levels that Singapore’s Skills Framework lists for different jobs.
+intent: A tool for comparing job-role skills and exploring Singapore's Skills Framework as a navigable skills map.
 stack: [Vue 3, TypeScript, Pinia, IndexedDB, SheetJS]
 links: [Live app::https://job-skills-explorer.web.app/, GitHub::https://github.com/jinnotgin/skills-framework-explorer, Official workbooks::https://jobsandskills.swda.gov.sg/skills-frameworks]
 images: [./compare-roles.png::Skills Framework Explorer comparing proficiency levels across three accountancy roles.]
 ---
 
-## What would I need to learn for the next role?
+## Why it existed
 
-Singapore’s Skills Framework describes what people do at work and which skills their roles call for. I wanted to ask a question that takes several workbook lookups to answer. If I moved into a different role, which skills would carry over, and where would I need to build proficiency?
+The Skills Framework data is useful, but hard to explore when it is presented as dense source material.
 
-## From picking roles to reading a skill
+## The friction it answered
 
-Start in **Roles** and pick the jobs you’re curious about, even across sectors. **Compare** puts each role in its own column, with a proficiency level wherever the framework lists that skill. In the accountancy example above, all three roles list Data Analytics at level 3, while Accounting and Tax Systems is listed at level 3 for the accountant and level 2 for the other two roles.
+People need to compare occupations, skills, and nearby pathways. Static documents make those relationships hard to see, especially when the question is not one job role in isolation but how two roles differ, or what the full skills universe looks like for a job family or industry.
 
-Filter to differences when you’re looking for gaps, or to matches when you’re mapping common training. Open a row to see which roles share a level and read the knowledge and abilities behind it. You can also start from **Skills** if you have a skill in mind, export a comparison, or save a set of roles as a workspace in your browser.
+## What was built
+
+A web app that lets users search and explore the Skills Framework interactively. It supports comparing the skills required by two job roles, and browsing the wider universe of skills linked to a selected occupation, job family, or industry. That makes it useful not only for individual career exploration, but also for HR planning and workforce capability mapping.
+
+Opening a skill shows which of the selected roles share a proficiency level, along with the knowledge and abilities behind it.
 
 ![The Accounting and Tax Systems skill reader groups the three selected roles by proficiency level and shows the knowledge and abilities for that level.](./skill-reader.png)
 
-## Keeping the workbook behind the answer
+## What it left behind
 
-The explorer comes with a bundled dataset. The Data files panel shows the version of each source workbook, and you can load the official spreadsheets yourself. The browser processes and stores the data locally.
-
-I used LLMs to inspect the workbook structure and trace how roles, skill codes and proficiency levels fit together. The import code handles the joins. A skill code can appear at multiple levels, so I match on both code and proficiency and check each refresh for unresolved joins or roles that have lost all their skills. Those details matter when a reader is using the comparison to decide what to learn next.
+This project showed how LLMs can help with data visualisation when the source material is too large to hold in your head. The challenge was working around context-window limits while using AI coding tools to inspect the data, understand relationships, and build faster. It became a concrete example of AI-assisted development: using AI not just to write code, but to move from dataset, to model, to interface, to usable tool in a shorter loop.

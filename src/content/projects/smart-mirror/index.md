@@ -6,7 +6,7 @@ year: 2017
 status: archived
 intent: An easily deployable web dashboard for smart mirror and kiosk installations.
 stack: [HTML, JavaScript, SPA, JSON APIs]
-images: [./smartmirror-hardware.jpeg::Smart Mirror hardware build with a display behind mirror glass., ./smartmirror-main.png::Smart Mirror dashboard showing glanceable date, weather, news, and market information.]
+images: [./smartmirror-hardware.jpeg::Concept image of a smart mirror showing health information beside a person’s reflection., ./smartmirror-main.png::Smart Mirror dashboard showing glanceable date and weather alongside news and market information.]
 ---
 
 ## Why it existed

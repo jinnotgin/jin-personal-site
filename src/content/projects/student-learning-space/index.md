@@ -7,25 +7,27 @@ status: active
 intent: Singapore's national online learning platform for students and teachers.
 stack: [Product management, BDD, Gherkin, platform delivery]
 links: [Official site::https://www.learning.moe.edu.sg/about/overview-of-sls/sls-designed-for-learning/, Video::https://www.youtube.com/watch?v=ht--L3Pj_yQ]
-images: [./student-learning-space.jpg::Student Learning Space dashboard showing shortcuts to create lessons and assignments, alongside classwork and a calendar.]
+images: [./student-learning-space.jpg::Student Learning Space dashboard showing shortcuts to create lessons and announcements above a list of assignments and beside a calendar.]
 ---
 
-## When the classroom moved home
+## Why it existed
 
-I joined the Student Learning Space team in March 2020. When schools moved to home-based learning during the circuit breaker, the platform had to support students working on phones, tablets and shared computers, often with very different routines and levels of help at home. Teachers still needed enough room to design a lesson their own way.
+SLS is Singapore's national online learning platform for schools: a common place for curriculum-aligned resources, teacher-created lessons, self-directed learning, and collaboration. During COVID-19, that platform became critical infrastructure. When Singapore shifted to Home-Based Learning during the circuit breaker, learning had to continue across homes with different devices, bandwidth, routines, and levels of adult support.
 
-SLS is where teachers can build and assign lessons, and where students find classwork and learning resources. The dashboard above shows how close those tasks sit together. A teacher can start making a lesson, go back to existing assignments or find material in the Community Gallery.
+## The friction it answered
 
-## Writing down how a lesson should behave
+The platform had to support a sharper range of real-world conditions than before. Not every household had a laptop available at the same time. Students could be learning from shared computers, tablets, or phones. Teachers needed authoring tools that could support different lesson designs, while students needed the experience to be clearer under stress.
 
-I started as a senior contributor and became a product co-lead. I shaped features, led backlog refinement and worked with design, engineering and QA on changes to the interface and platform behaviour. One practice I helped establish was writing requirements in Gherkin, using **Given**, **When** and **Then** to spell out what should happen. It gave us a common way to review a design and turn the same discussion into test scenarios.
+## What was built
 
-Take an authoring question like what a student should see while a teacher is still editing a lesson. A screenshot of the editor can show the controls, but it takes a scenario to spell out which version the student can open and when it becomes visible. Questions like that made the link between the design and the platform’s behaviour clearer.
+Shaped product features, contributed to design critiques, led backlog refinement, and wrote behaviour-driven specifications in Gherkin so scope was clear and testable before development. The work sat across UI modernisation, platform behaviour, backend architecture, and QA clarity at a time when requirements were moving quickly.
 
-<iframe src="https://www.youtube-nocookie.com/embed/ht--L3Pj_yQ" title="Singapore Student Learning Space overview from ETDtogo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+<iframe src="https://www.youtube-nocookie.com/embed/ht--L3Pj_yQ" title="Student Learning Space video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
 
-In MOE’s [SLS Guide for English](https://file.go.gov.sg/slsenglishguide.pdf#page=4), a teacher introduces compound words with pictures, then asks students to respond in a discussion. Students explain their answers using text, drawings or audio. It’s one example of how a teacher can bring several activity types together in a single lesson.
+[MOE's SLS Guide for English](https://file.go.gov.sg/slsenglishguide.pdf#page=4) shows the kind of lesson teachers can put together: a picture prompt on compound words, followed by a discussion where students answer with text, drawings, or audio.
 
 ![Figures from MOE’s SLS Guide for English showing the compound-word prompt and students’ written, drawn and audio responses.](./compound-words-discussion.png)
 
-SLS taught me to think about authoring tools differently from a service with a fixed sequence. Teachers can arrange media, activities and feedback in many valid ways. Our job was to make the building blocks predictable enough that teachers could concentrate on the lesson they wanted to teach. [MOE’s subject guides show examples of how teachers use those tools](https://www.learning.moe.edu.sg/teachers/teaching-and-learning-on-sls/sls-guides/).
+## What it left behind
+
+The main lesson was the difference between building sites, workflow products, and content products. SLS is closer to a Photoshop-style creation tool than a product with one prescribed user flow. Teachers are not moving through a fixed funnel. They are assembling lessons, activities, media, assignments, and feedback loops in many valid ways. That changed the product work: it was less about designing the "correct" path, and more about making a flexible authoring tool clear, testable, and hard to misuse.

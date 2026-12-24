@@ -444,6 +444,35 @@ function trackExternalLinkClick(label: string, href: string) {
 		transform: none;
 	}
 }
+/* Two-up screenshots, written as a :::cols block in the project's markdown. */
+.prose :deep(.cols) {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 2rem 1.5rem;
+	width: min(50rem, calc(100vw - 5rem));
+	margin: 2.5rem 50%;
+	transform: translateX(-50%);
+	align-items: start;
+}
+.prose :deep(.cols > p) {
+	display: contents;
+}
+.prose :deep(.cols > p:empty) {
+	display: none;
+}
+.prose :deep(.cols .content-figure) {
+	width: 100%;
+	margin: 0;
+	transform: none;
+}
+@media (max-width: 760px) {
+	.prose :deep(.cols) {
+		grid-template-columns: 1fr;
+		width: 100%;
+		margin: 1.5rem 0;
+		transform: none;
+	}
+}
 
 .meta {
 	margin-top: 3.5rem;

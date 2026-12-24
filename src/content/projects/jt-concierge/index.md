@@ -6,7 +6,7 @@ year: 2012
 status: archived
 intent: An early iOS app for obtaining quotes from a small automobile dealership.
 stack: [iOS, mobile app, service workflow]
-images: [./jt-concierge.png::JT Concierge mobile app screen for automobile service quote requests.]
+images: [./jt-concierge.png::A car in a workshop illustrating the dealership services behind JT Concierge.]
 ---
 
 ## Why it existed

@@ -6,25 +6,40 @@ year: 2023–now
 status: active
 intent: An internal Generative AI product for confidential, organisation-wide LLM access.
 stack: [LLMs, RAG, multimodal files, product operations, data residency]
-images: [./promptpal.png::PromptPal’s Classic view with a reference upload area, model picker, prompt editor and response pane.]
+images: [./promptpal.png::PromptPal’s Generate view with a sample spreadsheet attached and a response with a table and suggested changes.]
 ---
 
-## A place to use AI on the work we actually do
+## Why it existed
 
-I built PromptPal at Ufinity in 2023 because colleagues wanted to use LLMs on real project and customer material. A public chat tool was easy to open, but figuring out whether a given document could go into it was a decision each person had to make. I wanted staff to have a shared tool that fit our confidentiality and data residency requirements.
+Back in 2023, some Ufinity staff wanted to use large language models on real work, including customer and project material. The blocker was not interest. The blocker was whether we could do it without leaking confidential data or violating data residency obligations.
 
-In the Classic view above, you attach reference files, pick a model and write a prompt, or start from a saved prompt for a recurring task. PromptPal handles PDFs, images, Office files, audio, video, code and text. Conversation history stays in the browser. The service processes uploaded files in private cloud infrastructure and purges them after use.
+## The friction it answered
 
-## The spreadsheet that grew after upload
+AI adoption was happening unevenly. Some people were already experimenting with public tools. Others were unsure what was allowed. The organisation needed a safe default so people did not have to rely on shadow tools.
 
-A colleague uploaded an Excel file that passed our size check. The conversion to JSON produced over 11 MB of text, above the model service’s 7 MB limit per text file. In another test, a 40 KB spreadsheet produced nearly 9 MB because formatting extended across thousands of empty cells.
+## What was built
 
-I changed the converter to strip empty content and split large results into parts that repeat the column headers. It also reports which sheet it’s processing, giving people a way to tell a slow upload from a stuck one. [I wrote about what else that upload exposed](/writing/one-bug-eight-fixes-cost-cognitive-debt).
+A production internal tool that gives staff access to LLMs within the organisation's confidentiality and residency constraints. PromptPal supports PDFs, images, audio, video, code, and text, with purpose-specific prompts for common work tasks. Conversation history stays local in the browser. Uploaded data is encrypted, isolated in private cloud infrastructure, not used for model training, and purged after use.
 
-![The PromptPal References panel shows a spreadsheet upload and the sheet currently being processed.](./spreadsheet-upload.png)
+:::cols
+![PromptPal Chat with a request to tighten a client project update, followed by a shorter version and two things to check.](./chat.png "**Generate or Chat.** Run a one-off task with your files beside it, or work through something in a conversation.")
 
-## Keeping long answers responsive
+![PromptPal asking what you are working with, with choices for text or code, documents, audio or video, and very large material.](./model-chooser.png "**A choice of models.** Switch between Gemini and Claude, or answer a few questions to find one that fits.")
 
-Long technical answers exposed another everyday problem. As new text arrived, the browser repeatedly parsed and updated the entire reply. I replaced the general-purpose DOM diff with a smaller updater and deferred syntax highlighting where it would interrupt streaming. Then I tested streamed output against a full render to catch changes in diagrams, code and prose. [The renderer write-up includes the benchmark and what the tests caught](/writing/performance-hill-climbing-gemini-4-neon).
+![PromptPal’s skills list with a workshop feedback skill shared by a colleague open beside it.](./shared-skills.png "**Shared skills.** Save instructions you use often, then share them with a group or everyone at work.")
 
-Those two fixes changed what I pay attention to when operating an internal AI tool. The choice of model matters, and so does whether colleagues can tell what’s happening to their files and keep reading while a long answer comes in.
+![PromptPal transcript of a weekly check-in, with named speakers switching between English and Chinese.](./transcribe.png "**Transcription.** Turn recordings or live speech into text in English, Chinese, or a mix of both.")
+:::
+
+Other things it can do:
+
+- **Files and folders:** attach Office files too, or point it at a folder on your computer and let the model read what it needs.
+- **Web search:** turn it on when an answer needs current information.
+- **Cost and data warnings:** see what a response costs, and get a warning when a model processes data outside Singapore.
+- **Take it with you:** download responses and conversations as Markdown or PDF.
+
+The screenshots use made-up sample content.
+
+## What it left behind
+
+PromptPal became a common place for employees to experiment with LLMs on real work. Each team no longer had to solve the same access and data questions on its own. It also taught me that enterprise LLM work is very different from consumer LLM usage. The product problem is not just "which model is smartest"; it is token cost, context management, file handling, data residency, auditability, and making the safe path easy enough for everyday use.

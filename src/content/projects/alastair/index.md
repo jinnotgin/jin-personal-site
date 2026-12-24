@@ -7,7 +7,7 @@ status: archived
 intent: A private, cloud-less home automation platform for IoT devices and sensors.
 stack: [Python, Raspberry Pi, OpenWRT, IoT, sensor algorithms]
 links: [GitHub::https://github.com/jinnotgin/alastair]
-images: [./alastair-illustration.jpeg::Alastair system illustration showing a private home automation setup., ./alastair-main.png::Alastair interface for monitoring and controlling home devices.]
+images: [./alastair-illustration.jpeg::Illustration of a phone controlling lights and appliances around a home., ./alastair-main.png::Alastair interface for monitoring and controlling home devices.]
 ---
 
 ## Why it existed

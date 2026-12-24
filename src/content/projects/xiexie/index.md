@@ -7,7 +7,7 @@ status: active
 intent: A place to practise Chinese handwriting, starting again with characters I learnt in school.
 stack: [Vue 3, TypeScript, Pinia, Hanzi Writer, IndexedDB, Firebase]
 links: [Try 写写::https://xiexie.web.app, GitHub::https://github.com/jinnotgin/xiexie]
-images: [./ink-world.png::Momo the ink drop in a boat on the Ink World home screen above the level and practice controls.]
+images: [./relaxed-practice.png::Xiě Xiě on a phone with 起 partly written in relaxed mode.]
 ---
 
 ## Why it existed
@@ -19,6 +19,11 @@ For context, my parents are from China, and I have a very Chinese-sounding, two-
 So, I developed the whole project with [Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5), which helped steer the design, implementation, and testing throughout. I supplied the direction and feedback from people trying it.
 
 ## What was built
+
+<video controls playsinline preload="metadata" poster="/media/xiexie/xiexie-poster.png" aria-label="写写 Chinese handwriting practice demo reel">
+  <source src="/media/xiexie/xiexie-reel.mp4" type="video/mp4">
+  <a href="/media/xiexie/xiexie-reel.mp4">Watch the 写写 demo reel</a>.
+</video>
 
 写写 lets you practise handwriting in the browser. Its stroke-by-stroke mode uses the excellent [Hanzi Writer](https://hanziwriter.org) to guide you through a character and check each stroke. This is useful when learning how to write a character, including its stroke order.
 
@@ -36,19 +41,12 @@ Claude Opus 5.5 wrote the custom engine and used handwriting samples I supplied 
 
 For handwriting the local engine rejects, I added Google's handwriting recogniser as an optional second opinion. It uses the [unofficial endpoint](https://github.com/icelam/chinese-handwriting-recognition#api-endpoint) behind Google Translate and Input Tools. I do not know how long that endpoint will stay available; if it stops responding, practice continues with the local checker.
 
-## Turning practice into an Ink World
+## Bringing colour back to the world
 
-I wanted coming back to practise to feel a little less like opening a workbook. In the Ink World redesign, Momo, a little drop of ink, greets you from a boat. Each level starts as a misty landscape. Write a new word and the sun rises a little. As you keep going, colour returns to the water, shore and hills.
+I wanted coming back to practise to feel a little less like opening a workbook. So the home screen is now a small world that changes with your progress.
 
-The landscape tracks how much of a level you've written. Remembering those words is a separate job. Spaced repetition brings due words to the front of the next round, even if you've since moved to a different level.
+Each level starts as a pale, misty landscape. Write a new word and the sun rises a little. As you keep going, colour returns to the water, shore and hills, so you can see how far you have come without reading a number.
 
-![A relaxed practice round for 一起 with a pinyin prompt, a writing grid and a hint from Momo.](./relaxed-practice.png)
-
-The screenshots are from the Ink World development build. The reel below shows the earlier release and how the two writing modes work.
-
-<video controls playsinline preload="metadata" poster="/media/xiexie/xiexie-poster.png" aria-label="写写 Chinese handwriting practice demo reel">
-  <source src="/media/xiexie/xiexie-reel.mp4" type="video/mp4">
-  <a href="/media/xiexie/xiexie-reel.mp4">Watch the 写写 demo reel</a>.
-</video>
+![Xiě Xiě home screen on a phone with 96 of 240 Primary 1 words written. The sun is up, and the water, shore and hills are in colour.](./ink-world.png)
 
 If your Chinese handwriting is a little rusty too, [give 写写 a try](https://xiexie.web.app). We can practise together.

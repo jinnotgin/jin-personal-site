@@ -6,7 +6,7 @@ year: 2016
 status: archived
 intent: A minimalist home kiosk for weather and everyday local information.
 stack: [Data.gov.sg, NEA 2 Hour Nowcast, kiosk UI]
-images: [./nearly-weather.jpeg::Nearly Weather kiosk interface showing region-specific weather information.]
+images: [./nearly-weather.jpeg::An e-paper weather display among potted plants showing London weather.]
 ---
 
 ## Why it existed
