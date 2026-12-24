@@ -197,4 +197,6 @@ I think it comes down to whether I already had something in mind. I had no idea 
 
 I'm still figuring out how to describe that boundary. Then again, we haven't quite figured that out with human colleagues either. 🤷
 
+---
+
 **P.S.** When you switch to Opus 5.6 (or any newer model), please [review your existing steering files](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/), including `AGENTS.md`, `CLAUDE.md` and any `SKILL.md` files you've added. Instructions written for older models may be outdated and can hurt performance on newer ones.
