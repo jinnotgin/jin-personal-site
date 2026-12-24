@@ -142,21 +142,19 @@ I also liked the little visual touches during missions. Each vote lights up a wi
 <figcaption>Holding to see a role, choosing in secret, and the result. You can <a href="https://theresistance.pages.dev">play it here</a>.</figcaption>
 </figure>
 
-Opus 5.6 had even cross-checked the team sizes for each mission against two published rulebooks. There was just one small problem. I had asked for _The Resistance_ and somehow ended up with _Curfew_ on the title screen.
+What you see above is the version I ended up with. The first version Opus 5.6 built had a rather interesting problem.
 
-The tagline read _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
+Opus 5.6 had gone to the trouble of cross-checking team sizes against two published rulebooks, yet it had taken the liberty of renaming the game and its characters. I'd asked for _The Resistance_ and somehow ended up with a game called _Curfew_.
 
-![Nine screens from Curfew showing the title, the Lookout role, team selection, voting and mission results](./resistance-curfew-first-playable.png 'The first playable version, which Opus 5.6 called Curfew. The street lamps across the top track the five missions.')
+![Curfew and The Resistance side by side. The Lookout became the Commander.](./resistance-role-comparison.png 'The title and one role card before and after I asked for the original names back.')
 
-I'd asked Opus 5.6 to reimagine the companion app, so I had to ask why it had taken the liberty of renaming the game and its roles too.
-
-Only then did Opus 5.6 explain its concerns about copyright. What I found when I dug through its reasoning trace was that it had made the call within seconds of reading the brief.
+I was curious why Opus 5.6 had made that decision without checking with me first. When I pressed it for an explanation and dug through its reasoning trace, I found that it had made the call within seconds of reading my brief.
 
 > I'll build an original game with its own name and look, since the game rules themselves can't be copyrighted. I'll state that up front and give it its own characters and role names instead of Avalon's or The Resistance's terms.
 
 Opus 5.6 had gone ahead and changed the game without asking me. It simply told me what it had done and carried on.
 
-I ended up having to work around this. I asked Opus 5.6 to move all the wording into a single file, then switched to the older Opus 4.6. Opus 4.6 looked up the roles in The Resistance and matched them to their counterparts in Curfew (e.g. the Lookout became the Commander and the Hunter became the Assassin).
+I ended up having to work around this. I asked Opus 5.6 to move all the wording into a single file, then switched to the older Opus 4.6. Opus 4.6 looked up the roles in The Resistance and matched them to their counterparts in Curfew (e.g. the Lookout became the Commander).
 
 **What I learnt:**
 
