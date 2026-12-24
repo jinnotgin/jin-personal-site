@@ -92,7 +92,7 @@ I was so focused on decluttering the home screen that I hadn't given much though
 
 ![Three versions of the 写写 home screen: the busy original, a sparse grey landscape, and the current colourful one](./xiexie-three-versions.png '写写 originally, after the redesign, and after my input.')
 
-The new layout had a lot more breathing room, although I now had trouble finding my level and where to sign in. What bothered me most when I tried it was how little personality Momo had left.
+The new layout had a lot more breathing room, although I now had trouble finding my level and where to sign in. But what bothered me most was that Momo no longer sounded like Momo.
 
 I pointed this out and Opus 5.6 had another go at writing Momo's lines. One of the originals was _"No 听写 marks today. Just you, me and some strokes."_ If you grew up in Singapore doing 听写 (Chinese spelling tests) in primary school, you can probably appreciate why I liked that line.
 
