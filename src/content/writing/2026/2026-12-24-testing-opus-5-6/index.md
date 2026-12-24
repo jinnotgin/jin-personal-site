@@ -118,11 +118,11 @@ To be fair, I had explicitly encouraged it to delete things. What I hadn't antic
 
 ## Test 3: Rebuilding a game I wrote in 2013
 
-In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). The app let my army friends and me play without the physical cards.
+In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). With the app, my army friends and I could play whenever we felt like it, without anyone having to bring the game cards along.
 
-Thirteen years later, I'd lost the source code (I hadn't put it on GitHub back then). All I had left was a short project page and two pictures.
+Thirteen years later, I've lost the source code (I hadn't put it on GitHub back then). All I have left are some old screenshots.
 
-So I pointed Opus 5.6 to the old project page and asked it to rebuild the app.
+So I pointed Opus 5.6 to those screenshots on the old project page and asked it to rebuild the app.
 
 **Opus 5.6 had a playable version up and running in 22 minutes.** 🤯
 
@@ -130,7 +130,9 @@ So I pointed Opus 5.6 to the old project page and asked it to rebuild the app.
 
 Granted, it's a small web app that runs on a single phone, but still, 22 minutes for a playable board game with its own look and art!
 
-Because everyone passes the same phone around, the app has to keep secrets. You tap and hold on the screen to see your role, then release your finger to hide it. As each person locks in a choice, a window lights up in the city behind, without showing what they picked. Then a street lamp flickers, and everyone finds out together.
+One tricky part of passing a single phone around is making sure nobody sees the previous player's role. To get around this, the app only shows your role while you tap and hold on the screen. Once you release your finger, your role disappears.
+
+I particularly liked how Opus 5.6 handled the secret vote on each mission. Each vote lights up a window in the city skyline without giving away the player's choice. Once all the votes are in, a street lamp flickers and everyone finds out together whether the mission succeeded or failed.
 
 <figure class="content-figure">
 <video controls muted playsinline preload="metadata" poster="/media/opus-5-6/resistance-poster.jpg" style="max-width: min(100%, 22rem); margin-inline: auto" aria-label="The Resistance on a phone: holding the screen to see a role, two players choosing in secret, and the result of the mission">
@@ -140,7 +142,9 @@ Because everyone passes the same phone around, the app has to keep secrets. You 
 <figcaption>Holding to see a role, choosing in secret, and the result. You can <a href="https://theresistance.pages.dev">play it here</a>.</figcaption>
 </figure>
 
-Opus 5.6 had even cross-checked team sizes against two published rulebooks, so I was puzzled when I opened the first playable version and saw _Curfew_ on the title screen, with the tagline _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
+Opus 5.6 had even cross-checked the team sizes for each mission against two published rulebooks. There was just one small problem. I had asked for _The Resistance_ and somehow ended up with _Curfew_ on the title screen.
+
+The tagline read _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
 
 ![Nine screens from Curfew showing the title, the Lookout role, team selection, voting and mission results](./resistance-curfew-first-playable.png 'The first playable version, which Opus 5.6 called Curfew. The street lamps across the top track the five missions.')
 
