@@ -100,7 +100,9 @@ I was a little disappointed. I missed the feeling that Momo had sat through the 
 
 ![Momo's lines in the original app, after the first attempt to fix it, and after my input](./momo-lines.png 'What Momo originally said, what was left after the first fix, and what came back after my input.')
 
-When I asked Opus 5.6 to compare the two versions, it finally picked up on why the old jokes worked for adults like me, trying to remember how to write characters we'd learnt in primary school. So we brought Momo's old lines back. One thing I particularly liked about the [redesigned 写写](https://xiexie.web.app), though, was how the landscape behind Momo gradually filled out as I practised.
+When I asked Opus 5.6 to compare the two versions, it finally understood what was missing. The original jokes were written for people like me, adults relearning Chinese characters we'd learnt in primary school and long since forgotten. So I made the call to bring them back.
+
+The redesign did come with a lovely little addition, though. In the [new 写写](https://xiexie.web.app), the landscape behind Momo gradually comes to life as you practise.
 
 Here's how it grows as you work your way through the 240 words in Primary 1.
 
