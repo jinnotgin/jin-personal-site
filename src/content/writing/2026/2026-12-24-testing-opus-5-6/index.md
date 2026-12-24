@@ -8,7 +8,7 @@ status: published
 category: AI in practice
 ---
 
-I had been hearing rumours about Opus 5.6 for weeks before it came out, and most of them were about design and 3D. People on X were sharing demos they believed it had built entirely in code, like [3D scenes with no ready-made assets](https://x.com/chetaslua/status/2125253343480275008) and ["the most detailed pelican i have ever seen"](https://x.com/chetaslua/status/2125182766501564598). One tester called it ["quite a jump over Opus 5.5"](https://x.com/synthwavedd/status/2125018875217547382).
+I had been hearing rumours about Opus 5.6 for weeks before it came out, and most of them were about design and 3D. People on X were sharing demos built entirely in code, like [3D scenes with no ready-made assets](https://x.com/chetaslua/status/2125253343480275008) and ["the most detailed pelican i have ever seen"](https://x.com/chetaslua/status/2125182766501564598). One tester called it ["quite a jump over Opus 5.5"](https://x.com/synthwavedd/status/2125018875217547382).
 
 <figure class="content-figure">
 <div style="container-type: inline-size; max-width: 550px; margin-inline: auto">
