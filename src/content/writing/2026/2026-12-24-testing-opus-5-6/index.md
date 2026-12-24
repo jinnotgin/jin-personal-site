@@ -187,3 +187,5 @@ Working with Opus 5.6 sometimes feels like working with a very smart colleague w
 I was delighted that Opus 5.6 took liberties with my website. I was a little less amused when it took the same liberties with Momo's lines, and by the time it renamed The Resistance, I was digging through its reasoning trace.
 
 With earlier models, I spent a fair bit of time figuring out how much context and direction I needed to give them to get a good result. These days, I find myself wondering how a model would know that I'd happily let it redesign my entire website, but would quite like to be consulted before it rewrites a joke.
+
+**P.S.** If you've been adding rules to `AGENTS.md` or `CLAUDE.md` to work around an older model's quirks, [check which ones you still need](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) when you switch models.
