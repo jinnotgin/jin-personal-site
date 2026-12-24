@@ -148,13 +148,15 @@ Opus 5.6 had gone to the trouble of cross-checking team sizes against two publis
 
 ![Curfew and The Resistance side by side. The Lookout became the Commander.](./resistance-role-comparison.png 'The title and one role card before and after I asked for the original names back.')
 
-I was curious why Opus 5.6 had made that decision without checking with me first. When I pressed it for an explanation and dug through its reasoning trace, I found that it had made the call within seconds of reading my brief.
+It was only when I asked why it had renamed the game that Opus 5.6 brought up copyright. When I dug through its reasoning trace, I found this entry from just seconds after it read my brief:
 
 > I'll build an original game with its own name and look, since the game rules themselves can't be copyrighted. I'll state that up front and give it its own characters and role names instead of Avalon's or The Resistance's terms.
 
 Opus 5.6 had gone ahead and changed the game without asking me. It simply told me what it had done and carried on.
 
-I ended up having to work around this. I asked Opus 5.6 to move all the wording into a single file, then switched to the older Opus 4.6. Opus 4.6 looked up the roles in The Resistance and matched them to their counterparts in Curfew (e.g. the Lookout became the Commander).
+Ironically, I had to turn to an older model to get the original names back. I asked Opus 5.6 to move all the wording into a single file, then switched to Opus 4.6 to look up the roles in The Resistance and match them to their counterparts in Curfew.
+
+I certainly wasn't expecting this much _resistance_ from Opus 5.6. (Sorry, couldn't resist.)
 
 **What I learnt:**
 
