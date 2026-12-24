@@ -151,7 +151,9 @@ Only then did Opus 5.6 explain its concerns about copyright. What I found when I
 
 Opus 5.6 had gone ahead and changed the game without asking me. It simply told me what it had done and carried on.
 
-So I asked Opus 5.6 to keep all the wording in one separate file, then switched to the older Opus 4.6 to put the familiar names back. The game itself is the work of Don Eskridge and Indie Boards & Cards, so if you enjoy it, buy the real thing.
+I ended up having to use a workaround to get the original names back. I asked Opus 5.6 to move all the wording into a single file, then switched to the older Opus 4.6 to put the game and role names back the way I remembered them.
+
+The game itself is the work of Don Eskridge and Indie Boards & Cards, so if you enjoy it, buy the real thing.
 
 **What I learnt:**
 
