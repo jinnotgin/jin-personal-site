@@ -161,19 +161,19 @@ I certainly wasn't expecting this much _resistance_ from Opus 5.6. (Sorry, could
 **What I learnt:**
 
 - **Code is becoming increasingly abundant.** In 22 minutes, Opus 5.6 rebuilt an app whose source code I had long since lost. In hindsight, a board game is quite an interesting case of [building without a spec](/writing/building-without-a-spec-xiexie-opus-5-5). The rulebook was already most of the spec.
-- **Opus 5.6 has its own ideas about what's good for me.** At times, that felt almost arrogant. It had enough context to recognise that the change warranted an explanation, yet it went ahead and built the whole thing before I had a chance to weigh in. I would happily have waited another minute for it to ask.
+- **Opus 5.6 has its own ideas about what's good for me.** At times, that felt almost arrogant. It had enough context to recognise that the change warranted an explanation, yet it went ahead and built the whole thing before I had a chance to weigh in.
 
 ## I haven't even tried 3D yet
 
 Given what got me interested in Opus 5.6 in the first place, it's quite amusing that I spent all three days working in 2D. I've also been following what others have been trying with Opus 5.6, from building 3D worlds to rewriting a compiler.
 
-- **Unreal Engine:** someone is [rebuilding Constantinople as it was around 1150 AD](https://x.com/hsantanna/status/2135470192905920652), with GPT 6.3 Astra directing and Opus 5.6 as the 3D artist. Theo Browne's submarine game [Slopwater](https://games.tslop.org/) has an Opus 5.6 edition with an Unreal version to download.
-- **3D in the browser:** a [short film](https://github.com/RezAIT00/agent-demos/tree/main/prompts/creates-everything) running on a graphics engine that Opus 5.6 wrote from scratch, and [a collection of playable games](https://vibegamer.io/model/claude-opus-5-6-games).
-- **Huge code rewrites:** Theo also used Opus 5.6 to [rewrite the TypeScript compiler](https://x.com/theo/status/2135114423237067215) in Rattle, Anthropic's new programming language. He also had AI agents [port V8](https://github.com/t3dotgg/v8-rattle), the JavaScript engine inside Chrome, to Rattle in two days.
+- **Unreal Engine:** someone is [rebuilding Constantinople as it was around 1150 AD](https://x.com/hsantanna/status/2135470192905920652), with GPT 6.3 Astra directing and Opus 5.6 as the 3D artist.
+- **3D in the browser:** a [jet ski game set along the coast of Antalya, Türkiye](https://claude.ai/artifact/WkNYt3WWWHmYmSW2bU8Y1j). The [creator](https://www.reddit.com/r/ClaudeAI/comments/1yrhel0/opus_56_blew_my_mind_i_built_a_jet_ski_game_with/) even recreated the apartment blocks perched on the cliffs and the waterfall that drops into the sea.
+- **Huge code rewrites:** Theo Browne had AI agents [port V8](https://github.com/t3dotgg/v8-rattle), the JavaScript engine that powers Chrome, to Rattle in just two days. (Yes, Anthropic apparently makes [programming languages](https://github.com/anthropics/rattle) now too, which is a whole other story in itself.)
 
 ## Opus 5.6 is my new standard
 
-Opus 5.6 is now the model I reach for first when I have a fairly open-ended design problem. Anthropic [highlights improvements in vision, spatial awareness and front-end work](https://www.anthropic.com/news/claude-opus-5-6). What sold me was seeing how differently it approached three projects of my own, from the static between radio stations to the windows lighting up as players cast their votes.
+Opus 5.6 is now the model I reach for first when I have a fairly open-ended design problem. Anthropic [highlights improvements in vision, spatial awareness and front-end work](https://www.anthropic.com/news/claude-opus-5-6). What sold me was seeing how differently it approached three projects of my own.
 
 ### How I use the three models today
 
