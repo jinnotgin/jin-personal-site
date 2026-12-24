@@ -86,7 +86,7 @@ Even if I had come up with the radio concept myself, I wouldn't have had the des
 
 > Don't have risk aversion or loss aversion, you can delete code that needs to go to reach a better design.
 
-I had been thinking about how cluttered the home screen looked. I forgot to tell it what I wanted to keep. (Poor Momo.)
+I had been thinking about how cluttered the home screen looked. I forgot to tell it what I wanted to keep. (What could possibly go wrong?)
 
 ![Three versions of the 写写 home screen: the busy original, a sparse grey landscape, and the current colourful one](./xiexie-three-versions.png '写写 originally, after the redesign, and after my input.')
 
