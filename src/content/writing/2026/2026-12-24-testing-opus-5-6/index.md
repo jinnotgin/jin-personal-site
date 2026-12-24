@@ -87,7 +87,7 @@ Back in May, I was looking for a design skill that could help Claude get past it
 
 > Don't have risk aversion or loss aversion, you can delete code that needs to go to reach a better design.
 
-I had been thinking about how much we had squeezed onto the home screen. It hadn't occurred to me to be quite so specific about what I wanted to keep.
+I had been thinking about how cluttered the home screen looked. It hadn't occurred to me to be quite so specific about what I wanted to keep.
 
 ![Three versions of the 写写 home screen: the busy original, a sparse grey landscape, and the current colourful one](./xiexie-three-versions.png '写写 originally, after the redesign, and after my input.')
 
