@@ -74,7 +74,7 @@ If anything, the first iteration was a little too visually loud. Most of my subs
 - The introduction was cramped, and some of the text wasn't needed.
 - The timeline of my career had too many lines and too much text on a phone. You also had to drag it, so I changed it to clicking a year.
 
-In total, it took about **four hours** to go from my first prompt to shipping the redesigned website. 😱
+In total, it took about **four hours** to go from my first prompt to shipping the redesigned website. 😳
 
 **What I learnt about creative direction**
 
@@ -124,7 +124,7 @@ Thirteen years later, I'd lost the source code (I hadn't put it on GitHub back t
 
 So I pointed Opus 5.6 to the old project page and asked it to rebuild the app.
 
-**Opus 5.6 had a playable version up and running in 22 minutes.** 😱
+**Opus 5.6 had a playable version up and running in 22 minutes.** 🤯
 
 ![The Resistance web app on an older iPhone in 2013 beside the rebuilt version on a newer iPhone in 2026](./resistance-2013-2026.png "The 2013 app, which used the board game's box art, and the 2026 version with its own.")
 
