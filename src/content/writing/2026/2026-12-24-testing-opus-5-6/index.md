@@ -187,13 +187,3 @@ Working with Opus 5.6 sometimes feels like working with a very smart colleague w
 I was delighted that Opus 5.6 took liberties with my website. I was a little less amused when it took the same liberties with Momo's lines, and by the time it renamed The Resistance, I was digging through its reasoning trace.
 
 With earlier models, I spent a fair bit of time figuring out how much context and direction I needed to give them to get a good result. These days, I find myself wondering how a model would know that I'd happily let it redesign my entire website, but would quite like to be consulted before it rewrites a joke.
-
----
-
-## Bonus tip: Revisit your agent instructions when you switch models
-
-Out of curiosity, I asked Opus 5.6 to review the instructions I'd accumulated in `AGENTS.md` for [PromptPal](/projects/promptpal), the AI app I built at work. It pointed out that I'd marked so many rules `MUST` that "none stands out". We ended up cutting the file from **165 lines to 36**.
-
-![The shape of PromptPal's instruction file, from 165 lines with many marked MUST to 36 lines with none](./promptpal-agents-before-after.png "Each bar is a line in PromptPal's AGENTS.md. The red ones said MUST.")
-
-I haven't measured whether the shorter file works better. But if you've been adding rules to work around the quirks of older models, it's worth checking which ones you still need. Anthropic's [tips for Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) suggest doing the same with `CLAUDE.md`. One example from its [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is to replace "CRITICAL: You MUST use this tool when..." with a simple "Use this tool when...".
