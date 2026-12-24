@@ -103,9 +103,11 @@ I was a little disappointed. I missed the feeling that Momo had sat through the 
 
 It was only when I asked Opus 5.6 to compare the two sets of lines that it picked up on who the original jokes were written for. I built 写写 because, as an adult, I was struggling to write characters I had learnt in primary school.
 
-We brought the old lines back and kept working on the redesign. One addition I particularly like is how the landscape behind Momo gradually fills out as you learn more characters. You can [try 写写 here](https://xiexie.web.app).
+We brought Momo's old lines back. One thing I particularly like about the [redesigned 写写](https://xiexie.web.app) is that you can now see how much Chinese you've practised just by looking at the landscape behind Momo.
 
-![The 写写 landscape in eight steps, from pale hills to a colourful scene with a lotus, trees, a pagoda, snow and lanterns](./xiexie-growing-landscape.png 'The landscape gains colour and detail as you write more words, from none at all to the full 240 in Primary 1.')
+Here's how it grows as you work your way through the 240 words in Primary 1.
+
+![The 写写 landscape in eight steps, from pale hills to a colourful scene with a lotus, trees, a pagoda, snow and lanterns](./xiexie-growing-landscape.png 'From a few pale hills to a landscape with trees, a pagoda and lanterns.')
 
 **What I learnt about letting Opus 5.6 work for longer**
 
