@@ -84,11 +84,11 @@ Even if I had come up with the radio concept myself, I wouldn't have had the des
 
 ## Test 2: How much of 写写 could I strip away?
 
-[写写 Xiě Xiě](/projects/xiexie) is my Chinese handwriting game, with an ink drop mascot called Momo. I [built it with Opus 5.5](/writing/building-without-a-spec-xiexie-opus-5-5) in October 2026. Less than three months later, the design already felt dated and a bit too squashed. Having seen what Opus 5.6 could do with this website, I was quite happy to give it the same freedom with 写写. I even told it:
+[写写 Xiě Xiě](/projects/xiexie) is my Chinese handwriting game, with an ink drop mascot called Momo. I [built it with Opus 5.5](/writing/building-without-a-spec-xiexie-opus-5-5) in October 2026. Less than three months later, the interface was already starting to feel a little dated, with too many elements competing for space on the screen. Having seen what Opus 5.6 could do with this website, I was quite happy to give it the same freedom with 写写. I even told it:
 
 > Don't have risk aversion or loss aversion, you can delete code that needs to go to reach a better design.
 
-I had been thinking about how cluttered the home screen looked. I forgot to tell it what I wanted to keep. (What could possibly go wrong?)
+I was so focused on decluttering the home screen that I hadn't given much thought to what I wanted to keep. (What could possibly go wrong?)
 
 ![Three versions of the 写写 home screen: the busy original, a sparse grey landscape, and the current colourful one](./xiexie-three-versions.png '写写 originally, after the redesign, and after my input.')
 
@@ -102,7 +102,7 @@ I was a little disappointed. I missed the feeling that Momo had sat through the 
 
 ![Momo's lines in the original app, after the first attempt to fix it, and after my input](./momo-lines.png 'What Momo originally said, what was left after the first fix, and what came back after my input.')
 
-When I asked Opus 5.6 to compare the two versions, it finally understood what was missing. The original jokes were written for people like me, adults relearning Chinese characters we'd learnt in primary school and long since forgotten. So I made the call to bring them back.
+It was only after I asked Opus 5.6 to compare the two versions that it recognised what had been lost in the redesign. The original jokes resonated with people like me, adults trying to remember how to write Chinese characters we had long forgotten since primary school. So I made the call to bring them back.
 
 The redesign did come with a lovely little addition, though. In the [new 写写](https://xiexie.web.app), the landscape behind Momo gradually comes to life as you practise.
 
@@ -112,7 +112,7 @@ Here's how it grows as you work your way through 240 words at Primary 1 level:
 
 **What I learnt about letting Opus 5.6 work for longer**
 
-I found that Opus 5.6 could get a lot more done on its own, which turned out to be a double-edged sword. I suspect some of this comes from reinforcement learning (RL) aimed at getting agents to complete longer tasks independently. I loved being able to leave Opus 5.6 to get on with the work, but I also noticed it was checking in with me less often.
+I found that Opus 5.6 could get a lot more done on its own, which turned out to be a double-edged sword. I suspect some of this comes from reinforcement learning (RL) aimed at getting agents to complete longer tasks independently. I liked being able to leave Opus 5.6 to get on with the work, but I also noticed it was checking in with me less often.
 
 To be fair, I had explicitly encouraged it to delete things. What I hadn't anticipated was how much work it would have done by the time I realised we were heading in the wrong direction. I doubt I would have thought to put “retain Momo's sense of humour” in a spec. I'd have preferred Opus 5.6 to check in with me after the first iteration, though I realise that's at odds with wanting agents to work for longer without my input.
 
