@@ -70,7 +70,6 @@ If anything, the first iteration was a little too visually loud. Most of my subs
 
 - The portrait had a glowing moon behind it. I removed it.
 - The introduction was cramped, and some of the text wasn't needed.
-- One of the pictures was too noisy.
 - The timeline of my career had too many lines and too much text on a phone. You also had to drag it, so I changed it to clicking a year.
 
 In total, it took about **four hours** to go from my first prompt to shipping the redesigned website. 😱
