@@ -82,11 +82,11 @@ Even if I had come up with the radio concept myself, I wouldn't have had the des
 
 ## Test 2: How much of 写写 could I strip away?
 
-[写写 Xiě Xiě](/projects/xiexie) is my Chinese handwriting game, with an ink drop mascot called Momo. I [built it with Opus 5.5](/writing/building-without-a-spec-xiexie-opus-5-5) in October 2026. Less than three months later, the design already felt dated and a bit too squashed. Having seen what Opus 5.6 could do with this website, I was quite happy to give it the same latitude with 写写. I even told it:
+[写写 Xiě Xiě](/projects/xiexie) is my Chinese handwriting game, with an ink drop mascot called Momo. I [built it with Opus 5.5](/writing/building-without-a-spec-xiexie-opus-5-5) in October 2026. Less than three months later, the design already felt dated and a bit too squashed. Having seen what Opus 5.6 could do with this website, I was quite happy to give it the same freedom with 写写. I even told it:
 
 > Don't have risk aversion or loss aversion, you can delete code that needs to go to reach a better design.
 
-I had been thinking about how cluttered the home screen looked. It hadn't occurred to me to be quite so specific about what I wanted to keep.
+I had been thinking about how cluttered the home screen looked. I forgot to tell it what I wanted to keep. (Poor Momo.)
 
 ![Three versions of the 写写 home screen: the busy original, a sparse grey landscape, and the current colourful one](./xiexie-three-versions.png '写写 originally, after the redesign, and after my input.')
 
