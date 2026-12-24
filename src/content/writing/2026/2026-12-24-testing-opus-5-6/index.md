@@ -104,7 +104,7 @@ When I asked Opus 5.6 to compare the two versions, it finally understood what wa
 
 The redesign did come with a lovely little addition, though. In the [new 写写](https://xiexie.web.app), the landscape behind Momo gradually comes to life as you practise.
 
-Here's how it grows as you work your way through 240 words at roughly a Primary 1 level.
+Here's how it grows as you work your way through 240 words at Primary 1 level:
 
 ![The 写写 landscape in eight steps, from pale hills to a colourful scene with a lotus, trees, a pagoda, snow and lanterns](./xiexie-growing-landscape.png 'From a few pale hills to a landscape with trees, a pagoda and lanterns.')
 
