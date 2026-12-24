@@ -77,7 +77,7 @@ In total, it took about **four hours** to go from my first prompt to shipping th
 
 **What I learnt about creative direction**
 
-Of the three experiments, this was the one that impressed me the most. Just ten days earlier, I had written about how impressed I was with Astra for drawing 13 custom SVG illustrations for Now In Singapore. With Astra, I had asked whether the sun had to be the only illustration in the header. Here, it would never have occurred to me to ask for a tuning dial in the first place.
+Of the three experiments, this was the one that impressed me the most. Just ten days earlier, I'd written about how GPT 6.3 Astra drew 13 custom SVG illustrations for Now In Singapore after I asked for more variety in the site's header. In that case, I already had an idea of what I wanted to change. It would never have occurred to me to ask Opus 5.6 for a tuning dial.
 
 Back in May, I was looking for a design skill that could help Claude get past its fairly generic first attempts. This time, Opus 5.6 had picked up on a single word in my introduction and worked out how someone could browse 14 years of my projects. I spent most of my time editing a design I doubt I would have come up with myself.
 
@@ -182,9 +182,9 @@ Opus 5.6 is now the model I reach for first when I have a fairly open-ended desi
 - **GPT 6.3 Astra** is still one of my favourites for day-to-day software engineering, particularly on enterprise products where there is less room for visual experimentation. It is fast, can now [take audio and video as input](https://openai.com/index/introducing-gpt-6-3-astra/), and is often the model I use to orchestrate work across other agents.
 - **Gemini 4 Neon** has become my workhorse for performance optimisation and other long-running engineering tasks. I also much prefer its writing style, so I often turn to it for documentation and refining UI copy.
 
-I now run all three through [T3 Code](https://t3.codes), which brings models from different companies into one app. I can switch models in the middle of a conversation, or have one model hand work to another. While improving how 写写 checks handwriting, for example, I had Astra review an experiment Opus 5.6 had run. It caught an error in the sample size Opus 5.6 had reported.
+I now run all three through [T3 Code](https://t3.codes), which brings models from different companies into one app. I can switch models in the middle of a conversation, or have one model hand work to another. While improving how 写写 checks handwriting, for example, I had GPT 6.3 Astra review an experiment Opus 5.6 had run. It caught an error in the sample size Opus 5.6 had reported.
 
-I sometimes find Astra better at seeing how the pieces fit together. Opus 5.6 helped me draft this post, and I switched to Astra in the same conversation to review it against my recent writing. It spotted the thread I'd missed. The very thing I loved about Opus 5.6 on my website was what frustrated me in the other two experiments. That observation changed both the title and how I told the story.
+I sometimes find GPT 6.3 Astra better at seeing how the pieces fit together. Opus 5.6 helped me draft this post, and I switched to GPT 6.3 Astra in the same conversation to review it against my recent writing. It spotted the thread I'd missed. The very thing I loved about Opus 5.6 on my website was what frustrated me in the other two experiments. That observation changed both the title and how I told the story.
 
 ### Which decisions am I happy to delegate?
 
