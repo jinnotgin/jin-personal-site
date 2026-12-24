@@ -142,9 +142,7 @@ Opus 5.6 had even cross-checked team sizes against two published rulebooks, so I
 
 ![Nine screens from Curfew showing the title, the Lookout role, team selection, voting and mission results](./resistance-curfew-first-playable.png 'The first playable version, which Opus 5.6 called Curfew. The street lamps across the top track the five missions.')
 
-I had asked Opus 5.6 to reimagine the companion app. I hadn't asked it to reimagine The Resistance itself.
-
-When Opus 5.6 showed me the first mock-ups, it mentioned in passing that it had given the game a new name and roles. I had to ask why it couldn't just build The Resistance as I'd requested.
+I'd asked Opus 5.6 to reimagine the companion app, so I had to ask why it had taken the liberty of renaming the game and its roles too.
 
 Only then did Opus 5.6 explain its concerns about copyright. What I found when I dug through its reasoning trace was that it had made the call within seconds of reading the brief.
 
