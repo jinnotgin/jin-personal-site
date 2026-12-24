@@ -79,7 +79,7 @@ In total, it took about **four hours** to go from my first prompt to shipping th
 
 Of the three experiments, this was the one that impressed me the most. Just ten days earlier, I'd written about how GPT 6.3 Astra drew 13 custom SVG illustrations for Now In Singapore after I asked for more variety in the site's header. In that case, I already had an idea of what I wanted to change. It would never have occurred to me to ask Opus 5.6 for a tuning dial.
 
-Back in May, I was looking for a design skill that could help Claude get past its fairly generic first attempts. This time, Opus 5.6 had picked up on a single word in my introduction and worked out how someone could browse 14 years of my projects. I spent most of my time editing a design I doubt I would have come up with myself.
+Back in May, I was looking for a design skill that could help Claude get past its fairly generic first attempts. This time, Opus 5.6 had picked up on a single word in my introduction and worked out how someone could browse 14 years of my projects. I could tell Opus 5.6 what to tone down once I saw the design. Even if someone had suggested the radio idea to me, I couldn't have designed and animated the whole thing by hand myself.
 
 ## Test 2: How much of 写写 could I strip away?
 
