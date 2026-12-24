@@ -166,20 +166,6 @@ Given what got me interested in Opus 5.6 in the first place, it's quite amusing 
 - **3D in the browser:** a [short film](https://github.com/RezAIT00/agent-demos/tree/main/prompts/creates-everything) running on a graphics engine that Opus 5.6 wrote from scratch, and [a collection of playable games](https://vibegamer.io/model/claude-opus-5-6-games).
 - **Huge code rewrites:** Theo also used Opus 5.6 to [rewrite the TypeScript compiler](https://x.com/theo/status/2135114423237067215) in Rattle, Anthropic's new programming language. He also had AI agents [port V8](https://github.com/t3dotgg/v8-rattle), the JavaScript engine inside Chrome, to Rattle in two days.
 
-## Revisiting the instructions I give my agents
-
-Having spent some time thinking about what I should have told Opus 5.6 before it started on 写写, I was curious about the opposite problem. How many instructions had I accumulated over time that I could now do away with?
-
-I asked Opus 5.6 to review the `AGENTS.md` file in [PromptPal](/projects/promptpal), the AI app I built at work. This file tells coding agents how to behave when working on the project.
-
-Opus 5.6 pointed out that so many rules were marked `MUST` that "none stands out", and it warned that newer models take rules like these very literally. We cut the file from 165 lines to 36.
-
-![The shape of PromptPal's instruction file, from 165 lines with many marked MUST to 36 lines with none](./promptpal-agents-before-after.png "Each bar is a line in PromptPal's AGENTS.md. The red ones said MUST.")
-
-Anthropic's own advice points the same way. Its [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) suggests replacing "CRITICAL: You MUST use this tool when..." with a plain "Use this tool when...", and its [tips for Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) say to check your `CLAUDE.md` for old writing rules.
-
-I haven't measured whether agents work better with the shorter file. But instructions written for an older model's weaknesses can hold a newer one back, so they are worth reviewing each time you switch.
-
 ## Opus 5.6 is my new standard
 
 Opus 5.6 is now the model I reach for first when I have a fairly open-ended design problem. Anthropic [highlights improvements in vision, spatial awareness and front-end work](https://www.anthropic.com/news/claude-opus-5-6). What sold me was seeing how differently it approached three projects of my own, from the static between radio stations to the windows lighting up as players cast their votes.
@@ -201,3 +187,13 @@ Working with Opus 5.6 sometimes feels like working with a very smart colleague w
 I was delighted that Opus 5.6 took liberties with my website. I was a little less amused when it took the same liberties with Momo's lines, and by the time it renamed The Resistance, I was digging through its reasoning trace.
 
 With earlier models, I spent a fair bit of time figuring out how much context and direction I needed to give them to get a good result. These days, I find myself wondering how a model would know that I'd happily let it redesign my entire website, but would quite like to be consulted before it rewrites a joke.
+
+---
+
+## Bonus tip: Revisit your agent instructions when you switch models
+
+Out of curiosity, I asked Opus 5.6 to review the instructions I'd accumulated in `AGENTS.md` for [PromptPal](/projects/promptpal), the AI app I built at work. It pointed out that I'd marked so many rules `MUST` that "none stands out". We ended up cutting the file from **165 lines to 36**.
+
+![The shape of PromptPal's instruction file, from 165 lines with many marked MUST to 36 lines with none](./promptpal-agents-before-after.png "Each bar is a line in PromptPal's AGENTS.md. The red ones said MUST.")
+
+I haven't measured whether the shorter file works better. But if you've been adding rules to work around the quirks of older models, it's worth checking which ones you still need. Anthropic's [tips for Opus 5.6](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) suggest doing the same with `CLAUDE.md`. One example from its [prompting guide](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices) is to replace "CRITICAL: You MUST use this tool when..." with a simple "Use this tool when...".
