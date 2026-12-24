@@ -137,9 +137,11 @@ Because everyone passes the same phone around, the app has to keep secrets. You 
 
 I wanted a companion app we could use to play The Resistance in person. Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
 
-Given how closely it had followed the rules, I was quite puzzled when I saw that it had changed the name of the game and the roles. The brief called for original artwork, but I had expected to recognise the game my friends and I used to play.
+Given how closely Opus 5.6 had followed the rules, I was quite puzzled when I opened the first playable version. The title screen read _Curfew_, with the tagline _"After dark, trust no one at the table."_ I had asked for a companion app for The Resistance and here I was, dealing out roles like the Lookout and the Hunter.
 
-Opus 5.6 mentioned that it had built "an original game" without explaining why. I asked about the change and went digging through its reasoning trace. This was what it had decided within seconds of reading the brief.
+![Nine screens from Curfew showing the title, the Lookout role, team selection, voting and mission results](./resistance-curfew-first-playable.png 'The first playable version, which Opus 5.6 called Curfew. The street lamps across the top track the five missions.')
+
+The brief called for original artwork, but I hadn't expected Opus 5.6 to rename the game and its characters too. Opus 5.6 mentioned that it had built "an original game" without explaining why. I asked about the change and went digging through its reasoning trace. This was what it had decided within seconds of reading the brief.
 
 > I'll build an original game with its own name and look, since the game rules themselves can't be copyrighted. I'll state that up front and give it its own characters and role names instead of Avalon's or The Resistance's terms.
 
