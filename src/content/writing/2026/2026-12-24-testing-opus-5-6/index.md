@@ -28,6 +28,8 @@ I spent the next three days testing Opus 5.6 on three of my own projects.
 | Redesign 写写, my handwriting game              | Can it make something simpler and keep it fun? |
 | Rebuild my app for The Resistance, a board game | Can it work from very little?                  |
 
+In all three cases, I gave Opus 5.6 considerable freedom to decide how to get there. Perhaps a little too much...
+
 ## Test 1: Giving Opus 5.6 creative liberty to redesign my website
 
 I last redesigned this website in May, using Claude Opus 4.7 and [a design skill called Impeccable](/writing/code-first-design-ai-dlc-claude-design). The results were strong, but they took several rounds of direction.
