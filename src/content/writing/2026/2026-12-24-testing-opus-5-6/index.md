@@ -143,13 +143,13 @@ What puzzled me was how closely Opus 5.6 had followed the rulebooks while taking
 
 I had asked Opus 5.6 to reimagine the companion app. I hadn't asked it to reimagine The Resistance itself.
 
-By the time it showed me the first mock-ups, Opus 5.6 had already decided to give the game a new name and change the roles. It mentioned this in passing, as though we'd agreed on it. It hadn't asked me whether I wanted that change, and it gave no reason for departing from the brief. I had to ask why it couldn't just build The Resistance as I'd requested.
+When Opus 5.6 showed me the first mock-ups, it mentioned in passing that it had given the game a new name and roles. I had to ask why it couldn't just build The Resistance as I'd requested.
 
 Only then did Opus 5.6 explain its concerns about copyright. What I found when I dug through its reasoning trace was that it had made the call within seconds of reading the brief.
 
 > I'll build an original game with its own name and look, since the game rules themselves can't be copyrighted. I'll state that up front and give it its own characters and role names instead of Avalon's or The Resistance's terms.
 
-The bit that caught my eye was _"I'll state that up front."_ I could understand the concern. But there’s quite a difference between asking me how I’d like to handle it and showing me three mock-ups where the decision has already been made. As it put it when I questioned it, "That was my call, and I should have explained it more clearly."
+Opus 5.6 had gone ahead and changed the game without asking me. It simply told me what it had done and carried on.
 
 So I asked Opus 5.6 to keep all the wording in one separate file, then switched to the older Opus 4.6 to put the familiar names back. The game itself is the work of Don Eskridge and Indie Boards & Cards, so if you enjoy it, buy the real thing.
 
