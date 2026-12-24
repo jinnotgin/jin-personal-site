@@ -135,7 +135,7 @@ Because everyone passes the same phone around, the app has to keep secrets. You 
 <figcaption>Holding to see a role, choosing in secret, and the result. You can <a href="https://theresistance.pages.dev">play it here</a>.</figcaption>
 </figure>
 
-I wanted a companion app we could use to play The Resistance in person. I used another AI chat to flesh that out into a brief, which included a few details for Opus 5.6 to verify, such as player counts. Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
+I wanted a companion app we could use to play The Resistance in person. Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
 
 Given how closely it had followed the rules, I was quite puzzled when I saw that it had changed the name of the game and the roles. The brief called for original artwork, but I had expected to recognise the game my friends and I used to play.
 
