@@ -78,7 +78,7 @@ In total, it took about **four hours** to go from my first prompt to shipping th
 
 Of the three experiments, this was the one that impressed me the most. Just ten days earlier, I'd written about [how GPT 6.3 Astra drew 13 custom SVG illustrations for Now In Singapore](/writing/modernising-now-in-singapore-gpt-6-3-astra) after I asked for more variety in the site's header. With GPT 6.3 Astra, I was impressed by how well it could illustrate an idea I had in mind. What surprised me about Opus 5.6 was that it came up with the creative direction itself.
 
-Back in May, I was looking for a design skill that could help Claude get past its fairly generic first attempts. This time, Opus 5.6 had picked up on a single word in my introduction and worked out how someone could browse 14 years of my projects. I could tell Opus 5.6 what to tone down once I saw the design. Even if someone had suggested the radio idea to me, I couldn't have designed and animated the whole thing by hand myself.
+Even if I had come up with the radio concept myself, I wouldn't have had the design and animation skills to pull it off.
 
 ## Test 2: How much of 写写 could I strip away?
 
