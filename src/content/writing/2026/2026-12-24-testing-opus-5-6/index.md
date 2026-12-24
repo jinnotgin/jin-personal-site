@@ -154,7 +154,7 @@ It was only when I asked why it had renamed the game that Opus 5.6 brought up co
 
 Opus 5.6 had gone ahead and changed the game without asking me. It simply told me what it had done and carried on.
 
-Ironically, I had to turn to an older model to get the original names back. I asked Opus 5.6 to move all the wording into a single file, then switched to Opus 4.6 to look up the roles in The Resistance and match them to their counterparts in Curfew.
+Funnily enough, I had to turn to an older model to get the original names back. I asked Opus 5.6 to move all the wording into a single file, then switched to Opus 4.6 to look up the roles in The Resistance and match them to their counterparts in Curfew.
 
 I certainly wasn't expecting this much _resistance_ from Opus 5.6. (Sorry, couldn't resist.)
 
@@ -165,7 +165,7 @@ I certainly wasn't expecting this much _resistance_ from Opus 5.6. (Sorry, could
 
 ## I haven't even tried 3D yet
 
-Given what got me interested in Opus 5.6 in the first place, it's quite amusing that I spent all three days working in 2D. I've also been following what others have been trying with Opus 5.6, from building 3D worlds to rewriting a compiler.
+Given what got me interested in Opus 5.6 in the first place, it's quite amusing that I spent all three days working in 2D. I've also been following what others have been trying with Opus 5.6, from building 3D worlds to rewriting an engine.
 
 - **Unreal Engine:** someone is [rebuilding Constantinople as it was around 1150 AD](https://x.com/hsantanna/status/2135470192905920652), with GPT 6.3 Astra directing and Opus 5.6 as the 3D artist.
 - **3D in the browser:** a [jet ski game set along the coast of Antalya, Türkiye](https://claude.ai/artifact/WkNYt3WWWHmYmSW2bU8Y1j). The [creator](https://www.reddit.com/r/ClaudeAI/comments/1yrhel0/opus_56_blew_my_mind_i_built_a_jet_ski_game_with/) even recreated the apartment blocks perched on the cliffs and the waterfall that drops into the sea.
@@ -173,7 +173,7 @@ Given what got me interested in Opus 5.6 in the first place, it's quite amusing 
 
 ## Opus 5.6 is my new standard
 
-Opus 5.6 is now the model I reach for first when I have a fairly open-ended design problem. Anthropic [highlights improvements in vision, spatial awareness and front-end work](https://www.anthropic.com/news/claude-opus-5-6). What sold me was seeing how differently it approached three projects of my own.
+Opus 5.6 is now the model I reach for first when I have a fairly open-ended design problem. Anthropic [highlights improvements in vision, spatial awareness and front-end work](https://www.anthropic.com/news/claude-opus-5-6). What sold me was how often it came up with something I wouldn't have thought to ask for, like the radio dial or the landscape that grows behind Momo.
 
 ### How I use the three frontier models (as of Dec 2026)
 
@@ -183,15 +183,17 @@ Opus 5.6 is now the model I reach for first when I have a fairly open-ended desi
 
 I now run all three through [T3 Code](https://t3.codes), which brings models from different companies into one app. I can switch models in the middle of a conversation, or have one model hand work to another.
 
-I've found it particularly useful to have one model independently review another's work. In one experiment to improve handwriting recognition in 写写, GPT 6.3 Astra picked up on a discrepancy in the sample size that Opus 5.6 had overlooked.
+I've found it particularly useful to have one model independently review another's work. In one experiment to improve handwriting recognition in 写写, GPT 6.3 Astra spotted that Opus 5.6 had got the sample size wrong.
 
-### Which decisions am I happy to delegate?
+## Which decisions am I happy to delegate?
 
 Working with Opus 5.6 sometimes feels like working with a very smart colleague who rarely asks for help. Half the time, I'm thinking, "Wow, I wouldn't have thought of doing that." The other half, I'm thinking, "Wait, who asked you to do that?"
 
 I was delighted that Opus 5.6 took liberties with my website. I was a little less amused when it took the same liberties with Momo's lines, and by the time it renamed The Resistance, I was digging through its reasoning trace.
 
 The irony is that the very thing that impressed me most about Opus 5.6 was also what frustrated me the most. I wanted it to take initiative, exercise judgement and surprise me. I just wanted it to know when to stop and ask.
+
+I think it comes down to whether I already had something in mind. I had no idea what I wanted for my website, so almost anything was a nice surprise. With 写写 and The Resistance, there were things I wanted to keep, and I only realised it once they were gone.
 
 I'm still figuring out how to describe that boundary. Then again, we haven't quite figured that out with human colleagues either. 🤷
 
