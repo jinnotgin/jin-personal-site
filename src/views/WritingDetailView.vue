@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
+import ImageViewer from '@/components/ImageViewer.vue'
 import PageSkeleton from '@/components/PageSkeleton.vue'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import { formatDate } from '@/lib/markdown'
@@ -63,7 +64,9 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 		</header>
 
 		<!-- Rendered from local Markdown via marked -->
-		<div class="prose" v-html="post.html"></div>
+		<ImageViewer>
+			<div class="prose" v-html="post.html"></div>
+		</ImageViewer>
 
 		<footer class="post-foot">
 			<ul class="tags">

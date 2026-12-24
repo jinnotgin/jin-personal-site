@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, useTemplateRef } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
+import ImageViewer from '@/components/ImageViewer.vue'
 import PageSkeleton from '@/components/PageSkeleton.vue'
 import SignalStamp from '@/components/SignalStamp.vue'
 import { useHeaderOver } from '@/composables/useHeaderOver'
@@ -113,38 +114,40 @@ function trackExternalLinkClick(label: string, href: string) {
 		</header>
 
 		<div class="shell shell--reading">
-		<div v-if="project.images?.length" class="project-images">
-			<figure v-for="image in project.images" :key="image.src" class="content-media-frame">
-				<picture v-if="image.responsive">
-					<source
-						v-for="source in image.responsive.sources"
-						:key="source.type"
-						:type="source.type"
-						:srcset="source.srcset"
-					/>
+		<ImageViewer>
+			<div v-if="project.images?.length" class="project-images">
+				<figure v-for="image in project.images" :key="image.src" class="content-media-frame">
+					<picture v-if="image.responsive">
+						<source
+							v-for="source in image.responsive.sources"
+							:key="source.type"
+							:type="source.type"
+							:srcset="source.srcset"
+						/>
+						<img
+							class="content-image"
+							:src="image.responsive.fallback"
+							:alt="image.alt"
+							:width="image.responsive.width"
+							:height="image.responsive.height"
+							loading="lazy"
+							decoding="async"
+							sizes="(min-width: 760px) 720px, 92vw"
+						/>
+					</picture>
 					<img
+						v-else
 						class="content-image"
-						:src="image.responsive.fallback"
+						:src="image.src"
 						:alt="image.alt"
-						:width="image.responsive.width"
-						:height="image.responsive.height"
 						loading="lazy"
 						decoding="async"
-						sizes="(min-width: 760px) 720px, 92vw"
 					/>
-				</picture>
-				<img
-					v-else
-					class="content-image"
-					:src="image.src"
-					:alt="image.alt"
-					loading="lazy"
-					decoding="async"
-				/>
-			</figure>
-		</div>
+				</figure>
+			</div>
 
-		<div class="prose" v-html="project.html"></div>
+			<div class="prose" v-html="project.html"></div>
+		</ImageViewer>
 
 		<div class="meta">
 			<div>
