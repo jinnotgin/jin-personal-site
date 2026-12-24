@@ -94,7 +94,7 @@ The new layout had a lot more breathing room, although I now had trouble finding
 
 I pointed this out and Opus 5.6 had another go at writing Momo's lines. One of the originals was _"No 听写 marks today. Just you, me and some strokes."_ If you grew up in Singapore doing 听写 (Chinese spelling tests) in primary school, you can probably appreciate why I liked that line.
 
-After the first fix, I got _"Calm water today. Good for writing."_
+After the first fix, I got _"Calm water today. Good for writing."_ 🤦
 
 I was a little disappointed. I missed the feeling that Momo had sat through the same spelling tests I had.
 
