@@ -271,18 +271,30 @@ const LESSONS: ((c: Ctx) => void)[][] = [
 	],
 ]
 
-/** One loop of talk: when each phrase starts, how long it lasts, how loud it peaks. */
+/**
+ * One loop of talk: how loud each phrase peaks. Each turn is about four seconds and ends
+ * in its own kind of pause, from a full stop to barely a breath.
+ */
 const PHRASES = [
-	[0, 0.9, 0.35], [0.7, 1, 0.6], [1.6, 1.7, 1], [3.2, 0.8, 0.3], [3.9, 1.3, 0.8], [5.1, 0.9, 0.5],
-] as const
-const TALK = 6
+	// Excited, then a long silence.
+	...[0.15, 0.7, 1, 0.8, 1, 0.45, 0.95, 1, 0.85, 0.9, 0, 0],
+	// Building to a point, then hardly a pause.
+	...[0.3, 0.4, 0.6, 0.4, 0.7, 0.9, 1, 0.6, 0.25],
+	// Chatting, then trailing off.
+	...[0.5, 0.8, 0.35, 0.9, 0.7, 0.8, 0.55, 0.45, 0.1],
+	// Murmuring, then a short stop where the loop turns.
+	...[0.3, 0.45, 0.25, 0.5, 0.42, 0.22, 0.35, 0],
+]
+/** Seconds between phrases. Each lasts twice this, so it fades into the next. */
+const BEAT = 0.5
+const TALK = PHRASES.length * BEAT
 
-/** How loud the speaker is, 0–1: murmurs, a raised voice, and only short pauses. */
+/** How loud the speaker is, 0–1: turns of talk, some hushed and some loud, with uneven pauses between. */
 export function speechLevel(t: number): number {
 	const at = t % TALK
 	return clamp(
-		PHRASES.reduce((sum, [start, length, peak]) => {
-			const k = (at - start) / length
+		PHRASES.reduce((sum, peak, i) => {
+			const k = (at / BEAT - i) / 2
 			return k > 0 && k < 1 ? sum + peak * Math.sin(k * Math.PI) ** 2 : sum
 		}, 0),
 	)
