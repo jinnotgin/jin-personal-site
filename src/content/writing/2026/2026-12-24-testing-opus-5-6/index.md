@@ -138,9 +138,7 @@ Because everyone passes the same phone around, the app has to keep secrets. You 
 <figcaption>Holding to see a role, choosing in secret, and the result. You can <a href="https://theresistance.pages.dev">play it here</a>.</figcaption>
 </figure>
 
-Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
-
-What puzzled me was how closely Opus 5.6 had followed the rulebooks while taking quite a bit of liberty with the game itself. The first playable version was called _Curfew_, with the tagline _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
+Opus 5.6 had even cross-checked team sizes against two published rulebooks, so I was puzzled when I opened the first playable version and saw _Curfew_ on the title screen, with the tagline _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
 
 ![Nine screens from Curfew showing the title, the Lookout role, team selection, voting and mission results](./resistance-curfew-first-playable.png 'The first playable version, which Opus 5.6 called Curfew. The street lamps across the top track the five missions.')
 
