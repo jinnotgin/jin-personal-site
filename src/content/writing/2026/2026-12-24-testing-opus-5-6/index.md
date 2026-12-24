@@ -116,7 +116,9 @@ To be fair, I had explicitly encouraged it to delete things. What I hadn't antic
 
 ## Test 3: Rebuilding a game I wrote in 2013
 
-In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). I used to play The Resistance with my army friends, and the app let us play without the physical cards. I have since lost the code. All I had left of my implementation was a short project page and two pictures.
+In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). The app let my army friends and me play without the physical cards.
+
+Thirteen years later, I'd lost the source code (I hadn't put it on GitHub back then). All I had left was a short project page and two pictures.
 
 **Opus 5.6 had a playable version up and running in 22 minutes.** 😱
 
