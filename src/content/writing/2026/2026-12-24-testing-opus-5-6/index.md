@@ -112,7 +112,7 @@ Here's how it grows as you work your way through 240 words at Primary 1 level:
 
 I found that Opus 5.6 could get a lot more done on its own, which turned out to be a double-edged sword. I suspect some of this comes from reinforcement learning (RL) aimed at getting agents to complete longer tasks independently. I loved being able to leave Opus 5.6 to get on with the work, but I also noticed it was checking in with me less often.
 
-To be fair, I had explicitly encouraged it to delete things. What I hadn't anticipated was how much work it would have done by the time I realised we were heading in the wrong direction. I doubt I would have thought to put “retain Momo's sense of humour” in a spec. I would, however, have spotted the problem fairly quickly had I tried the first iteration earlier.
+To be fair, I had explicitly encouraged it to delete things. What I hadn't anticipated was how much work it would have done by the time I realised we were heading in the wrong direction. I doubt I would have thought to put “retain Momo's sense of humour” in a spec. I'd have preferred Opus 5.6 to check in with me after the first iteration, though I realise that's at odds with wanting agents to work for longer without my input.
 
 ## Test 3: Rebuilding a game I wrote in 2013
 
