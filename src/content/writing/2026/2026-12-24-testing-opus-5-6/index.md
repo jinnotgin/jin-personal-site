@@ -188,4 +188,4 @@ I was delighted that Opus 5.6 took liberties with my website. I was a little les
 
 With earlier models, I spent a fair bit of time figuring out how much context and direction I needed to give them to get a good result. These days, I find myself wondering how a model would know that I'd happily let it redesign my entire website, but would quite like to be consulted before it rewrites a joke.
 
-**P.S.** When you switch to Opus 5.6 (or any newer model), please review your existing steering files, including `AGENTS.md`, `CLAUDE.md` and any `SKILL.md` files you've added. Some instructions may be outdated and hurt performance. [Anthropic flags one example](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/) where an old writing rule makes Opus 5.6's replies harder to read.
+**P.S.** When you switch to Opus 5.6 (or any newer model), please review your existing steering files, including `AGENTS.md`, `CLAUDE.md` and any `SKILL.md` files you've added. Instructions written for older models may be outdated and can hurt performance on newer ones.
