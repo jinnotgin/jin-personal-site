@@ -155,7 +155,7 @@ I ended up having to work around this. I asked Opus 5.6 to move all the wording 
 
 **What I learnt:**
 
-- **Code is becoming increasingly abundant.** In 22 minutes, Opus 5.6 rebuilt an app whose source code I had long since lost. In hindsight, a board game is quite an interesting case of [building without a spec](/writing/building-without-a-spec-xiexie-opus-5-5). I didn't have to write one because, for much of the app, Don Eskridge had already done that for me when he wrote the rulebook.
+- **Code is becoming increasingly abundant.** In 22 minutes, Opus 5.6 rebuilt an app whose source code I had long since lost. In hindsight, a board game is quite an interesting case of [building without a spec](/writing/building-without-a-spec-xiexie-opus-5-5). I didn't have to write one because, for much of the app, the creator of the game had already done that for me when he wrote the rulebook.
 - **Opus 5.6 has its own ideas about what's good for me.** At times, that felt almost arrogant. It had enough context to recognise that the change warranted an explanation, yet it went ahead and built the whole thing before I had a chance to weigh in. I would happily have waited another minute for it to ask.
 
 ## I haven't even tried 3D yet
