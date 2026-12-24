@@ -97,11 +97,11 @@ I pointed this out and Opus 5.6 had another go at writing Momo's lines. One of t
 
 After the first fix, I got _"Calm water today. Good for writing."_
 
-All 97 automated tests were still passing.
+I was a little disappointed. I missed the feeling that Momo had sat through the same spelling tests I had.
 
 ![Momo's lines in the original app, after the first attempt to fix it, and after my input](./momo-lines.png 'What Momo originally said, what was left after the first fix, and what came back after my input.')
 
-It was only when I asked Opus 5.6 to compare the two sets of lines that it picked up on who the original jokes were written for. I built 写写 because, as an adult, I was struggling to write characters I had learnt in primary school. Momo was in on the joke.
+It was only when I asked Opus 5.6 to compare the two sets of lines that it picked up on who the original jokes were written for. I built 写写 because, as an adult, I was struggling to write characters I had learnt in primary school.
 
 We brought the old lines back and kept working on the redesign. One addition I particularly like is how the landscape behind Momo gradually fills out as you learn more characters. You can [try 写写 here](https://xiexie.web.app).
 
