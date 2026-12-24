@@ -159,7 +159,7 @@ I ended up having to work around this. I asked Opus 5.6 to move all the wording 
 
 ## I haven't even tried 3D yet
 
-Given what got me interested in Opus 5.6 in the first place, it's quite amusing that I spent all three days working in 2D. A few things other people have been trying caught my eye.
+Given what got me interested in Opus 5.6 in the first place, it's quite amusing that I spent all three days working in 2D. I've also been following what others have been trying with Opus 5.6, from building 3D worlds to rewriting a compiler.
 
 - **Unreal Engine:** someone is [rebuilding Constantinople as it was around 1150 AD](https://x.com/hsantanna/status/2135470192905920652), with GPT 6.3 Astra directing and Opus 5.6 as the 3D artist. Theo Browne's submarine game [Slopwater](https://games.tslop.org/) has an Opus 5.6 edition with an Unreal version to download.
 - **3D in the browser:** a [short film](https://github.com/RezAIT00/agent-demos/tree/main/prompts/creates-everything) running on a graphics engine that Opus 5.6 wrote from scratch, and [a collection of playable games](https://vibegamer.io/model/claude-opus-5-6-games).
@@ -177,14 +177,14 @@ Opus 5.6 is now the model I reach for first when I have a fairly open-ended desi
 
 I now run all three through [T3 Code](https://t3.codes), which brings models from different companies into one app. I can switch models in the middle of a conversation, or have one model hand work to another. While improving how 写写 checks handwriting, for example, I had GPT 6.3 Astra review an experiment Opus 5.6 had run. It caught an error in the sample size Opus 5.6 had reported.
 
-I sometimes find GPT 6.3 Astra better at seeing how the pieces fit together. Opus 5.6 helped me draft this post, and I switched to GPT 6.3 Astra in the same conversation to review it against my recent writing. It spotted the thread I'd missed. The very thing I loved about Opus 5.6 on my website was what frustrated me in the other two experiments. That observation changed both the title and how I told the story.
-
 ### Which decisions am I happy to delegate?
 
 Working with Opus 5.6 sometimes feels like working with a very smart colleague who rarely asks for help. You go away for a while and come back to a surprisingly complete piece of work. Occasionally, you also find yourself wondering why they made a fairly significant decision without checking with you first.
 
 I was delighted that Opus 5.6 took liberties with my website. I was a little less amused when it took the same liberties with Momo's lines, and by the time it renamed The Resistance, I was digging through its reasoning trace.
 
-With earlier models, I spent a fair bit of time figuring out how much context and direction I needed to give them to get a good result. These days, I find myself wondering how a model would know that I'd happily let it redesign my entire website, but would quite like to be consulted before it rewrites a joke.
+The irony is that the very thing that impressed me most about Opus 5.6 was also what frustrated me the most. I wanted it to take initiative, exercise judgement and surprise me. I just wanted it to know when to stop and ask.
+
+I'm still figuring out how to describe that boundary. Then again, we haven't quite figured that out with human colleagues either. 🤷
 
 **P.S.** When you switch to Opus 5.6 (or any newer model), please [review your existing steering files](https://claude.dev/blog/getting-the-most-out-of-opus-5-6/), including `AGENTS.md`, `CLAUDE.md` and any `SKILL.md` files you've added. Instructions written for older models may be outdated and can hurt performance on newer ones.
