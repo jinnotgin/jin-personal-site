@@ -175,17 +175,19 @@ Given what got me interested in Opus 5.6 in the first place, it's quite amusing 
 
 Opus 5.6 is now the model I reach for first when I have a fairly open-ended design problem. Anthropic [highlights improvements in vision, spatial awareness and front-end work](https://www.anthropic.com/news/claude-opus-5-6). What sold me was seeing how differently it approached three projects of my own.
 
-### How I use the three models today
+### How I use the three frontier models (as of Dec 2026)
 
 - **Opus 5.6** is my pick for creative work, particularly prototyping, redesigning existing products and exploring visual ideas.
-- **GPT 6.3 Astra** is still one of my favourites for day-to-day software engineering, particularly on enterprise products where there is less room for visual experimentation. It is fast, can now [take audio and video as input](https://openai.com/index/introducing-gpt-6-3-astra/), and is often the model I use to orchestrate work across other agents.
+- **GPT 6.3 Astra** is still one of my favourites for day-to-day software engineering, particularly on enterprise products where there is less room for visual experimentation. It is very fast, can now [take audio and video as input](https://openai.com/index/introducing-gpt-6-3-astra/), and is often the model I use to orchestrate work across other agents.
 - **Gemini 4 Neon** has become my workhorse for performance optimisation and other long-running engineering tasks. I also much prefer its writing style, so I often turn to it for documentation and refining UI copy.
 
-I now run all three through [T3 Code](https://t3.codes), which brings models from different companies into one app. I can switch models in the middle of a conversation, or have one model hand work to another. While improving how 写写 checks handwriting, for example, I had GPT 6.3 Astra review an experiment Opus 5.6 had run. It caught an error in the sample size Opus 5.6 had reported.
+I now run all three through [T3 Code](https://t3.codes), which brings models from different companies into one app. I can switch models in the middle of a conversation, or have one model hand work to another.
+
+I've found it particularly useful to have one model independently review another's work. In one experiment to improve handwriting recognition in 写写, GPT 6.3 Astra picked up on a discrepancy in the sample size that Opus 5.6 had overlooked.
 
 ### Which decisions am I happy to delegate?
 
-Working with Opus 5.6 sometimes feels like working with a very smart colleague who rarely asks for help. You go away for a while and come back to a surprisingly complete piece of work. Occasionally, you also find yourself wondering why they made a fairly significant decision without checking with you first.
+Working with Opus 5.6 sometimes feels like working with a very smart colleague who rarely asks for help. Half the time, I'm thinking, "Wow, I wouldn't have thought of doing that." The other half, I'm thinking, "Wait, who asked you to do that?"
 
 I was delighted that Opus 5.6 took liberties with my website. I was a little less amused when it took the same liberties with Momo's lines, and by the time it renamed The Resistance, I was digging through its reasoning trace.
 
