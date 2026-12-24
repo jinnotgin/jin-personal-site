@@ -16,7 +16,7 @@ I had been hearing rumours about Opus 5.6 for weeks before it came out, and most
 </div>
 </figure>
 
-Anthropic finally [launched Claude Opus 5.6](https://www.anthropic.com/news/claude-opus-5-6) (and Sonnet 5.6) on 21 December.
+Anthropic finally [launched Claude Opus 5.6](https://www.anthropic.com/news/claude-opus-5-6) (and Sonnet 5.6) on 21 December 2026.
 
 Earlier this month, I wrote about [modernising Now In Singapore with GPT 6.3 Astra](/writing/modernising-now-in-singapore-gpt-6-3-astra) and [getting Gemini 4 Neon to work on a couple of performance bottlenecks](/writing/performance-hill-climbing-gemini-4-neon). With all the excitement around Opus 5.6, I was particularly curious to see how far it could go with the creative side of building software. If I left the design decisions largely up to it, what would it come up with?
 
