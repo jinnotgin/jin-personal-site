@@ -120,6 +120,8 @@ In 2013, I made a web app for [The Resistance](/projects/the-resistance), a boar
 
 Thirteen years later, I'd lost the source code (I hadn't put it on GitHub back then). All I had left was a short project page and two pictures.
 
+That got me wondering how much of the app Opus 5.6 could recreate from those two pictures. So I pointed it to the old project page and asked it to reimagine the companion app for a group of friends playing together in person.
+
 **Opus 5.6 had a playable version up and running in 22 minutes.** 😱
 
 ![The Resistance web app on an older iPhone in 2013 beside the rebuilt version on a newer iPhone in 2026](./resistance-2013-2026.png "The 2013 app, which used the board game's box art, and the 2026 version with its own.")
@@ -136,7 +138,7 @@ Because everyone passes the same phone around, the app has to keep secrets. You 
 <figcaption>Holding to see a role, choosing in secret, and the result. You can <a href="https://theresistance.pages.dev">play it here</a>.</figcaption>
 </figure>
 
-I wanted a companion app we could use to play The Resistance in person. Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
+Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
 
 What puzzled me was how closely Opus 5.6 had followed the rulebooks while taking quite a bit of liberty with the game itself. The first playable version was called _Curfew_, with the tagline _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
 
