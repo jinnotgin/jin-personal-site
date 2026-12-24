@@ -60,7 +60,7 @@ It even generated 22 animated halftone illustrations in code, one for each of my
 <figcaption>Twelve of the 22 project pictures. Each one is drawn in code.</figcaption>
 </figure>
 
-The same style carried through to the rest of the site, while all 16 posts stayed as they were.
+The same style carried through to the rest of the site, while my existing posts stayed as they were.
 
 ![The projects page, a wall of brightly coloured tiles with a dotted picture for each project](./site-projects-page.png 'The projects page. Each picture moves when you point at it.')
 
