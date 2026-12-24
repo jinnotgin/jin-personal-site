@@ -37,6 +37,8 @@ Most updates start as content, not component changes.
 
 Folder names keep the archive tidy, while public URLs come from each file's frontmatter `slug`. Place supporting images beside the relevant `index.md` and reference them with relative paths (`./cover.jpg`, `./screenshot.png`).
 
+A `scratchpad/` folder inside any writing folder holds private research and drafts. Git and the build both ignore it.
+
 ### Adding a New Project
 
 A new project needs two extra pieces beyond its Markdown file (unit tests fail until both exist):

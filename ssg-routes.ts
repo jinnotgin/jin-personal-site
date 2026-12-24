@@ -5,7 +5,7 @@ function markdownFiles(dir: string): string[] {
 	return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
 		const path = `${dir}/${entry.name}`
 
-		if (entry.isDirectory()) return markdownFiles(path)
+		if (entry.isDirectory()) return entry.name === 'scratchpad' ? [] : markdownFiles(path)
 		if (entry.isFile() && entry.name.endsWith('.md')) return [path]
 		return []
 	})

@@ -24,6 +24,7 @@ async function walk(dir) {
 	for (const entry of entries) {
 		const fullPath = path.join(dir, entry.name)
 		if (entry.isDirectory()) {
+			if (entry.name === 'scratchpad') continue
 			files.push(...(await walk(fullPath)))
 		} else if (entry.isFile() && sourcePattern.test(entry.name)) {
 			files.push(fullPath)

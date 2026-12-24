@@ -21,6 +21,7 @@ async function walk(dir, matches) {
 	for (const entry of entries) {
 		const fullPath = path.join(dir, entry.name)
 		if (entry.isDirectory()) {
+			if (entry.name === 'scratchpad') continue
 			files.push(...(await walk(fullPath, matches)))
 		} else if (entry.isFile() && matches(entry.name)) {
 			files.push(fullPath)
@@ -113,10 +114,11 @@ const MEDIA_GLOB_EXT = '{avif,webp}'
 
 function renderWritingPostSource(source, { contentDir }) {
 	const sourceGlob = `../../../src/content/writing/${contentDir}/**/*.${SOURCE_GLOB_EXT}`
+	const scratchpadGlob = `!../../../src/content/writing/${contentDir}/**/scratchpad/**`
 	const mediaGlob = `../../media/content/writing/${contentDir}/**/*.${MEDIA_GLOB_EXT}`
 	return `import type { WritingPostSource } from '@/data/types'
 
-const sourceAssets = import.meta.glob('${sourceGlob}', {
+const sourceAssets = import.meta.glob(['${sourceGlob}', '${scratchpadGlob}'], {
 	eager: true,
 	query: '?url',
 	import: 'default',

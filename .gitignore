@@ -40,6 +40,9 @@ __screenshots__/
 .vite-ssg-temp/
 .generated/
 
+# Private research and notes beside a post
+src/content/writing/**/scratchpad/
+
 test-results/
 playwright-report/
 
