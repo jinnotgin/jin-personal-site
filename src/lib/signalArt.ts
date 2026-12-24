@@ -208,17 +208,6 @@ function loadPortrait() {
 
 /** What pops out of the Student Learning Space book: three pieces a page, centred on 0,0. */
 const LESSONS: ((c: Ctx) => void)[][] = [
-	// Something to watch, among the building blocks of a lesson.
-	[
-		(c) => box(c, -11.5, -11.5, 23, 23, 2, 1),
-		(c) => {
-			c.fillStyle = grey(1)
-			c.beginPath()
-			c.moveTo(-11, -17); c.lineTo(15, 0); c.lineTo(-11, 17)
-			c.fill()
-		},
-		(c) => disc(c, 0, 0, 12.5, 1),
-	],
 	// Science: a planet, a flask, a leaf.
 	[
 		(c) => {
@@ -248,6 +237,17 @@ const LESSONS: ((c: Ctx) => void)[][] = [
 			c.fill()
 			line(c, [[-13, 14], [4, -5]], 2.8, 0)
 		},
+	],
+	// Something to watch, among the building blocks of a lesson.
+	[
+		(c) => box(c, -11.5, -11.5, 23, 23, 2, 1),
+		(c) => {
+			c.fillStyle = grey(1)
+			c.beginPath()
+			c.moveTo(-11, -17); c.lineTo(15, 0); c.lineTo(-11, 17)
+			c.fill()
+		},
+		(c) => disc(c, 0, 0, 12.5, 1),
 	],
 	// Words and sums.
 	[
@@ -758,7 +758,8 @@ const arts: Record<string, Art> = {
 		line(c, [[3, 3], [97, 97]], 0.9, 0.18)
 		line(c, [[97, 3], [3, 97]], 0.9, 0.18)
 		c.setLineDash([])
-		const at = (t * 1.35 + 1.2) % 8.5
+		// Set so the last stroke has just landed at STILL_TIME.
+		const at = (t * 1.35 + 1.8) % 8.5
 		XIE.forEach((stroke, i) => pen(c, stroke, ease(at - i), 7.6, 1))
 	},
 
