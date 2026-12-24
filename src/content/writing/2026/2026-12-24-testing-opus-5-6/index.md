@@ -137,21 +137,25 @@ Because everyone passes the same phone around, the app has to keep secrets. You 
 
 I wanted a companion app we could use to play The Resistance in person. Opus 5.6 did its own research, even cross-checking team sizes against two published rulebooks. Later, it looked up three expansion packs and built those too.
 
-Given how closely Opus 5.6 had followed the rules, I was quite puzzled when I opened the first playable version. The title screen read _Curfew_, with the tagline _"After dark, trust no one at the table."_ I had asked for a companion app for The Resistance and here I was, dealing out roles like the Lookout and the Hunter.
+What puzzled me was how closely Opus 5.6 had followed the rulebooks while taking quite a bit of liberty with the game itself. The first playable version was called _Curfew_, with the tagline _"After dark, trust no one at the table."_ I was dealing out roles like the Lookout and the Hunter.
 
 ![Nine screens from Curfew showing the title, the Lookout role, team selection, voting and mission results](./resistance-curfew-first-playable.png 'The first playable version, which Opus 5.6 called Curfew. The street lamps across the top track the five missions.')
 
-The brief called for original artwork, but I hadn't expected Opus 5.6 to rename the game and its characters too. Opus 5.6 mentioned that it had built "an original game" without explaining why. I asked about the change and went digging through its reasoning trace. This was what it had decided within seconds of reading the brief.
+I had asked Opus 5.6 to reimagine the companion app. I hadn't asked it to reimagine The Resistance itself.
+
+By the time it showed me the first mock-ups, Opus 5.6 had already decided to give the game a new name and change the roles. It mentioned this in passing, as though we'd agreed on it. It hadn't asked me whether I wanted that change, and it gave no reason for departing from the brief. I had to ask why it couldn't just build The Resistance as I'd requested.
+
+Only then did Opus 5.6 explain its concerns about copyright. What I found when I dug through its reasoning trace was that it had made the call within seconds of reading the brief.
 
 > I'll build an original game with its own name and look, since the game rules themselves can't be copyrighted. I'll state that up front and give it its own characters and role names instead of Avalon's or The Resistance's terms.
 
-I could understand why it was concerned about copyright. What struck me was the bit about stating that up front. When I questioned it, Opus 5.6 acknowledged, "That was my call, and I should have explained it more clearly."
+The bit that caught my eye was _"I'll state that up front."_ I could understand the concern. But there’s quite a difference between asking me how I’d like to handle it and showing me three mock-ups where the decision has already been made. As it put it when I questioned it, "That was my call, and I should have explained it more clearly."
 
 So I asked Opus 5.6 to keep all the wording in one separate file, then switched to the older Opus 4.6 to put the familiar names back. The game itself is the work of Don Eskridge and Indie Boards & Cards, so if you enjoy it, buy the real thing.
 
 **What I learnt:**
 
-- **Code is becoming increasingly abundant.** It took Opus 22 minutes to rebuild an app whose source code I had long since lost. In hindsight, a board game is quite an interesting case of [building without a spec](/writing/building-without-a-spec-xiexie-opus-5-5). I didn't have to write one because, for much of the app, Don Eskridge had already done that for me when he wrote the rulebook.
+- **Code is becoming increasingly abundant.** In 22 minutes, Opus 5.6 rebuilt an app whose source code I had long since lost. In hindsight, a board game is quite an interesting case of [building without a spec](/writing/building-without-a-spec-xiexie-opus-5-5). I didn't have to write one because, for much of the app, Don Eskridge had already done that for me when he wrote the rulebook.
 - **Opus 5.6 has its own ideas about what's good for me.** At times, that felt almost arrogant. It had enough context to recognise that the change warranted an explanation, yet it went ahead and built the whole thing before I had a chance to weigh in. I would happily have waited another minute for it to ask.
 
 ## I haven't even tried 3D yet
