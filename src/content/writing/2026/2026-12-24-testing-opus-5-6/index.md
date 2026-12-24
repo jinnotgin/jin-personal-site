@@ -117,7 +117,7 @@ To be fair, I had explicitly encouraged it to delete things. What I hadn't antic
 
 ## Test 3: Rebuilding a game I wrote in 2013
 
-In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game about finding the spies among your friends. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). I used to play the game with my army friends, and the app meant we didn't need the cards. I have since lost the code. All I had left of my implementation was a short project page and two pictures.
+In 2013, I made a web app for [The Resistance](/projects/the-resistance), a board game designed by Don Eskridge where you try to figure out which of your friends are spies. I built it with [jQuery Mobile](https://jquerymobile.com/) (remember the good old days of jQuery?). I used to play the game with my army friends, and the app meant we didn't need the cards. I have since lost the code. All I had left of my implementation was a short project page and two pictures.
 
 **Opus 5.6 had a playable version up and running in 22 minutes.** 😱
 
@@ -151,9 +151,7 @@ Only then did Opus 5.6 explain its concerns about copyright. What I found when I
 
 Opus 5.6 had gone ahead and changed the game without asking me. It simply told me what it had done and carried on.
 
-I ended up having to use a workaround to get the original names back. I asked Opus 5.6 to move all the wording into a single file, then switched to the older Opus 4.6 to put the game and role names back the way I remembered them.
-
-The game itself is the work of Don Eskridge and Indie Boards & Cards, so if you enjoy it, buy the real thing.
+I ended up having to work around this. I asked Opus 5.6 to move all the wording into a single file, then switched to the older Opus 4.6. Opus 4.6 looked up the roles in The Resistance and matched them to their counterparts in Curfew. The Lookout became the Commander, and the Hunter became the Assassin.
 
 **What I learnt:**
 
