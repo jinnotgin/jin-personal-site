@@ -66,6 +66,7 @@ The site takes Jin's own line literally: *I track early signals, then build to u
 - `src/lib/signalArt.ts` — One small moving drawing per project, showing what it does. **Every new project needs a tone and a drawing**; unit tests fail without both.
 - `src/lib/homeArt.ts` — The kite at "Now", laid out against the page rather than in a square.
 - `src/lib/halftone.ts` — The WebGL shader that turns drawings into halftone dots and mixes in static.
+- `src/components/SignalPortrait.vue`, `src/lib/signalPortrait.ts`, `src/lib/revealLoop.ts` — Jin's portrait on Journey: the picture, the dots that grow into the photo, and when they do.
 - `src/lib/stampRenderer.ts` — Shared single WebGL context for small stamps across the site.
 - `src/components/SignalReceiver.vue` & `SignalStamp.vue` — The homepage dial and reusable stamp component.
 - `src/lib/chrome.ts`, `src/lib/pageSwap.ts`, `src/composables/useHeaderOver.ts` — Keep the header in step with the active surface, easing to paper on scroll and holding colours across route swaps until the incoming page is ready.
@@ -184,6 +185,7 @@ The homepage's closing list (`ThreadTrails.vue`) shows every project under its t
 
 `/journey` lists career roles newest-first from 2011, closing on ongoing personal projects ("All along").
 
+- A small square portrait sits above the headline (168px, or 128px on phones). It rests as a halftone; every five seconds or so, part of the colour photo grows out of the dots from a random spot and fades again. Pressing and holding spreads the whole photo from the finger; letting go shrinks it back, and the glimpses carry on. It never turns into the full photo by itself. The loop stops off screen and with reduced motion, and without WebGL the photo shows by itself.
 - A scale of the years stays pinned beneath the header, with a moss bar highlighting the role currently in view.
 - Clicking any year jumps smoothly to its role; years without a job route to the nearest role (`src/lib/timeline.ts`).
 - Personal projects alongside jobs have their own `∞` button at the right end of the scale.

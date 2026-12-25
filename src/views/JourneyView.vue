@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+import SignalPortrait from '@/components/SignalPortrait.vue'
 import SignalStamp from '@/components/SignalStamp.vue'
 import { journey } from '@/data/journey'
 import { threadById } from '@/data/threads'
@@ -75,6 +76,7 @@ onBeforeUnmount(() => {
 <template>
 	<div class="journey">
 		<header class="page-head">
+			<SignalPortrait class="me" />
 			<h1>My journey so far.</h1>
 			<p class="lede">
 				I started by building small tools around problems I could see in front of me. Over time, the
@@ -190,6 +192,9 @@ onBeforeUnmount(() => {
 }
 .page-head {
 	margin: 0 var(--gutter) 2.5rem;
+}
+.me {
+	margin-bottom: 1.4rem;
 }
 .scale {
 	position: sticky;
