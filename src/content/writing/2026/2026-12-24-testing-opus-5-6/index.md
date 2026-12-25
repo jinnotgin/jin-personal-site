@@ -70,11 +70,11 @@ Opus 5.6 extended the same visual language across the rest of the site, leaving 
 
 If anything, the first iteration was a little too visually loud. Most of my subsequent prompts were about toning things down.
 
-- The portrait had a glowing moon behind it. I removed it.
-- The introduction was cramped, and some of the text wasn't needed.
+- On a phone, the controls for the radio took up two rows. I dropped the sound button and the left and right arrows. You could already swipe between projects.
+- Whenever I went from one page to another, the header changed colour while the rest of the page was still fading out. I got rid of the fade altogether.
 - The timeline of my career had too many lines and too much text on a phone. You also had to drag it, so I changed it to clicking a year.
 
-In total, it took about **four hours** to go from my first prompt to shipping the redesigned website. 😳
+In total, it took about **4 hours** to go from my first prompt to shipping the redesigned website. 😳
 
 **What I learnt about creative direction**
 
@@ -112,9 +112,9 @@ Here's how it grows as you work your way through 240 words at Primary 1 level:
 
 **What I learnt about letting Opus 5.6 work for longer**
 
-I found that Opus 5.6 could get a lot more done on its own, which turned out to be a double-edged sword. I suspect some of this comes from reinforcement learning (RL) aimed at getting agents to complete longer tasks independently. I liked being able to leave Opus 5.6 to get on with the work, but I also noticed it was checking in with me less often.
+To be fair, I had explicitly encouraged Opus 5.6 to delete things. I doubt I would have thought to include “retain Momo's sense of humour” in a spec either.
 
-To be fair, I had explicitly encouraged it to delete things. What I hadn't anticipated was how much work it would have done by the time I realised we were heading in the wrong direction. I doubt I would have thought to put “retain Momo's sense of humour” in a spec. I'd have preferred Opus 5.6 to check in with me after the first iteration, though I realise that's at odds with wanting agents to work for longer without my input.
+What caught me off guard was how much work it had already done by the time I realised we were heading in the wrong direction. A quick check-in after the first iteration would have saved me some trouble.
 
 ## Test 3: Rebuilding a game I wrote in 2013
 
