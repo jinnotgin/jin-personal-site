@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
@@ -9,7 +9,7 @@ import PageSkeleton from '@/components/PageSkeleton.vue'
 import SignalStamp from '@/components/SignalStamp.vue'
 import { useHeaderOver } from '@/composables/useHeaderOver'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
-import { listProjects } from '@/lib/projectsIndex'
+import { listProjects, projectBySlug } from '@/lib/projectsIndex'
 import { getProject, readProjectCache } from '@/lib/projects'
 import { appBySlug } from '@/data/apps'
 import { threadById } from '@/data/threads'
@@ -18,10 +18,15 @@ import { chromeOverride } from '@/lib/chrome'
 import { stations } from '@/lib/tuner'
 import { projectSeo, projectsIndexSeo } from '@/lib/seo'
 import { trackAppOpened } from '@/lib/trackApp'
+import NotFoundView from '@/views/NotFoundView.vue'
 
 const route = useRoute()
 const projectSlug = computed(() => String(route.params.slug))
 const { data: project, isLoading, hasFailed, load } = useCachedAsyncResource(projectSlug, readProjectCache, getProject)
+
+/** Names come with the site, so a project that did not load can still say which it is. */
+const known = computed(() => projectBySlug(projectSlug.value))
+const trying = ref(false)
 
 useHead(computed(() => (project.value ? projectSeo(project.value) : projectsIndexSeo())))
 const thread = computed(() => (project.value ? threadById(project.value.threads[0]!) : undefined))
@@ -69,7 +74,23 @@ function trackExternalLinkClick(label: string, href: string) {
 </script>
 
 <template>
-	<PageSkeleton v-if="isLoading" />
+	<header
+		v-if="hasFailed && known"
+		ref="head"
+		class="head"
+		:style="{ '--bg': tone.bg, '--ink': tone.ink }"
+	>
+		<div class="head-words">
+			<h1 class="display" :class="{ 'is-long': known.name.length > 18 }">{{ known.name }}</h1>
+			<p class="intent">This project didn’t load.</p>
+			<LoadFailed v-model:trying="trying" :busy="isLoading" @retry="load()" />
+		</div>
+		<div class="head-picture">
+			<SignalStamp :art="known.slug" :dots="66" :signal="trying ? 0.12 : 0.5" fade live />
+		</div>
+	</header>
+
+	<PageSkeleton v-else-if="isLoading" />
 
 	<div v-else-if="project" :style="{ '--bg': tone.bg, '--ink': tone.ink }">
 		<header ref="head" class="head">
@@ -210,15 +231,7 @@ function trackExternalLinkClick(label: string, href: string) {
 		</nav>
 	</div>
 
-	<LoadFailed v-else-if="hasFailed" class="shell shell--reading" what="this project" @retry="load()" />
-
-	<div class="shell shell--reading" v-else>
-		<h1>Project not found</h1>
-		<p class="lede">
-			That project isn’t here.
-			<RouterLink to="/projects" class="link">Back to projects</RouterLink>.
-		</p>
-	</div>
+	<NotFoundView v-else />
 </template>
 
 <style scoped>

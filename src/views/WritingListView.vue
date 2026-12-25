@@ -128,7 +128,11 @@ watch([safePage, currentPage], ([safe, current]) => {
 		</div>
 
 		<Transition name="writing-list" mode="out-in">
-			<ul v-if="isLoading" key="skeleton" class="posts" aria-hidden="true">
+			<div v-if="hasFailed" key="failed" class="failed">
+				<h2 class="display">These posts didn’t load.</h2>
+				<LoadFailed :busy="isLoading" @retry="load()" />
+			</div>
+			<ul v-else-if="isLoading" key="skeleton" class="posts" aria-hidden="true">
 				<li v-for="n in pageSize" :key="n" class="sk-post">
 					<div class="sk-post-inner">
 						<div class="sk-bar sk-meta-bar" />
@@ -140,7 +144,6 @@ watch([safePage, currentPage], ([safe, current]) => {
 					</div>
 				</li>
 			</ul>
-			<LoadFailed v-else-if="hasFailed" key="failed" what="these posts" @retry="load()" />
 			<ul v-else :key="listTransitionKey" class="posts">
 				<li v-for="p in visiblePosts" :key="p.slug">
 					<RouterLink :to="`/writing/${p.slug}`" class="post">
@@ -184,6 +187,13 @@ watch([safePage, currentPage], ([safe, current]) => {
 </template>
 
 <style scoped>
+.failed {
+	padding: 2rem 0 3rem;
+}
+.failed h2 {
+	margin: 0 0 1rem;
+	font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.6rem);
+}
 .writing {
 	padding: clamp(2rem, 4vw, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) 0;
 }

@@ -10,15 +10,19 @@ const props = withDefaults(
 		tone?: Tone
 		/** Move while on screen. Otherwise a still. */
 		live?: boolean
+		/** How clear the picture is, 0 to 1. A live picture eases to a new value. */
 		signal?: number
+		/** Static thins out towards the words beside the picture. */
+		fade?: boolean
 		dots?: number
 		scale?: number
 	}>(),
-	{ live: false, signal: 1, dots: 46, scale: 0.9, tone: undefined },
+	{ live: false, signal: 1, fade: false, dots: 46, scale: 0.9, tone: undefined },
 )
 
 const canvas = ref<HTMLCanvasElement | null>(null)
 let time = STILL_TIME
+let clarity = props.signal
 let last = 0
 let raf = 0
 let onScreen = false
@@ -32,16 +36,19 @@ function draw() {
 		art: props.art,
 		tone: props.tone ?? toneFor(props.art),
 		time,
-		signal: props.signal,
+		signal: clarity,
 		dots: props.dots,
 		scale: props.scale,
+		fade: props.fade,
 	})
 }
 
 function tick(now: number) {
 	raf = 0
 	if (!props.live || !onScreen) return
-	time += Math.min(0.05, (now - last) / 1000)
+	const dt = Math.min(0.05, (now - last) / 1000)
+	time += dt
+	clarity += (props.signal - clarity) * (1 - Math.exp(-3 * dt))
 	last = now
 	draw()
 	raf = requestAnimationFrame(tick)
@@ -55,6 +62,7 @@ function wake() {
 
 onMounted(() => {
 	still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+	if (still) clarity = props.signal
 	seen = new IntersectionObserver(
 		([entry]) => {
 			onScreen = entry!.isIntersecting
@@ -69,7 +77,10 @@ onMounted(() => {
 })
 
 watch(() => props.live, wake)
-watch(() => [props.art, props.signal, props.tone], draw)
+watch(() => [props.art, props.signal, props.tone], () => {
+	if (still || !props.live) clarity = props.signal
+	draw()
+})
 
 onBeforeUnmount(() => {
 	cancelAnimationFrame(raf)

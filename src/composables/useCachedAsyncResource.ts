@@ -12,13 +12,14 @@ export function useCachedAsyncResource<T>(
 	const initial = readCache(readKey())
 	const data = shallowRef<T | undefined>(initial.hit ? initial.value : undefined)
 	const isLoading = ref(!initial.hit)
+	/** Stays true during another try, so the page can keep its place. */
 	const hasFailed = ref(false)
 
 	async function loadKey(key = readKey()) {
-		hasFailed.value = false
 		const cached = readCache(key)
 		if (cached.hit) {
 			data.value = cached.value
+			hasFailed.value = false
 			isLoading.value = false
 			return cached.value
 		}
@@ -27,6 +28,7 @@ export function useCachedAsyncResource<T>(
 		try {
 			const loaded = await load(key)
 			data.value = loaded
+			hasFailed.value = false
 			isLoading.value = false
 			return loaded
 		} catch (error) {
@@ -49,6 +51,7 @@ export function useCachedAsyncResource<T>(
 	})
 
 	watch(keySource, (key) => {
+		hasFailed.value = false
 		void loadKey(key)
 	})
 

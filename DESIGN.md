@@ -191,6 +191,13 @@ The homepage's closing list (`ThreadTrails.vue`) shows every project under its t
 - Personal projects alongside jobs have their own `∞` button at the right end of the scale.
 - On phones (`≤ 760px`), the pinned timeline slims down so the header and timeline read as one compact bar while keeping 44px tap targets.
 
+### Lost Pages
+
+- **404 (`NotFoundView.vue`, `src/lib/lostKite.ts`):** The homepage's kite after its string has snapped. It drifts well away and keeps bobbing, while the flyer is left holding the end. There is no static, and one button leads home. The flyer stands where the footer's dots begin; on phones, on the headline. Unknown post and project addresses show the same page.
+- **A project that didn't load:** Its own title block, colours and name, with its picture caught in a weak signal. Trying again drops it into static, and a successful load clears it.
+- **A post or list that didn't load:** Words and a button on paper. Nothing moves.
+- `LoadFailed.vue` holds the message and button for all of these. It tries again by itself when the connection returns.
+
 ### Shelf
 
 `/shelf` renders books, people, and ideas as a row of coloured vertical spines that expand horizontally to reveal Jin's italic serif note and link. On narrow screens (`≤ 900px`), the spines stack horizontally and open downward.

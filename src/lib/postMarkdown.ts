@@ -38,8 +38,9 @@ export function getCachedPost(slug: string): Post | undefined {
 	return postCache.get(slug)
 }
 
+/** An address with no file behind it is already known to be empty. */
 export function readPostCache(slug: string) {
-	return postCache.has(slug)
+	return postCache.has(slug) || !postSources[`../../.generated/writing/posts/${slug}.ts`]
 		? ({ hit: true, value: postCache.get(slug) } as const)
 		: ({ hit: false } as const)
 }

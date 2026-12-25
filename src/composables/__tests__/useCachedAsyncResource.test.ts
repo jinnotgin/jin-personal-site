@@ -42,7 +42,10 @@ it('reports a failure that a reload cannot fix, and can try again', async () => 
 	expect(isLoading.value).toBe(false)
 	expect(hasFailed.value).toBe(true)
 
-	await retry()
+	const retried = retry()
+	expect(isLoading.value).toBe(true)
+	expect(hasFailed.value).toBe(true)
+	await retried
 	expect(hasFailed.value).toBe(false)
 	expect(data.value).toBe('text')
 })

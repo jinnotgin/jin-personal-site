@@ -63,8 +63,9 @@ export function getCachedProject(slug: string): Project | undefined {
 	return projectCache.get(slug)
 }
 
+/** An address with no file behind it is already known to be empty. */
 export function readProjectCache(slug: string) {
-	return projectCache.has(slug)
+	return projectCache.has(slug) || !projectSources[`../../.generated/projects/${slug}.ts`]
 		? ({ hit: true, value: projectCache.get(slug) } as const)
 		: ({ hit: false } as const)
 }

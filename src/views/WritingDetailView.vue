@@ -9,6 +9,7 @@ import PageSkeleton from '@/components/PageSkeleton.vue'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import { formatDate } from '@/lib/markdown'
 import { getPost, readPostCache } from '@/lib/postMarkdown'
+import NotFoundView from '@/views/NotFoundView.vue'
 import { postSeo, writingIndexSeo } from '@/lib/seo'
 
 const route = useRoute()
@@ -47,7 +48,13 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 </script>
 
 <template>
-	<PageSkeleton v-if="isLoading" />
+	<div v-if="hasFailed" class="shell shell--reading">
+		<RouterLink to="/writing" class="back">← Writing</RouterLink>
+		<h1 class="display failed">This post didn’t load.</h1>
+		<LoadFailed :busy="isLoading" @retry="load()" />
+	</div>
+
+	<PageSkeleton v-else-if="isLoading" />
 
 	<article class="shell shell--reading post" v-else-if="post">
 		<RouterLink to="/writing" class="back">← Writing</RouterLink>
@@ -97,18 +104,14 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 		</footer>
 	</article>
 
-	<LoadFailed v-else-if="hasFailed" class="shell shell--reading" what="this post" @retry="load()" />
-
-	<div class="shell shell--reading" v-else>
-		<h1>Post not found</h1>
-		<p class="lede">
-			That post isn’t here.
-			<RouterLink to="/writing" class="link">Back to writing</RouterLink>.
-		</p>
-	</div>
+	<NotFoundView v-else />
 </template>
 
 <style scoped>
+.failed {
+	margin: 1.5rem 0 1.2rem;
+	font-size: clamp(2.6rem, 1.6rem + 4vw, 4.6rem);
+}
 .back {
 	display: inline-block;
 	font-size: var(--text-sm);

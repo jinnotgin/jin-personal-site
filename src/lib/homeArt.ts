@@ -3,8 +3,8 @@
  * something that shows it to you. Unlike the project pictures it is laid out against the
  * page, so the flyer can stand by the dial or on the greeting. White on black, as in signalArt.
  */
-type Ctx = CanvasRenderingContext2D
-type Point = [number, number]
+export type Ctx = CanvasRenderingContext2D
+export type Point = [number, number]
 
 const TAU = Math.PI * 2
 /** Below this width the picture sits above the words instead of beside them. */
@@ -22,7 +22,7 @@ export interface HomeScene {
 	pull: number
 }
 
-interface Arrangement {
+export interface Arrangement {
 	/** `size` is from the cross to a side corner; `turn` is in radians. */
 	kite: { x: number; y: number; size: number; turn: number }
 	/** `x` and `y` are the feet, `size` the height. Facing 1 is right, -1 left. */
@@ -59,7 +59,7 @@ export function arrangeHome({ width, height, words, now, pull }: HomeScene): Arr
 const TAPER = 1.75
 
 /** Returns the foot of the kite, where the string is tied. */
-function drawKite(c: Ctx, { x, y, size, turn }: Arrangement['kite']): Point {
+export function drawKite(c: Ctx, { x, y, size, turn }: Arrangement['kite']): Point {
 	c.save()
 	c.translate(x, y)
 	c.rotate(turn)
@@ -83,7 +83,7 @@ const TALL = 19
 const HAND: Point = [4.4, -14.4]
 
 /** Returns the raised hand, which holds the string. */
-function drawFlyer(c: Ctx, { x, y, size, facing, lean }: Arrangement['flyer']): Point {
+export function drawFlyer(c: Ctx, { x, y, size, facing, lean }: Arrangement['flyer']): Point {
 	const unit = size / TALL
 	const tilt = lean * facing
 	c.save()
@@ -116,14 +116,20 @@ function drawFlyer(c: Ctx, { x, y, size, facing, lean }: Arrangement['flyer']): 
 	]
 }
 
-/** Paints the scene over the whole canvas, whatever its resolution. */
-export function paintHome(canvas: HTMLCanvasElement, scene: HomeScene) {
-	const { width, height, words } = scene
+/** Clears the canvas and sets it up to be drawn on in page pixels, whatever its resolution. */
+export function openSheet(canvas: HTMLCanvasElement, width: number, height: number): Ctx {
 	const c = canvas.getContext('2d')!
 	c.setTransform(1, 0, 0, 1, 0, 0)
 	c.fillStyle = '#000'
 	c.fillRect(0, 0, canvas.width, canvas.height)
 	c.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
+	return c
+}
+
+/** Paints the scene over the whole canvas. */
+export function paintHome(canvas: HTMLCanvasElement, scene: HomeScene) {
+	const { width, height, words } = scene
+	const c = openSheet(canvas, width, height)
 
 	const { kite, flyer } = arrangeHome(scene)
 	const [kx, ky] = drawKite(c, kite)
