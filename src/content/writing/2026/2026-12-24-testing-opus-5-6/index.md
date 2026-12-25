@@ -90,7 +90,7 @@ Even if I had come up with the radio concept myself, I wouldn't have had the des
 
 I was so focused on decluttering the home screen that I hadn't given much thought to what I wanted to keep. (What could possibly go wrong?)
 
-![Three versions of the 写写 home screen: the busy original, a sparse grey landscape, and the current colourful one](./xiexie-three-versions.png '写写 originally, after the redesign, and after my input.')
+![The original 写写 home screen with its level buttons and Momo’s 听写 joke beside the simpler landscape in the Opus 5.6 redesign](./xiexie-original-redesign.png 'The original 写写 home screen and the first redesign by Opus 5.6.')
 
 The new layout had a lot more breathing room, although I now had trouble finding my level and where to sign in. But what bothered me most was that Momo no longer sounded like Momo.
 
@@ -100,9 +100,9 @@ After the first fix, I got _"Calm water today. Good for writing."_ 🤦
 
 I was a little disappointed. I missed the feeling that Momo had sat through the same spelling tests I had.
 
-![Momo's lines in the original app, after the first attempt to fix it, and after my input](./momo-lines.png 'What Momo originally said, what was left after the first fix, and what came back after my input.')
-
 It was only after I asked Opus 5.6 to compare the two versions that it recognised what had been lost in the redesign. The original jokes resonated with people like me, adults trying to remember how to write Chinese characters we had long forgotten since primary school. So I made the call to bring them back.
+
+![The Opus 5.6 redesign beside the revised 写写 home screen with Momo’s 听写 joke, a level selector and a visible sign-in button](./xiexie-redesign-feedback.png 'The first redesign and the version after my feedback.')
 
 The redesign did come with a lovely little addition, though. In the [new 写写](https://xiexie.web.app), the landscape behind Momo gradually comes to life as you practise.
 
