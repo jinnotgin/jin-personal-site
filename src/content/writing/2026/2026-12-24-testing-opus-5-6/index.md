@@ -1,6 +1,6 @@
 ---
-slug: how-much-should-i-let-opus-5-6-decide-for-me
-title: How much should I let Opus 5.6 decide for me?
+slug: the-joys-and-frustrations-of-giving-opus-5-6-creative-freedom
+title: The joys and frustrations of giving Opus 5.6 creative freedom
 date: 2026-12-24
 excerpt: I gave Opus 5.6 a free hand with my website, my Chinese handwriting game and a board game app I built in 2013. Some of my favourite ideas and my biggest frustrations came from decisions it made on its own.
 tags: [ai, agentic-coding, product, design, learning, homegrown]
