@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { nav } from '@/data/site'
 import { HOME_TONE } from '@/data/tones'
 import { chromeOverride, headerTone } from '@/lib/chrome'
@@ -9,29 +9,9 @@ import { whenPageShown } from '@/lib/pageSwap'
 import { isUnder, quickNav } from '@/lib/siteNav'
 
 const route = useRoute()
-const router = useRouter()
-const prefetchedRoutes = new Set<string>()
-type RouteComponentLoader = () => Promise<unknown>
 
 const isActive = (to: string) => isUnder(route.path, to)
 const quick = computed(() => quickNav(route.path))
-
-const prefetchRoute = (to: RouteLocationRaw) => {
-	const resolved = router.resolve(to)
-	if (prefetchedRoutes.has(resolved.fullPath)) return
-
-	prefetchedRoutes.add(resolved.fullPath)
-
-	for (const record of resolved.matched) {
-		const components = record.components ?? {}
-
-		for (const component of Object.values(components)) {
-			if (typeof component === 'function') {
-				void (component as RouteComponentLoader)()
-			}
-		}
-	}
-}
 
 const tone = computed(() => headerTone(route))
 
@@ -80,8 +60,6 @@ onBeforeUnmount(() => wide?.removeEventListener('change', closeMenu))
 				to="/"
 				class="wordmark"
 				aria-label="Jin, home"
-				@pointerenter="prefetchRoute('/')"
-				@focus="prefetchRoute('/')"
 				@click.exact="callHome"
 			>
 				Jin
@@ -95,8 +73,6 @@ onBeforeUnmount(() => wide?.removeEventListener('change', closeMenu))
 					class="nav-link"
 					:class="{ 'nav-link--active': isActive(item.to) }"
 					:aria-current="isActive(item.to) ? 'page' : undefined"
-					@pointerenter="prefetchRoute(item.to)"
-					@focus="prefetchRoute(item.to)"
 				>
 					{{ item.label }}
 				</RouterLink>
