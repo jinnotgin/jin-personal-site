@@ -3,6 +3,7 @@ import posthog from 'posthog-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import SignalReceiver from '@/components/SignalReceiver.vue'
+import { paintHome } from '@/lib/homeArt'
 import { callHome, lastTuned } from '@/lib/lastTuned'
 import { paintArt } from '@/lib/signalArt'
 import { HOME_STATION, stations } from '@/lib/tuner'
@@ -11,8 +12,11 @@ vi.mock('posthog-js', () => ({ default: { capture: vi.fn<() => void>() } }))
 vi.mock('@/lib/halftone', () => ({ Halftone: { create: () => ({ draw: () => {} }) } }))
 vi.mock('@/lib/signalArt', () => ({
 	paintArt: vi.fn<(id: string, canvas: unknown, time: number) => void>(),
-	whenPortraitReady: () => () => {},
 	STILL_TIME: 1,
+}))
+vi.mock('@/lib/homeArt', () => ({
+	PHONE: 760,
+	paintHome: vi.fn<(canvas: unknown, scene: { pull: number }) => void>(),
 }))
 
 class Observer {
@@ -347,5 +351,24 @@ describe('the pictures', () => {
 		expect(times[0]).toBe(0)
 		expect(times[times.length - 1]).toBeGreaterThan(1)
 		expect(times[times.length - 1]).toBeLessThan(2)
+	})
+	it('shows the kite at Now, tugged whenever the dial slips', async () => {
+		const pulls = () => vi.mocked(paintHome).mock.calls.map(([, scene]) => scene.pull)
+		open(false)
+		vi.mocked(paintHome).mockClear()
+		await pass(2000)
+		expect(pulls().length).toBeGreaterThan(0)
+		expect(pulls().every((pull) => pull === 0)).toBe(true)
+		await pass(1400)
+		expect(Math.min(...pulls())).toBeLessThan(-0.5)
+		expect(vi.mocked(paintArt).mock.calls.some(([id]) => id === 'jin')).toBe(false)
+	})
+
+	it('shows no kite on a project', async () => {
+		lastTuned.index = 5
+		open(false)
+		vi.mocked(paintHome).mockClear()
+		await pass(2000)
+		expect(paintHome).not.toHaveBeenCalled()
 	})
 })

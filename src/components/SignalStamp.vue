@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { toneFor, type Tone } from '@/data/tones'
-import { STILL_TIME, whenPortraitReady } from '@/lib/signalArt'
+import { STILL_TIME } from '@/lib/signalArt'
 import { drawStamp } from '@/lib/stampRenderer'
 
 const props = withDefaults(
@@ -25,7 +25,6 @@ let onScreen = false
 let still = false
 let resize: ResizeObserver | undefined
 let seen: IntersectionObserver | undefined
-let stopWaiting: (() => void) | undefined
 
 function draw() {
 	if (!canvas.value || !onScreen) return
@@ -67,7 +66,6 @@ onMounted(() => {
 	seen.observe(canvas.value!)
 	resize = new ResizeObserver(draw)
 	resize.observe(canvas.value!)
-	if (props.art === 'jin') stopWaiting = whenPortraitReady(draw)
 })
 
 watch(() => props.live, wake)
@@ -77,7 +75,6 @@ onBeforeUnmount(() => {
 	cancelAnimationFrame(raf)
 	seen?.disconnect()
 	resize?.disconnect()
-	stopWaiting?.()
 })
 </script>
 

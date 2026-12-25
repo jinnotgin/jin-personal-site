@@ -8,7 +8,7 @@ const VERT = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`
 
 const FRAG = `precision highp float;
 uniform vec2 uRes; uniform float uCell; uniform sampler2D uTex; uniform vec4 uRect;
-uniform float uSig, uTime, uField, uBase, uPtrA; uniform vec3 uBg, uInk; uniform vec2 uPtr; uniform vec4 uQuiet; uniform float uFloor;
+uniform float uSig, uTime, uField, uBase, uPtrA; uniform vec3 uBg, uInk; uniform vec2 uPtr; uniform vec4 uQuiet; uniform float uFloor, uOver;
 
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 const mat2 ROT = mat2(.7071, .7071, -.7071, .7071);
@@ -40,7 +40,8 @@ void main(){
   float amt = max(mix(n, pic, smoothstep(0., 1., uSig)), uBase);
   float d = distance(q, uPtr) / (uCell * 11.);
   amt += uPtrA * exp(-d * d) * (.1 + amt * .55);
-  amt = clamp(amt * quiet, 0., 1.);
+  // A picture laid out around the words may pass beside them; static never does.
+  amt = clamp(max(amt * quiet, pic * smoothstep(0., 1., uSig) * uOver), 0., 1.);
 
   float r = .74 * sqrt(amt) * uCell;
   float dist = length(g - cell) * uCell;
@@ -65,6 +66,8 @@ export interface Frame {
 	base?: number
 	/** A box the dots stay out of: left, top, right, bottom. */
 	quiet?: [number, number, number, number]
+	/** The picture keeps clear of the quiet box by itself, so it is not hidden there. */
+	over?: boolean
 	/** Static stops above this line, so controls below it stay readable. */
 	floor?: number
 	pointer?: { x: number; y: number; strength: number }
@@ -114,7 +117,7 @@ export class Halftone {
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
 		for (const name of [
-			'uRes', 'uCell', 'uRect', 'uSig', 'uTime', 'uField', 'uBase', 'uPtrA', 'uBg', 'uInk', 'uPtr', 'uQuiet', 'uFloor',
+			'uRes', 'uCell', 'uRect', 'uSig', 'uTime', 'uField', 'uBase', 'uPtrA', 'uBg', 'uInk', 'uPtr', 'uQuiet', 'uFloor', 'uOver',
 		]) {
 			this.at[name] = gl.getUniformLocation(program, name)
 		}
@@ -140,6 +143,7 @@ export class Halftone {
 		gl.uniform3f(at.uInk!, ...f.ink)
 		gl.uniform4f(at.uQuiet!, ...(f.quiet ?? ([-9e3, -9e3, -8e3, -8e3] as const)))
 		gl.uniform1f(at.uFloor!, f.floor ?? 1e5)
+		gl.uniform1f(at.uOver!, f.over ? 1 : 0)
 		gl.uniform2f(at.uPtr!, f.pointer?.x ?? 0, f.pointer?.y ?? 0)
 		gl.uniform1f(at.uPtrA!, f.pointer?.strength ?? 0)
 		gl.drawArrays(gl.TRIANGLES, 0, 3)

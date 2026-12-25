@@ -64,6 +64,7 @@ The site takes Jin's own line literally: *I track early signals, then build to u
 
 - `src/data/tones.ts` — One ground/ink pair per project, plus `HOME_TONE` and `PAPER_TONE`. Pairs must reach 4.5:1 (`tuner.test.ts`).
 - `src/lib/signalArt.ts` — One small moving drawing per project, showing what it does. **Every new project needs a tone and a drawing**; unit tests fail without both.
+- `src/lib/homeArt.ts` — The kite at "Now", laid out against the page rather than in a square.
 - `src/lib/halftone.ts` — The WebGL shader that turns drawings into halftone dots and mixes in static.
 - `src/lib/stampRenderer.ts` — Shared single WebGL context for small stamps across the site.
 - `src/components/SignalReceiver.vue` & `SignalStamp.vue` — The homepage dial and reusable stamp component.
@@ -122,6 +123,15 @@ The homepage receiver (`SignalReceiver.vue`) is a horizontal slider with one sto
 - **Phone layout (`≤ 759px`):** Only the dial, full width: Scan and sound are hidden, and step arrows are left to swiping (and screen readers). Fine ticks and thick app marks are dropped; labelled major years (`2012`, `2016`, `2020`, `2024`, `Now`) get taller marks. Below the readout text, static clears edge-to-edge so the text and dial sit on clean colour.
 - **Scrolling & discovery:** Vertical swipes always scroll the page, and the receiver fills the screen under the header. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. A full scan never starts on its own.
 - **Controls & wrapping:** Supports drag, picture swipe, arrow/Page/Home/End keys, step buttons, and Scan (5 seconds per station; pauses while the readout is hovered or focused). Swipes, step buttons, and Scan wrap around the ends; dragging past an end stretches the knob and springs back; arrow keys stop at the ends.
+
+### The Kite
+
+At "Now" the picture is a small person flying a large two-tone kite: you cannot see the wind, so you build something that shows it to you. It replaced a halftone portrait, which felt like a memorial against the dark ground.
+
+- **Poster-simple:** One person, one string, one kite. No ground line, scenery, or face.
+- **Desktop:** The flyer stands 24px above the knob at "Now", facing left, with the kite up and to the left.
+- **Phone:** The flyer stands 15px above the readout at the left, with the kite at the top right.
+- **Tied to the dial:** The kite sways and the flyer leans as the needle leaves "Now", including during the idle slip, then both break into static. The flyer's feet stay put, and nothing moves while the dial is at rest.
 
 ### Pictures
 

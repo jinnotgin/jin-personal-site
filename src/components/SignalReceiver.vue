@@ -5,7 +5,8 @@ import { useHeaderOver } from '@/composables/useHeaderOver'
 import { HOME_TONE, PAPER_TONE } from '@/data/tones'
 import { chromeOverride } from '@/lib/chrome'
 import { Halftone } from '@/lib/halftone'
-import { paintArt, STILL_TIME, whenPortraitReady } from '@/lib/signalArt'
+import { paintHome, PHONE } from '@/lib/homeArt'
+import { paintArt, STILL_TIME } from '@/lib/signalArt'
 import { trackAppOpened } from '@/lib/trackApp'
 import { homeCalls, lastTuned } from '@/lib/lastTuned'
 import {
@@ -57,6 +58,8 @@ const marks = stations.map((s, i) => ({
 /* ---- The set itself. Per-frame state stays out of Vue. ---- */
 
 const picture = typeof document === 'undefined' ? null : document.createElement('canvas')
+/** The kite at "Now" covers the whole receiver, so it has a sheet of its own. */
+const homePicture = typeof document === 'undefined' ? null : document.createElement('canvas')
 let halftone: Halftone | null = null
 let sound: TunerSound | null = null
 let position = station.value
@@ -74,6 +77,8 @@ let reduced = false
 let bg: Rgb = toRgb(current.value.tone.bg)
 let ink: Rgb = toRgb(current.value.tone.ink)
 let quiet: [number, number, number, number] = [0, 0, 0, 0]
+/** The top of the knob when it rests at "Now". */
+let now = { x: 0, y: 0 }
 const pointer = { x: 0, y: 0, strength: 0, wanted: 0 }
 let textSignal = 0
 let steady = false
@@ -81,12 +86,17 @@ let scanTimer: ReturnType<typeof setInterval> | undefined
 let nudgeTimer: ReturnType<typeof setTimeout> | undefined
 const cleanups: (() => void)[] = []
 
+/** How far the knob stands above the dial's line. */
+const KNOB_ABOVE = 30
+
 function measure() {
 	const box = readout.value?.getBoundingClientRect()
 	const origin = root.value?.getBoundingClientRect()
-	if (!box || !origin) return
+	const dial = scale.value?.getBoundingClientRect()
+	if (!box || !origin || !dial) return
+	now = { x: dial.right - origin.left, y: dial.top - origin.top - KNOB_ABOVE }
 	// On phones the picture sits above the words, so everything from them down stays clear.
-	if (origin.width < 760) {
+	if (origin.width < PHONE) {
 		quiet = [0, box.top - origin.top, origin.width, origin.height]
 		return
 	}
@@ -98,20 +108,32 @@ function measure() {
 	]
 }
 
-const CONTROLS_ROW = 44
-
 function pictureRect(w: number, stageHeight: number): [number, number, number, number] {
-	const portrait = isHome.value
-	if (w < 760) {
+	if (w < PHONE) {
 		const room = quiet[1]
-		const side = Math.min(w * (portrait ? 1 : 0.82), room * (portrait ? 1.06 : 0.9))
-		return [(w - side) / 2, portrait ? room - side : (room - side) / 2, side, side]
+		const side = Math.min(w * 0.82, room * 0.9)
+		return [(w - side) / 2, (room - side) / 2, side, side]
 	}
-	const floor = portrait ? stageHeight + CONTROLS_ROW : stageHeight
-	const side = Math.min(w * 0.5, floor * (portrait ? 0.98 : 0.82))
-	const centre = w * 0.735
-	// The portrait may also use the height of the controls row; spare height is shared above and below.
-	return [centre - side / 2, (floor - side) / 2, side, side]
+	const side = Math.min(w * 0.5, stageHeight * 0.82)
+	return [w * 0.735 - side / 2, (stageHeight - side) / 2, side, side]
+}
+
+/** Half the page's resolution: still finer than the dots. */
+const HOME_DETAIL = 0.5
+
+function paintKite(w: number, h: number) {
+	if (!homePicture) return
+	const [width, height] = [Math.round(w * HOME_DETAIL), Math.round(h * HOME_DETAIL)]
+	// Setting a size clears the canvas and makes a new one, so only do it when it changes.
+	if (homePicture.width !== width) homePicture.width = width
+	if (homePicture.height !== height) homePicture.height = height
+	paintHome(homePicture, {
+		width: w,
+		height: h,
+		words: quiet[1],
+		now,
+		pull: needle - HOME_STATION,
+	})
 }
 
 /** The header follows the dial frame by frame, and eases only as it leaves or returns. */
@@ -147,12 +169,15 @@ function render() {
 	if (!halftone) return
 	const dpr = Math.min(window.devicePixelRatio || 1, 2)
 	const px = <T extends number[]>(v: T) => v.map((n) => n * dpr) as T
-	paintArt(current.value.slug, picture, played)
-	halftone.draw(picture, {
+	const home = isHome.value
+	if (home) paintKite(w, h)
+	else paintArt(current.value.slug, picture, played)
+	halftone.draw(home ? homePicture! : picture, {
 		width: Math.round(w * dpr),
 		height: Math.round(h * dpr),
-		cell: (w < 760 ? 4.6 : Math.max(6, Math.min(9, w / 225))) * dpr,
-		rect: px(pictureRect(w, stage.value?.clientHeight ?? h)),
+		cell: (w < PHONE ? 3.6 : Math.max(4.8, Math.min(7.2, w / 300))) * dpr,
+		rect: px(home ? [0, 0, w, h] : pictureRect(w, stage.value?.clientHeight ?? h)),
+		over: home,
 		bg,
 		ink,
 		signal,
@@ -514,9 +539,6 @@ onMounted(() => {
 	cleanups.push(
 		() => resize.disconnect(),
 		() => seen.disconnect(),
-		whenPortraitReady(() => {
-			if (reduced) render()
-		}),
 	)
 
 	if (reduced) void showStill()

@@ -11,7 +11,6 @@ vi.mock('posthog-js', () => ({ default: { capture: vi.fn<() => void>() } }))
 vi.mock('@/lib/halftone', () => ({ Halftone: { create: () => null } }))
 vi.mock('@/lib/signalArt', () => ({
 	paintArt: () => {},
-	whenPortraitReady: () => () => {},
 	STILL_TIME: 1,
 }))
 

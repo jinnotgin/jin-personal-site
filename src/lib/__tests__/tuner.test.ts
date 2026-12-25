@@ -16,10 +16,10 @@ describe('stations', () => {
 		expect(years[0]).toBe(2012)
 	})
 
-	it('gives every station its own colours and picture', () => {
-		const slugs = stations.map((s) => s.slug)
+	it('gives every project its own colours and picture', () => {
+		const slugs = stations.map((s) => s.slug).filter((slug) => slug !== 'jin')
 		expect(artIds).toEqual(expect.arrayContaining(slugs))
-		expect(Object.keys(tones).sort()).toEqual(slugs.filter((slug) => slug !== 'jin').sort())
+		expect(Object.keys(tones).sort()).toEqual(slugs.sort())
 	})
 
 	it('keeps text readable in every station’s colours', () => {
