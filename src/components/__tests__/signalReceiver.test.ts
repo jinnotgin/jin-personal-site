@@ -380,7 +380,7 @@ describe('the pictures', () => {
 describe('the picture strip on phones', () => {
 	const tiles = () => wrapper.findAll('.tile')
 	const tile = (station: number) => tiles()[HOME_STATION - station]!
-	const strip = () => wrapper.get('.strip')
+	const strip = () => wrapper.get<HTMLElement>('.strip')
 	const TILE = 66
 
 	/** jsdom lays nothing out, so say how wide a picture is. */
@@ -483,6 +483,79 @@ describe('the picture strip on phones', () => {
 		await pass(2500)
 		expect(slide()).toBeCloseTo(0, 0)
 		expect(dial()).toBe(HOME_STATION - 1)
+	})
+
+	it.each([
+		['now', HOME_STATION, 150],
+		['the oldest project', 0, -150],
+	])('gives a little past %s, then springs back', async (_, end, by) => {
+		lastTuned.index = end
+		openPhone(false)
+		const receiver = wrapper.get('.receiver').element as HTMLElement
+		receiver.getBoundingClientRect = () => ({ left: 0, top: 0, width: 390 }) as DOMRect
+		Object.defineProperty(receiver, 'clientWidth', { value: 390 })
+		wrapper.get('.stage').element.setPointerCapture = () => {}
+		await pass(1500)
+		const send = (type: string, x: number) =>
+			wrapper
+				.get('.stage')
+				.element.dispatchEvent(
+					Object.assign(new MouseEvent(type, { clientX: x, bubbles: true }), { pointerId: 1 }),
+				)
+		const slide = () => parseFloat(receiver.style.getPropertyValue('--slide'))
+		send('pointerdown', 200)
+		send('pointermove', 200 + by)
+		await pass(1200)
+		expect(Math.sign(slide())).toBe(Math.sign(by))
+		expect(Math.abs(slide())).toBeGreaterThan(20)
+		expect(Math.abs(slide())).toBeLessThan(80)
+		// The strip and its line move exactly as far as the words above them.
+		const given = () =>
+			parseFloat(
+				/translateX\((.+)px\)/.exec(strip().element.parentElement!.style.transform)?.[1] ?? '0',
+			)
+		expect(given()).toBeCloseTo(slide(), 0)
+		send('pointerup', 200 + by)
+		await pass(1500)
+		expect(dial()).toBe(end)
+		expect(slide()).toBeCloseTo(0, 0)
+		expect(given()).toBeCloseTo(0, 0)
+		expect(posthog.capture).not.toHaveBeenCalled()
+	})
+
+	it('keeps the strip in step with the picture, held or let go', async () => {
+		openPhone(false)
+		const receiver = wrapper.get('.receiver').element as HTMLElement
+		receiver.getBoundingClientRect = () => ({ left: 0, top: 0, width: 390 }) as DOMRect
+		Object.defineProperty(receiver, 'clientWidth', { value: 390 })
+		wrapper.get('.stage').element.setPointerCapture = () => {}
+		await pass(1500)
+		const send = (type: string, x: number) =>
+			wrapper
+				.get('.stage')
+				.element.dispatchEvent(
+					Object.assign(new MouseEvent(type, { clientX: x, bubbles: true }), { pointerId: 1 }),
+				)
+		/** How far each has gone back from now, in projects. */
+		const top = () =>
+			HOME_STATION - dial() - parseFloat(receiver.style.getPropertyValue('--slide')) / 234
+		const bottom = () => strip().element.scrollLeft / TILE
+		send('pointerdown', 300)
+		for (const x of [260, 220, 180, 140]) {
+			send('pointermove', x)
+			await pass(50)
+			expect(bottom()).toBeGreaterThan(0)
+			expect(bottom()).toBeCloseTo(top(), 1)
+		}
+		send('pointerup', 140)
+		for (let i = 0; i < 6; i++) {
+			await pass(60)
+			expect(bottom()).toBeCloseTo(top(), 1)
+		}
+		await pass(2000)
+		await pull(1.3 * TILE)
+		await pass(800)
+		expect(top()).toBeCloseTo(1.3, 1)
 	})
 
 	it('follows the arrow keys as they point', async () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import SignalStamp from '@/components/SignalStamp.vue'
-import { HOME_STATION, stations } from '@/lib/tuner'
+import { clampPosition, HOME_STATION, stations } from '@/lib/tuner'
 
 const props = defineProps<{ station: number }>()
 const emit = defineEmits<{
@@ -18,6 +18,7 @@ const emit = defineEmits<{
 const tiles = stations.map((s, index) => ({ ...s, index })).reverse()
 
 const el = ref<HTMLElement | null>(null)
+const holder = ref<HTMLElement | null>(null)
 /** The visitor is moving the strip, so it is not to be moved for them. */
 let theirs = false
 let touching = false
@@ -28,17 +29,27 @@ let rest: ReturnType<typeof setTimeout> | undefined
 
 const tileWidth = () => (width ||= el.value?.querySelector<HTMLElement>('.tile')?.offsetWidth ?? 0)
 
-/** Scrolls to a position on the dial, unless the visitor has hold of the strip. */
-function follow(position: number) {
+/**
+ * Scrolls to a position on the dial, unless the visitor has hold of the strip. Past an end there
+ * is nothing to scroll, so the strip and its line move by `slide`, as far as the words above.
+ */
+function follow(position: number, slide: number) {
 	if (theirs || position === shown || !el.value || !tileWidth()) return
 	shown = position
-	el.value.scrollLeft = (HOME_STATION - position) * tileWidth()
+	const within = clampPosition(position)
+	el.value.scrollLeft = (HOME_STATION - within) * tileWidth()
+	shift(position === within ? 0 : slide)
+}
+
+const shift = (by: number) => {
+	if (holder.value) holder.value.style.transform = by ? `translateX(${by.toFixed(1)}px)` : ''
 }
 
 defineExpose({ follow })
 
 function take() {
 	theirs = true
+	shift(0)
 	clearTimeout(rest)
 }
 
@@ -111,7 +122,7 @@ onBeforeUnmount(() => clearTimeout(rest))
 </script>
 
 <template>
-	<div class="holder">
+	<div ref="holder" class="holder">
 		<div
 			ref="el"
 			class="strip"

@@ -122,9 +122,9 @@ The homepage receiver (`SignalReceiver.vue`) is a horizontal slider with one sto
 
 - **Desktop scale:** Thick marks indicate projects with a live public app; four fine ticks sit between each pair of stations. Controls include Scan, Previous/Next arrows, and Sound (off until requested).
 - **Phone layout (`≤ 759px`):** A strip of small project pictures (`ProjectStrip.vue`), newest first, replaces the dial and its buttons. The thick line stays put and the pictures slide over it. Tap a picture to go to it, or pull the strip to tune through several. Below the readout text, static clears edge-to-edge so the text and strip sit on clean colour.
-- **Swiping on phones:** Swiping left goes back in time, the way the strip runs. The picture and words move with the finger while the signal breaks up; halfway, in the static, the next project takes over and comes in from the other side.
+- **Swiping on phones:** Swiping left goes back in time, the way the strip runs. The picture and words move with the finger while the signal breaks up, and the strip moves in step with them, one picture per project; halfway, in the static, the next project takes over and comes in from the other side.
 - **Scrolling & discovery:** Vertical swipes always scroll the page, and the receiver fills the screen under the header. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. On phones the strip slips a little too, but the picture only loosens and does not slide, so the next project is not given away. A full scan never starts on its own.
-- **Controls & wrapping:** Supports drag, picture swipe, arrow/Page/Home/End keys, step buttons, and Scan (5 seconds per station; pauses while the readout is hovered or focused). Swipes, step buttons, and Scan wrap around the ends; dragging past an end stretches the knob and springs back; arrow keys stop at the ends.
+- **Controls & wrapping:** Supports drag, picture swipe, arrow/Page/Home/End keys, step buttons, and Scan (5 seconds per station; pauses while the readout is hovered or focused). Step buttons, Scan, and (on wider screens) swipes wrap around the ends; on phones a swipe past an end moves the words and the strip a little, together, and they spring back; dragging past an end stretches the knob and springs back; arrow keys stop at the ends.
 
 ### The Kite
 

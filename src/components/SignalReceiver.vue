@@ -179,7 +179,7 @@ function render() {
 	el.style.setProperty('--text-signal', textSignal.toFixed(3))
 	el.style.setProperty('--slide', `${slide.toFixed(1)}px`)
 	el.style.setProperty('--needle', `${((needle / HOME_STATION) * 100).toFixed(3)}%`)
-	if (phone?.matches) strip.value?.follow(needle)
+	if (phone?.matches) strip.value?.follow(needle, slide)
 	el.style.setProperty('--bg', toCss(bg))
 	el.style.setProperty('--ink', toCss(ink))
 	if (headerOver && chromeOverride.value?.bg !== toCss(bg)) wearDial()
@@ -220,7 +220,10 @@ function frame(now: number) {
 	if (!cleared) cleared = Math.min(signalAt(position), warm) > 0.6
 	if (cleared) played += dt
 	warm = Math.min(1, warm + dt / 1.3)
-	position = approach(position, target, dragging || pulling ? 16 : 6.5, dt)
+	// On phones the strip and the picture move as one, close behind the finger.
+	const small = phone?.matches
+	const together = pulling || swipe?.moved ? 24 : 6.5
+	position = approach(position, target, small ? together : dragging ? 16 : 6.5, dt)
 	if (Math.abs(position - target) < 0.004) position = target
 	if (
 		steady &&
@@ -230,9 +233,9 @@ function frame(now: number) {
 		steady = false
 	grip = approach(grip, steady ? 0 : 1, 14, dt)
 	// In the nudge the knob travels further than the picture, which only starts to break up.
-	const slip = phone?.matches ? 0.35 : 0.85
+	const slip = small ? SLIP_BACK : 0.85
 	const needleTo = nudging.value ? HOME_STATION - slip : target + stretch
-	if (!pulling) needle = approach(needle, needleTo, dragging ? 24 : 9, dt)
+	if (!pulling) needle = approach(needle, needleTo, small ? together : dragging ? 24 : 9, dt)
 	if (Math.abs(needle - needleTo) < 0.001) needle = needleTo
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
@@ -423,8 +426,12 @@ function onStripPull(at: number) {
 		endNudge()
 		stopScan()
 	}
-	needle = Math.max(-0.46, Math.min(HOME_STATION + 0.46, at))
-	if (!reduced) return pullTowards(needle)
+	needle = give(at)
+	if (!reduced) {
+		target = needle
+		if (Math.abs(target - position) > 3) position = target - Math.sign(target - position) * 1.3
+		return
+	}
 	if (nearestStation(at) === station.value) return
 	target = nearestStation(at)
 	void showStill()
@@ -444,6 +451,12 @@ function onStripPick(index: number) {
 }
 
 /* ---- Swiping the picture ---- */
+
+/** The strip has two ends, so past them it gives a little, and springs back when let go. */
+function give(at: number) {
+	const past = at - clampPosition(at)
+	return clampPosition(at) + Math.sign(past) * 0.28 * (1 - Math.exp(-Math.abs(past) * 2.5))
+}
 
 /** Which way through time a swipe to the right goes. The strip runs the other way to the dial. */
 const swipeWay = () => (phone?.matches ? 1 : -1)
@@ -470,9 +483,9 @@ function onStageMove(e: PointerEvent) {
 		;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 	}
 	const travel = (swipeWay() * dx) / swipeLength(box.width)
-	// Past an end there is only static, until letting go lands on the other end.
 	const to = swipe.from + Math.max(-1, Math.min(1, travel))
-	target = Math.max(-0.46, Math.min(HOME_STATION + 0.46, to))
+	// On the dial there is only static past an end, until letting go lands on the other end.
+	target = phone?.matches ? give(to) : Math.max(-0.46, Math.min(HOME_STATION + 0.46, to))
 }
 
 function onStageUp(e: PointerEvent) {
@@ -482,8 +495,10 @@ function onStageUp(e: PointerEvent) {
 	if (!moved) return
 	const dx = e.clientX - x
 	if (Math.abs(dx) <= 45) return backTo(from)
+	const way = (Math.sign(dx) * swipeWay()) as 1 | -1
+	if (phone?.matches && clampPosition(from + way) === from) return backTo(from)
 	target = from
-	step((Math.sign(dx) * swipeWay()) as 1 | -1, 'swipe')
+	step(way, 'swipe')
 }
 
 function onStageLeave() {
@@ -528,6 +543,8 @@ function toggleScan() {
 const FIRST_WAIT = 2500
 const WAIT = 4000
 const SLIP = 1500
+/** How far the picture slips, in stations. */
+const SLIP_BACK = 0.25
 
 function planNudge(wait: number) {
 	clearTimeout(nudgeTimer)
@@ -538,7 +555,7 @@ function planNudge(wait: number) {
 		if (document.hidden || pressed || swipe || pulling || peek.value !== null)
 			return planNudge(WAIT)
 		nudging.value = steady = true
-		target = HOME_STATION - 0.25
+		target = HOME_STATION - SLIP_BACK
 		nudgeTimer = setTimeout(() => {
 			endNudge()
 			planNudge(WAIT)
