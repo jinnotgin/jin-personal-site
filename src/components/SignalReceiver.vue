@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import posthog from 'posthog-js'
+import ProjectStrip from '@/components/ProjectStrip.vue'
 import { useHeaderOver } from '@/composables/useHeaderOver'
 import { HOME_TONE, PAPER_TONE } from '@/data/tones'
 import { chromeOverride } from '@/lib/chrome'
@@ -44,6 +45,7 @@ const stage = ref<HTMLElement | null>(null)
 const readout = ref<HTMLElement | null>(null)
 const scale = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
+const strip = ref<InstanceType<typeof ProjectStrip> | null>(null)
 
 const place = (i: number) => `${(i / HOME_STATION) * 100}%`
 /** The first station of each year carries the label; a few are kept on small screens. */
@@ -74,6 +76,8 @@ let last = 0
 let raf = 0
 let onScreen = true
 let reduced = false
+/** On phones a strip of pictures, newest first, takes the place of the dial. */
+let phone: MediaQueryList | undefined
 let bg: Rgb = toRgb(current.value.tone.bg)
 let ink: Rgb = toRgb(current.value.tone.ink)
 let quiet: [number, number, number, number] = [0, 0, 0, 0]
@@ -82,6 +86,8 @@ let now = { x: 0, y: 0 }
 const pointer = { x: 0, y: 0, strength: 0, wanted: 0 }
 let textSignal = 0
 let steady = false
+/** How much the picture and the words slide: not at all in the nudge, which gives nothing away. */
+let grip = 1
 let scanTimer: ReturnType<typeof setInterval> | undefined
 let nudgeTimer: ReturnType<typeof setTimeout> | undefined
 const cleanups: (() => void)[] = []
@@ -117,6 +123,16 @@ function pictureRect(w: number, stageHeight: number): [number, number, number, n
 	const side = Math.min(w * 0.5, stageHeight * 0.82)
 	return [w * 0.735 - side / 2, (stageHeight - side) / 2, side, side]
 }
+
+/** How far a finger moves to go one project along. */
+const swipeLength = (width: number) => Math.min(width * 0.6, 420)
+
+/**
+ * On phones the picture and the words move with the finger while the signal breaks up. Halfway,
+ * in the static, the next project takes over and comes in from the other side.
+ */
+const slideAt = (width: number) =>
+	phone?.matches ? (position - Math.round(position)) * swipeLength(width) * grip : 0
 
 /** Half the page's resolution: still finer than the dots. */
 const HOME_DETAIL = 0.5
@@ -157,10 +173,13 @@ function render() {
 	const w = el.clientWidth
 	const h = el.clientHeight
 	const signal = Math.min(signalAt(position), warm)
+	const slide = slideAt(w)
 	// The words follow the signal, except during the nudge, when they stay put.
 	textSignal = steady ? 1 : Math.max(signal, reduced ? 0 : textSignal - 0.12)
 	el.style.setProperty('--text-signal', textSignal.toFixed(3))
+	el.style.setProperty('--slide', `${slide.toFixed(1)}px`)
 	el.style.setProperty('--needle', `${((needle / HOME_STATION) * 100).toFixed(3)}%`)
+	if (phone?.matches) strip.value?.follow(needle)
 	el.style.setProperty('--bg', toCss(bg))
 	el.style.setProperty('--ink', toCss(ink))
 	if (headerOver && chromeOverride.value?.bg !== toCss(bg)) wearDial()
@@ -170,13 +189,14 @@ function render() {
 	const dpr = Math.min(window.devicePixelRatio || 1, 2)
 	const px = <T extends number[]>(v: T) => v.map((n) => n * dpr) as T
 	const home = isHome.value
+	const rect = home ? ([0, 0, w, h] as const) : pictureRect(w, stage.value?.clientHeight ?? h)
 	if (home) paintKite(w, h)
 	else paintArt(current.value.slug, picture, played)
 	halftone.draw(home ? homePicture! : picture, {
 		width: Math.round(w * dpr),
 		height: Math.round(h * dpr),
 		cell: (w < PHONE ? 3.6 : Math.max(4.8, Math.min(7.2, w / 300))) * dpr,
-		rect: px(home ? [0, 0, w, h] : pictureRect(w, stage.value?.clientHeight ?? h)),
+		rect: px([rect[0] + slide, rect[1], rect[2], rect[3]]),
 		over: home,
 		bg,
 		ink,
@@ -200,7 +220,7 @@ function frame(now: number) {
 	if (!cleared) cleared = Math.min(signalAt(position), warm) > 0.6
 	if (cleared) played += dt
 	warm = Math.min(1, warm + dt / 1.3)
-	position = approach(position, target, dragging ? 16 : 6.5, dt)
+	position = approach(position, target, dragging || pulling ? 16 : 6.5, dt)
 	if (Math.abs(position - target) < 0.004) position = target
 	if (
 		steady &&
@@ -208,9 +228,12 @@ function frame(now: number) {
 		(position === HOME_STATION || nearestStation(position) !== HOME_STATION)
 	)
 		steady = false
+	grip = approach(grip, steady ? 0 : 1, 14, dt)
 	// In the nudge the knob travels further than the picture, which only starts to break up.
-	const needleTo = nudging.value ? HOME_STATION - 0.85 : target + stretch
-	needle = approach(needle, needleTo, dragging ? 24 : 9, dt)
+	const slip = phone?.matches ? 0.35 : 0.85
+	const needleTo = nudging.value ? HOME_STATION - slip : target + stretch
+	if (!pulling) needle = approach(needle, needleTo, dragging ? 24 : 9, dt)
+	if (Math.abs(needle - needleTo) < 0.001) needle = needleTo
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
 	// Colour follows slowly, so sweeping the dial never strobes the page.
@@ -251,7 +274,7 @@ async function showStill() {
 	render()
 }
 
-type How = 'drag' | 'keys' | 'buttons' | 'swipe' | 'scan' | 'site_name'
+type How = 'drag' | 'keys' | 'buttons' | 'swipe' | 'strip' | 'scan' | 'site_name'
 
 /** One station along. The ends join up, so every step does something. */
 function step(by: 1 | -1, how: How) {
@@ -316,15 +339,19 @@ function startDrag(e: PointerEvent) {
 	;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 }
 
+/** Stations pull the needle in, so it is easy to stop on one. */
+function pullTowards(at: number) {
+	const near = Math.round(at)
+	target = near + Math.sign(at - near) * Math.min(0.5, Math.abs(at - near) ** 1.6 * 1.52)
+	if (Math.abs(target - position) > 3) position = target - Math.sign(target - position) * 1.3
+}
+
 function onDialMove(e: PointerEvent) {
 	if (pressed && !dragging && Math.abs(e.clientX - pressed.x) > 6) startDrag(e)
 	const at = stationAt(e.clientX)
 	peek.value = e.pointerType === 'mouse' || dragging ? nearestStation(at) : null
 	if (!dragging) return
-	// Stations pull the needle in, so it is easy to stop on one.
-	const near = Math.round(at)
-	target = near + Math.sign(at - near) * Math.min(0.5, Math.abs(at - near) ** 1.6 * 1.52)
-	if (Math.abs(target - position) > 3) position = target - Math.sign(target - position) * 1.3
+	pullTowards(at)
 	// Past an end the knob gives a little and the picture breaks up, then both spring back.
 	const pull = reduced ? 0 : pullAt(e.clientX)
 	const width = scale.value!.getBoundingClientRect().width
@@ -382,7 +409,44 @@ function onKey(e: KeyboardEvent) {
 	tuneTo(nearestStation(target) + by, 'keys')
 }
 
+/* ---- The picture strip, on phones ---- */
+
+/** Where the dial was when the strip was taken hold of, or null while it is left alone. */
+let pulledFrom: number | null = null
+let pulling = false
+
+function onStripPull(at: number) {
+	if (!pulling) {
+		pulledFrom = nearestStation(target)
+		pulling = true
+		steady = false
+		endNudge()
+		stopScan()
+	}
+	needle = Math.max(-0.46, Math.min(HOME_STATION + 0.46, at))
+	if (!reduced) return pullTowards(needle)
+	if (nearestStation(at) === station.value) return
+	target = nearestStation(at)
+	void showStill()
+}
+
+function onStripSettle() {
+	if (!pulling) return
+	const to = nearestStation(needle)
+	pulling = false
+	if (to === pulledFrom) backTo(to)
+	else tuneTo(to, 'strip')
+}
+
+function onStripPick(index: number) {
+	pulling = false
+	if (index !== nearestStation(target) || target !== nearestStation(target)) tuneTo(index, 'strip')
+}
+
 /* ---- Swiping the picture ---- */
+
+/** Which way through time a swipe to the right goes. The strip runs the other way to the dial. */
+const swipeWay = () => (phone?.matches ? 1 : -1)
 
 let swipe: { x: number; id: number; from: number; moved: boolean } | null = null
 
@@ -401,10 +465,11 @@ function onStageMove(e: PointerEvent) {
 	if (!swipe.moved && Math.abs(dx) < 10) return
 	if (!swipe.moved) {
 		swipe.moved = true
+		steady = false
 		stopScan()
 		;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 	}
-	const travel = (-dx / Math.min(box.width * 0.6, 420)) * 1
+	const travel = (swipeWay() * dx) / swipeLength(box.width)
 	// Past an end there is only static, until letting go lands on the other end.
 	const to = swipe.from + Math.max(-1, Math.min(1, travel))
 	target = Math.max(-0.46, Math.min(HOME_STATION + 0.46, to))
@@ -418,7 +483,7 @@ function onStageUp(e: PointerEvent) {
 	const dx = e.clientX - x
 	if (Math.abs(dx) <= 45) return backTo(from)
 	target = from
-	step(dx > 0 ? -1 : 1, 'swipe')
+	step((Math.sign(dx) * swipeWay()) as 1 | -1, 'swipe')
 }
 
 function onStageLeave() {
@@ -470,7 +535,8 @@ function planNudge(wait: number) {
 	nudgeTimer = setTimeout(() => {
 		if (used.value) return
 		// Not while the tab is hidden, or while a hand is already on the receiver.
-		if (document.hidden || pressed || swipe || peek.value !== null) return planNudge(WAIT)
+		if (document.hidden || pressed || swipe || pulling || peek.value !== null)
+			return planNudge(WAIT)
 		nudging.value = steady = true
 		target = HOME_STATION - 0.25
 		nudgeTimer = setTimeout(() => {
@@ -508,6 +574,7 @@ async function toggleSound() {
 
 onMounted(() => {
 	reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+	phone = window.matchMedia(`(max-width: ${PHONE - 1}px)`)
 	picture!.width = picture!.height = 480
 	halftone = Halftone.create(canvas.value!)
 	measure()
@@ -703,6 +770,16 @@ onBeforeUnmount(() => {
 					<span class="needle" aria-hidden="true"></span>
 				</div>
 			</div>
+
+			<ProjectStrip
+				ref="strip"
+				class="project-strip"
+				:station="station"
+				@pick="onStripPick"
+				@pull="onStripPull"
+				@settle="onStripSettle"
+				@keydown="onKey"
+			/>
 		</div>
 	</section>
 </template>
@@ -801,6 +878,9 @@ onBeforeUnmount(() => {
 	color: var(--ink);
 }
 
+.project-strip {
+	display: none;
+}
 .controls {
 	position: relative;
 	/* Stay on the text side, clear of the pictures. */
@@ -984,6 +1064,7 @@ onBeforeUnmount(() => {
 	}
 	.readout {
 		width: 100%;
+		transform: translateX(var(--slide, 0));
 	}
 	.hello,
 	.line {
@@ -1003,54 +1084,13 @@ onBeforeUnmount(() => {
 	.ways {
 		margin-top: 1.3rem;
 	}
-	/* Only the dial: swiping the picture replaces the buttons. */
-	.controls .scan,
-	.controls .sound {
+	/* The pictures replace both the dial and its buttons. */
+	.controls,
+	.dial {
 		display: none;
 	}
-	/* Still there for screen readers and the keyboard, taking no room. */
-	.controls {
-		position: absolute;
-		z-index: 1;
-		width: auto;
-	}
-	.controls .step:not(:focus-visible) {
-		position: absolute;
-		width: 1px;
-		min-width: 0;
-		height: 1px;
-		min-height: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-	}
-	.dial {
-		padding: 2.7rem var(--gutter) 1.25rem;
-	}
-	/* Too narrow for fine ticks: one short mark per project, tall ones for the labelled years. */
-	.scale {
-		height: 3.4rem;
-		background: none;
-	}
-	.mark,
-	.mark.has-app {
-		width: 1px;
-		height: 0.6rem;
-		margin-left: -0.5px;
-	}
-	.mark.is-major {
-		width: 2px;
-		height: 1.5rem;
-		margin-left: -1px;
-	}
-	/* The end years stay inside the page margin. */
-	.mark:first-child .year {
-		left: 0;
-		transform: none;
-	}
-	.mark.is-last .year {
-		left: auto;
-		right: 0;
-		transform: none;
+	.project-strip {
+		display: block;
 	}
 }
 </style>

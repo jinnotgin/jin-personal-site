@@ -1,0 +1,200 @@
+<script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import SignalStamp from '@/components/SignalStamp.vue'
+import { HOME_STATION, stations } from '@/lib/tuner'
+
+const props = defineProps<{ station: number }>()
+const emit = defineEmits<{
+	/** A picture was tapped. */
+	pick: [station: number]
+	/** The strip is being pulled, or is still gliding: where it is, in stations. */
+	pull: [position: number]
+	/** The strip has come to rest after a pull. */
+	settle: []
+	keydown: [event: KeyboardEvent]
+}>()
+
+/** Newest first, so pulling to the left goes back in time. */
+const tiles = stations.map((s, index) => ({ ...s, index })).reverse()
+
+const el = ref<HTMLElement | null>(null)
+/** The visitor is moving the strip, so it is not to be moved for them. */
+let theirs = false
+let touching = false
+let pulled = false
+let width = 0
+let shown = HOME_STATION
+let rest: ReturnType<typeof setTimeout> | undefined
+
+const tileWidth = () => (width ||= el.value?.querySelector<HTMLElement>('.tile')?.offsetWidth ?? 0)
+
+/** Scrolls to a position on the dial, unless the visitor has hold of the strip. */
+function follow(position: number) {
+	if (theirs || position === shown || !el.value || !tileWidth()) return
+	shown = position
+	el.value.scrollLeft = (HOME_STATION - position) * tileWidth()
+}
+
+defineExpose({ follow })
+
+function take() {
+	theirs = true
+	clearTimeout(rest)
+}
+
+function onTouchStart() {
+	touching = true
+	take()
+}
+
+function onTouchEnd() {
+	touching = false
+	waitForRest()
+}
+
+function onWheel(e: WheelEvent) {
+	if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+	take()
+	waitForRest()
+}
+
+/** Scrolling carries on after the finger lifts, and not every browser says when it ends. */
+function waitForRest() {
+	clearTimeout(rest)
+	if (touching) return
+	rest = setTimeout(() => {
+		theirs = false
+		if (!pulled) return
+		pulled = false
+		emit('settle')
+	}, 120)
+}
+
+function onScroll() {
+	if (!theirs || !el.value || !tileWidth()) return
+	pulled = true
+	shown = HOME_STATION - el.value.scrollLeft / tileWidth()
+	emit('pull', shown)
+	waitForRest()
+}
+
+function pick(station: number) {
+	clearTimeout(rest)
+	theirs = touching = pulled = false
+	emit('pick', station)
+}
+
+/** The arrow keys go the way they point, which here is the other way through time. */
+const flipped: Record<string, string> = {
+	ArrowLeft: 'ArrowRight',
+	ArrowRight: 'ArrowLeft',
+	Home: 'End',
+	End: 'Home',
+}
+function onKey(e: KeyboardEvent) {
+	const key = flipped[e.key]
+	if (!key) return
+	e.preventDefault()
+	emit('keydown', new KeyboardEvent('keydown', { key }))
+}
+
+watch(
+	() => props.station,
+	async () => {
+		if (!el.value?.contains(document.activeElement)) return
+		await nextTick()
+		el.value?.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true })
+	},
+)
+
+onBeforeUnmount(() => clearTimeout(rest))
+</script>
+
+<template>
+	<div class="holder">
+		<div
+			ref="el"
+			class="strip"
+			role="group"
+			aria-label="Projects, newest first"
+			@touchstart.passive="onTouchStart"
+			@touchend.passive="onTouchEnd"
+			@touchcancel.passive="onTouchEnd"
+			@wheel.passive="onWheel"
+			@scroll.passive="onScroll"
+			@keydown="onKey"
+		>
+			<button
+				v-for="t in tiles"
+				:key="t.slug"
+				type="button"
+				class="tile"
+				:aria-label="t.index === HOME_STATION ? 'Now: Jin' : `${t.name}, ${t.period}`"
+				:aria-current="t.index === station ? 'true' : undefined"
+				:tabindex="t.index === station ? 0 : -1"
+				@click="pick(t.index)"
+			>
+				<SignalStamp :art="t.slug" :tone="t.tone" :dots="30" :scale="0.86" />
+			</button>
+		</div>
+		<span class="line" aria-hidden="true"></span>
+	</div>
+</template>
+
+<style scoped>
+.holder {
+	--tile: 66px;
+	position: relative;
+	padding-bottom: 1.25rem;
+}
+.strip {
+	display: flex;
+	padding-left: var(--gutter);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+}
+.strip::-webkit-scrollbar {
+	display: none;
+}
+/* Room for the last picture to reach the line. */
+.strip::after {
+	content: '';
+	flex: none;
+	width: calc(100% - var(--tile));
+}
+.tile {
+	position: relative;
+	flex: none;
+	width: var(--tile);
+	height: var(--tile);
+	padding: 0;
+	border: 0;
+	background: none;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.tile[aria-current]::after,
+.tile:focus-visible::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border: 3px solid var(--ink);
+}
+.tile:focus-visible {
+	outline: none;
+}
+.tile:focus-visible::after {
+	border-width: 5px;
+}
+/* The needle stays put here, and the pictures slide over it. */
+.line {
+	position: absolute;
+	top: calc(var(--tile) + 6px);
+	left: var(--gutter);
+	width: var(--tile);
+	height: 6px;
+	background: var(--ink);
+	pointer-events: none;
+}
+</style>

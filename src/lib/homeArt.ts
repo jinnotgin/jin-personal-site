@@ -150,3 +150,20 @@ export function paintHome(canvas: HTMLCanvasElement, scene: HomeScene) {
 	}
 	c.stroke()
 }
+
+/** The kite by itself in a square, for pictures too small to hold the person flying it. */
+export function paintKiteOnly(canvas: HTMLCanvasElement) {
+	const c = canvas.getContext('2d')!
+	c.setTransform(1, 0, 0, 1, 0, 0)
+	c.fillStyle = '#000'
+	c.fillRect(0, 0, canvas.width, canvas.height)
+	c.setTransform(canvas.width / 100, 0, 0, canvas.height / 100, 0, 0)
+	const [x, y] = drawKite(c, { x: 60, y: 34, size: 28, turn: 0.42 })
+	c.strokeStyle = '#fff'
+	c.lineWidth = 6
+	c.lineCap = 'round'
+	c.beginPath()
+	c.moveTo(x, y)
+	c.quadraticCurveTo(x - 6, 96, 8, 94)
+	c.stroke()
+}

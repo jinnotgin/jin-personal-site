@@ -36,9 +36,12 @@ class Sight extends Observer {
 }
 
 let wrapper: VueWrapper
+let phone = false
 
 function open(reduced: boolean) {
-	vi.stubGlobal('matchMedia', () => ({ matches: reduced }))
+	vi.stubGlobal('matchMedia', (query: string) => ({
+		matches: query.includes('reduced-motion') ? reduced : phone,
+	}))
 	wrapper = mount(SignalReceiver, {
 		global: { stubs: { RouterLink: { template: '<a><slot /></a>' } } },
 	})
@@ -53,6 +56,7 @@ const dial = () => Number(wrapper.get('[role=slider]').attributes('aria-valuenow
 
 beforeEach(() => {
 	vi.useFakeTimers()
+	phone = false
 	vi.stubGlobal('ResizeObserver', Observer)
 	vi.stubGlobal('IntersectionObserver', Sight)
 	lastTuned.index = null
@@ -370,5 +374,139 @@ describe('the pictures', () => {
 		vi.mocked(paintHome).mockClear()
 		await pass(2000)
 		expect(paintHome).not.toHaveBeenCalled()
+	})
+})
+
+describe('the picture strip on phones', () => {
+	const tiles = () => wrapper.findAll('.tile')
+	const tile = (station: number) => tiles()[HOME_STATION - station]!
+	const strip = () => wrapper.get('.strip')
+	const TILE = 66
+
+	/** jsdom lays nothing out, so say how wide a picture is. */
+	function openPhone(reduced: boolean) {
+		phone = true
+		open(reduced)
+		tiles().forEach((t) => Object.defineProperty(t.element, 'offsetWidth', { value: TILE }))
+	}
+
+	async function pull(to: number) {
+		await strip().trigger('touchstart')
+		strip().element.scrollLeft = to
+		await strip().trigger('scroll')
+	}
+
+	it('shows every project, newest first, starting from now', () => {
+		openPhone(true)
+		expect(tiles()).toHaveLength(stations.length)
+		expect(tiles()[0]!.attributes('aria-label')).toBe('Now: Jin')
+		expect(tiles()[1]!.attributes('aria-label')).toContain(stations[HOME_STATION - 1]!.name)
+		expect(tiles()[0]!.attributes('aria-current')).toBe('true')
+	})
+
+	it('tunes to a tapped picture and scrolls the strip to it', async () => {
+		openPhone(false)
+		await pass(1500)
+		await strip().trigger('touchstart')
+		await strip().trigger('touchend')
+		await tile(HOME_STATION - 6).trigger('click')
+		await pass(3000)
+		expect(dial()).toBe(HOME_STATION - 6)
+		expect(strip().element.scrollLeft).toBeCloseTo(6 * TILE, 0)
+		expect(tile(HOME_STATION - 6).attributes('aria-current')).toBe('true')
+		expect(posthog.capture).toHaveBeenLastCalledWith('project_browsed', {
+			project_slug: stations[HOME_STATION - 6]!.slug,
+			project_name: stations[HOME_STATION - 6]!.name,
+			method: 'strip',
+		})
+	})
+
+	it('tunes as the strip is pulled, then settles on the nearest picture', async () => {
+		openPhone(false)
+		await pass(1500)
+		await pull(2.2 * TILE)
+		await pass(600)
+		expect(dial()).toBe(HOME_STATION - 2)
+		// Still under the finger, so it has not been moved.
+		expect(strip().element.scrollLeft).toBeCloseTo(2.2 * TILE, 0)
+		await strip().trigger('touchend')
+		await pass(2000)
+		expect(strip().element.scrollLeft).toBeCloseTo(2 * TILE, 0)
+	})
+
+	it('goes back in time when the picture is swiped to the left', async () => {
+		openPhone(true)
+		wrapper.get('.receiver').element.getBoundingClientRect = () =>
+			({ left: 0, top: 0, width: 390 }) as DOMRect
+		await pass(10)
+		const send = (type: string, x: number) =>
+			wrapper
+				.get('.stage')
+				.element.dispatchEvent(
+					Object.assign(new MouseEvent(type, { clientX: x, bubbles: true }), { pointerId: 1 }),
+				)
+		wrapper.get('.stage').element.setPointerCapture = () => {}
+		const swipe = async (from: number, to: number) => {
+			send('pointerdown', from)
+			send('pointermove', to)
+			send('pointerup', to)
+			await pass(0)
+		}
+		await swipe(200, 100)
+		expect(dial()).toBe(HOME_STATION - 1)
+		await swipe(100, 200)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
+	it('slides the words with the finger, and brings the next ones in from the other side', async () => {
+		openPhone(false)
+		const receiver = wrapper.get('.receiver').element as HTMLElement
+		receiver.getBoundingClientRect = () => ({ left: 0, top: 0, width: 390 }) as DOMRect
+		Object.defineProperty(receiver, 'clientWidth', { value: 390 })
+		wrapper.get('.stage').element.setPointerCapture = () => {}
+		await pass(1500)
+		const send = (type: string, x: number) =>
+			wrapper
+				.get('.stage')
+				.element.dispatchEvent(
+					Object.assign(new MouseEvent(type, { clientX: x, bubbles: true }), { pointerId: 1 }),
+				)
+		const slide = () => parseFloat(receiver.style.getPropertyValue('--slide'))
+		send('pointerdown', 300)
+		send('pointermove', 220)
+		await pass(1500)
+		expect(slide()).toBeCloseTo(-80, 0)
+		send('pointermove', 150)
+		await pass(1500)
+		expect(slide()).toBeCloseTo(84, 0)
+		send('pointerup', 150)
+		await pass(2500)
+		expect(slide()).toBeCloseTo(0, 0)
+		expect(dial()).toBe(HOME_STATION - 1)
+	})
+
+	it('follows the arrow keys as they point', async () => {
+		openPhone(true)
+		await tile(HOME_STATION).trigger('keydown', { key: 'ArrowRight' })
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION - 1)
+		await strip().trigger('keydown', { key: 'ArrowLeft' })
+		await pass(0)
+		expect(dial()).toBe(HOME_STATION)
+	})
+
+	it('slips a little until it is used', async () => {
+		openPhone(false)
+		Object.defineProperty(wrapper.get('.receiver').element, 'clientWidth', { value: 390 })
+		await pass(3400)
+		const slipped = strip().element.scrollLeft
+		expect(slipped).toBeGreaterThan(8)
+		expect(slipped).toBeLessThan(TILE / 2)
+		// Only the signal loosens: nothing slides in to give the next project away.
+		const { style } = wrapper.get('.receiver').element as HTMLElement
+		expect(parseFloat(style.getPropertyValue('--slide'))).toBeCloseTo(0, 0)
+		expect(style.getPropertyValue('--text-signal')).toBe('1.000')
+		await pass(2000)
+		expect(strip().element.scrollLeft).toBeLessThan(1)
 	})
 })

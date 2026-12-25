@@ -68,7 +68,7 @@ The site takes Jin's own line literally: *I track early signals, then build to u
 - `src/lib/halftone.ts` — The WebGL shader that turns drawings into halftone dots and mixes in static.
 - `src/components/SignalPortrait.vue`, `src/lib/signalPortrait.ts`, `src/lib/revealLoop.ts` — Jin's portrait on Journey: the picture, the dots that grow into the photo, and when they do.
 - `src/lib/stampRenderer.ts` — Shared single WebGL context for small stamps across the site.
-- `src/components/SignalReceiver.vue` & `SignalStamp.vue` — The homepage dial and reusable stamp component.
+- `src/components/SignalReceiver.vue`, `ProjectStrip.vue` & `SignalStamp.vue` — The homepage dial, the strip that replaces it on phones, and the reusable stamp component.
 - `src/lib/chrome.ts`, `src/lib/pageSwap.ts`, `src/composables/useHeaderOver.ts` — Keep the header in step with the active surface, easing to paper on scroll and holding colours across route swaps until the incoming page is ready.
 
 ## 2. Colors
@@ -79,7 +79,7 @@ Every surface belongs to one of two worlds. Pure white and pure black are never 
 
 Used for the homepage dial, project headers and tiles, the Tools picture panel, Contact, 404, and the footer.
 
-- **Strictly two colours:** one ground and one ink. Text, dots, rules, and buttons all use the ink—no tints, no third colour. Hierarchy comes from size and weight.
+- **Strictly two colours:** one ground and one ink (the phone homepage's strip shows each project in its own pair). Text, dots, rules, and buttons all use the ink—no tints, no third colour. Hierarchy comes from size and weight.
 - **Project pairs:** Each project owns a pair in `src/data/tones.ts`, drawn from how the project itself looks where possible.
 - **Jin's pair:** `home-bg` (`#1d3a2c`) and `home-ink` (`#e8f0d6`), used at the "Now" end of the dial, on Contact/404/footer, and in the mobile full-screen menu.
 - **Shelf spines:** Use the same two-colour rule, defined in `ShelfView.vue`.
@@ -121,8 +121,9 @@ Labels use plain sentence case. Article metadata, post-pager directions, and pro
 The homepage receiver (`SignalReceiver.vue`) is a horizontal slider with one stop per project, oldest (2012) to newest, ending on Jin at "Now".
 
 - **Desktop scale:** Thick marks indicate projects with a live public app; four fine ticks sit between each pair of stations. Controls include Scan, Previous/Next arrows, and Sound (off until requested).
-- **Phone layout (`≤ 759px`):** Only the dial, full width: Scan and sound are hidden, and step arrows are left to swiping (and screen readers). Fine ticks and thick app marks are dropped; labelled major years (`2012`, `2016`, `2020`, `2024`, `Now`) get taller marks. Below the readout text, static clears edge-to-edge so the text and dial sit on clean colour.
-- **Scrolling & discovery:** Vertical swipes always scroll the page, and the receiver fills the screen under the header. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. A full scan never starts on its own.
+- **Phone layout (`≤ 759px`):** A strip of small project pictures (`ProjectStrip.vue`), newest first, replaces the dial and its buttons. The thick line stays put and the pictures slide over it. Tap a picture to go to it, or pull the strip to tune through several. Below the readout text, static clears edge-to-edge so the text and strip sit on clean colour.
+- **Swiping on phones:** Swiping left goes back in time, the way the strip runs. The picture and words move with the finger while the signal breaks up; halfway, in the static, the next project takes over and comes in from the other side.
+- **Scrolling & discovery:** Vertical swipes always scroll the page, and the receiver fills the screen under the header. Until the dial is used, it periodically slips slightly toward the latest project and back while keeping the headline steady. On phones the strip slips a little too, but the picture only loosens and does not slide, so the next project is not given away. A full scan never starts on its own.
 - **Controls & wrapping:** Supports drag, picture swipe, arrow/Page/Home/End keys, step buttons, and Scan (5 seconds per station; pauses while the readout is hovered or focused). Swipes, step buttons, and Scan wrap around the ends; dragging past an end stretches the knob and springs back; arrow keys stop at the ends.
 
 ### The Kite

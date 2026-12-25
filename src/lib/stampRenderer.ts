@@ -1,5 +1,5 @@
 import { Halftone } from '@/lib/halftone'
-import { PHONE } from '@/lib/homeArt'
+import { paintKiteOnly, PHONE } from '@/lib/homeArt'
 import { paintArt } from '@/lib/signalArt'
 import { toRgb } from '@/lib/tuner'
 import type { Tone } from '@/data/tones'
@@ -53,7 +53,8 @@ export function drawStamp(target: HTMLCanvasElement, o: StampOptions) {
 	if (!s) return
 	const { dpr, width, height } = s
 	const side = Math.min(width, height) * o.scale
-	paintArt(o.art, s.picture, o.time, o.dots)
+	if (o.art === 'jin') paintKiteOnly(s.picture)
+	else paintArt(o.art, s.picture, o.time, o.dots)
 	s.halftone.draw(s.picture, {
 		width,
 		height,
@@ -71,7 +72,12 @@ export function drawStamp(target: HTMLCanvasElement, o: StampOptions) {
 }
 
 /** Paints a picture laid out in page pixels, instead of one that sits in a square. */
-export type Scene = (picture: HTMLCanvasElement, width: number, height: number, time: number) => void
+export type Scene = (
+	picture: HTMLCanvasElement,
+	width: number,
+	height: number,
+	time: number,
+) => void
 
 export interface SceneOptions {
 	scene: Scene
