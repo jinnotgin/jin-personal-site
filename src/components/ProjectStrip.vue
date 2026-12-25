@@ -145,7 +145,8 @@ onBeforeUnmount(() => clearTimeout(rest))
 .holder {
 	--tile: 66px;
 	position: relative;
-	padding-bottom: 1.25rem;
+	/* The line takes up the first 12px of this. */
+	padding-bottom: 2rem;
 }
 .strip {
 	display: flex;
