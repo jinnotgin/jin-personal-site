@@ -4,6 +4,7 @@ import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
 import ImageViewer from '@/components/ImageViewer.vue'
+import LoadFailed from '@/components/LoadFailed.vue'
 import PageSkeleton from '@/components/PageSkeleton.vue'
 import SignalStamp from '@/components/SignalStamp.vue'
 import { useHeaderOver } from '@/composables/useHeaderOver'
@@ -20,7 +21,7 @@ import { trackAppOpened } from '@/lib/trackApp'
 
 const route = useRoute()
 const projectSlug = computed(() => String(route.params.slug))
-const { data: project, isLoading } = useCachedAsyncResource(projectSlug, readProjectCache, getProject)
+const { data: project, isLoading, hasFailed, load } = useCachedAsyncResource(projectSlug, readProjectCache, getProject)
 
 useHead(computed(() => (project.value ? projectSeo(project.value) : projectsIndexSeo())))
 const thread = computed(() => (project.value ? threadById(project.value.threads[0]!) : undefined))
@@ -208,6 +209,8 @@ function trackExternalLinkClick(label: string, href: string) {
 			</RouterLink>
 		</nav>
 	</div>
+
+	<LoadFailed v-else-if="hasFailed" class="shell shell--reading" what="this project" @retry="load()" />
 
 	<div class="shell shell--reading" v-else>
 		<h1>Project not found</h1>

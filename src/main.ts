@@ -4,7 +4,7 @@ import posthog from 'posthog-js'
 
 import './main.css'
 import App from './App.vue'
-import { createChunkLoadRecovery } from './lib/deploymentSkew'
+import { createSkewRecovery, installSkewRecovery } from './lib/deploymentSkew'
 import {
 	categories,
 	deslugifyCategory,
@@ -76,11 +76,24 @@ export const createApp = ViteSSG(
 			installPageSwap(router)
 			installLinkPrefetch(router, { post: getPost, project: getProject })
 
-			const chunkLoadRecovery = createChunkLoadRecovery({
-				assign: (path) => window.location.assign(path),
-				sessionStorage: window.sessionStorage,
-				onBeforeAssign: () => { isNavigating.value = true },
+			installSkewRecovery(
+				router,
+				createSkewRecovery({
+					load: (path) => {
+						const url = new URL(path, window.location.origin).href
+						// Assigning the current address may only scroll, so reload it.
+						if (url === window.location.href) window.location.reload()
+						else window.location.assign(url)
+					},
+					sessionStorage: window.sessionStorage,
+					onReload: () => { isNavigating.value = true },
+				}),
+			)
+			// Going back can bring this page back as it was left, bar and all.
+			window.addEventListener('pageshow', (event) => {
+				if (event.persisted) isNavigating.value = false
 			})
+
 			const isLocalhost = ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname)
 			const posthogToken = import.meta.env.VITE_POSTHOG_PROJECT_TOKEN
 
@@ -97,10 +110,8 @@ export const createApp = ViteSSG(
 			}
 
 			router.afterEach((to) => {
-				chunkLoadRecovery.clearRefreshAttempt()
 				document.title = (to.meta.title as string) ?? 'Jin'
 			})
-			router.onError(chunkLoadRecovery.handleRouterError)
 
 			installScrollPositionStore(router)
 		}

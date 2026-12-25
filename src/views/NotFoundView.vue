@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import { useHead } from '@unhead/vue'
 import SignalStamp from '@/components/SignalStamp.vue'
 import { HOME_TONE } from '@/data/tones'
+
+useHead({ title: 'Not found - Jin', meta: [{ name: 'robots', content: 'noindex' }] })
 </script>
 
 <template>

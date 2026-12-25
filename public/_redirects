@@ -1,1 +1,4 @@
 /projects/promptpal-transcribe /projects/shhsaid 301
+/tools/:slug /projects/:slug 301
+/workbench /projects 301
+/workbench/:slug /projects/:slug 301

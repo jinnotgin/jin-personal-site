@@ -4,6 +4,7 @@ import { useHead } from '@unhead/vue'
 import { useRoute, useRouter } from 'vue-router'
 import posthog from 'posthog-js'
 import type { PostMeta } from '@/data/types'
+import LoadFailed from '@/components/LoadFailed.vue'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import {
 	categories,
@@ -70,7 +71,7 @@ async function loadPage(key: string): Promise<PostMeta[]> {
 	}
 }
 
-const { data: visible, isLoading } = useCachedAsyncResource(pageKey, readPageCache, loadPage)
+const { data: visible, isLoading, hasFailed, load } = useCachedAsyncResource(pageKey, readPageCache, loadPage)
 const visiblePosts = computed(() => visible.value ?? [])
 
 const listTransitionKey = computed(() => `${filter.value}:${safePage.value}`)
@@ -139,6 +140,7 @@ watch([safePage, currentPage], ([safe, current]) => {
 					</div>
 				</li>
 			</ul>
+			<LoadFailed v-else-if="hasFailed" key="failed" what="these posts" @retry="load()" />
 			<ul v-else :key="listTransitionKey" class="posts">
 				<li v-for="p in visiblePosts" :key="p.slug">
 					<RouterLink :to="`/writing/${p.slug}`" class="post">

@@ -4,6 +4,7 @@ import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
 import ImageViewer from '@/components/ImageViewer.vue'
+import LoadFailed from '@/components/LoadFailed.vue'
 import PageSkeleton from '@/components/PageSkeleton.vue'
 import { useCachedAsyncResource } from '@/composables/useCachedAsyncResource'
 import { formatDate } from '@/lib/markdown'
@@ -12,7 +13,7 @@ import { postSeo, writingIndexSeo } from '@/lib/seo'
 
 const route = useRoute()
 const postSlug = computed(() => String(route.params.slug))
-const { data: post, isLoading } = useCachedAsyncResource(postSlug, readPostCache, getPost)
+const { data: post, isLoading, hasFailed, load } = useCachedAsyncResource(postSlug, readPostCache, getPost)
 
 useHead(computed(() => (post.value ? postSeo(post.value) : writingIndexSeo())))
 
@@ -95,6 +96,8 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 			</nav>
 		</footer>
 	</article>
+
+	<LoadFailed v-else-if="hasFailed" class="shell shell--reading" what="this post" @retry="load()" />
 
 	<div class="shell shell--reading" v-else>
 		<h1>Post not found</h1>

@@ -59,7 +59,8 @@ export default defineConfig({
         '/:pathMatch(.*)*',
       ])
 
-      return paths
+      // 404.html makes Cloudflare Pages answer 404 instead of sending the home page.
+      return [...paths, '/404']
         .filter((p) => !skipPatterns.has(p))
         .flatMap((path) => {
           if (path === '/projects/:slug') return projectSlugs.map((s) => `/projects/${s}`)

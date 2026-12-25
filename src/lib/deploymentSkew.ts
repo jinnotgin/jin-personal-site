@@ -1,43 +1,82 @@
-const REFRESH_ATTEMPT_KEY = 'jin:chunk-refresh-attempted'
-const CHUNK_LOAD_ERROR_PATTERNS = [
-	'Failed to fetch dynamically imported module',
-	'Importing a module script failed',
-	'error loading dynamically imported module',
-]
+import type { Router } from 'vue-router'
 
-type StorageLike = Pick<Storage, 'getItem' | 'removeItem' | 'setItem'>
+/**
+ * A tab opened before a deployment asks for files that no longer exist. Loading
+ * the wanted page from the server again brings the new version.
+ */
+const RELOADED_AT_KEY = 'jin:skew-reloaded-at'
+/** One reload per minute, so a file that stays missing cannot cause a loop. */
+const RELOAD_GAP = 60_000
 
-interface ChunkLoadRecoveryOptions {
-	assign: (path: string) => void
-	sessionStorage: StorageLike
-	onBeforeAssign?: () => void
+interface SkewRecoveryOptions {
+	load: (path: string) => void
+	sessionStorage: Pick<Storage, 'getItem' | 'setItem'>
+	onReload?: () => void
+	now?: () => number
+	isOnline?: () => boolean
 }
 
-interface FailedRoute {
-	fullPath?: string
-}
+export function createSkewRecovery({
+	load,
+	sessionStorage,
+	onReload,
+	now = Date.now,
+	isOnline = () => navigator.onLine,
+}: SkewRecoveryOptions) {
+	const failures = new WeakSet<object>()
+	let sawFailure = false
 
-function isChunkLoadError(error: unknown) {
-	if (!(error instanceof Error)) return false
-	return CHUNK_LOAD_ERROR_PATTERNS.some((pattern) => error.message.includes(pattern))
-}
+	function reload(path: string) {
+		const last = Number(sessionStorage.getItem(RELOADED_AT_KEY) ?? 0)
+		if (!isOnline() || now() - last < RELOAD_GAP) return false
 
-export function createChunkLoadRecovery({ assign, sessionStorage, onBeforeAssign }: ChunkLoadRecoveryOptions) {
-	function freshNavigate(path: string) {
-		if (sessionStorage.getItem(REFRESH_ATTEMPT_KEY)) return
-
-		sessionStorage.setItem(REFRESH_ATTEMPT_KEY, 'true')
-		onBeforeAssign?.()
-		assign(path)
+		sessionStorage.setItem(RELOADED_AT_KEY, String(now()))
+		onReload?.()
+		load(path)
+		return true
 	}
 
 	return {
-		clearRefreshAttempt() {
-			sessionStorage.removeItem(REFRESH_ATTEMPT_KEY)
+		/** Only remembers the error: it may come from an early load nobody asked for. */
+		noteFailure(error: unknown) {
+			sawFailure = true
+			if (error instanceof Error) failures.add(error)
 		},
-		handleRouterError(error: unknown, to: FailedRoute) {
-			if (!isChunkLoadError(error)) return
-			freshNavigate(to.fullPath || window.location.href)
+		/** Returns whether the page is about to reload. */
+		recover(error: unknown, path: string) {
+			return error instanceof Error && failures.has(error) && reload(path)
+		},
+		/**
+		 * Vite asks for each stylesheet once, so after a failed early load the page
+		 * could open unstyled. Load it from the server instead.
+		 */
+		beforeNavigate(path: string) {
+			return sawFailure && reload(path)
 		},
 	}
+}
+
+type SkewRecovery = ReturnType<typeof createSkewRecovery>
+let active: SkewRecovery | undefined
+
+export function installSkewRecovery(router: Router, recovery: SkewRecovery) {
+	active = recovery
+
+	// Vite reports every file it fails to load here, in builds only.
+	window.addEventListener('vite:preloadError', (event) => recovery.noteFailure(event.payload))
+
+	router.beforeEach((to, from) => {
+		if (!from.matched.length || to.path === from.path) return
+		// Never settles, which holds the current page until the new one replaces it.
+		if (recovery.beforeNavigate(to.fullPath)) return new Promise<void>(() => {})
+	})
+	router.onError((error, to) => {
+		recovery.recover(error, to.fullPath)
+	})
+}
+
+/** For content that loads after its route has opened. */
+export function recoverFromSkew(error: unknown) {
+	const { pathname, search, hash } = window.location
+	return active?.recover(error, pathname + search + hash) ?? false
 }
