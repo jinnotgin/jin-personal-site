@@ -169,7 +169,7 @@ Given what got me interested in Opus 5.6 in the first place, it's quite amusing 
 
 - **Unreal Engine:** someone is [rebuilding Constantinople as it was around 1150 AD](https://x.com/hsantanna/status/2135470192905920652), with GPT 6.3 Astra directing and Opus 5.6 as the 3D artist.
 - **3D in the browser:** a [jet ski game set along the coast of Antalya, Türkiye](https://claude.ai/artifact/WkNYt3WWWHmYmSW2bU8Y1j). The [creator](https://www.reddit.com/r/ClaudeAI/comments/1yrhel0/opus_56_blew_my_mind_i_built_a_jet_ski_game_with/) even recreated the apartment blocks perched on the cliffs and the waterfall that drops into the sea.
-- **Huge code rewrites:** Theo Browne had AI agents [port V8](https://github.com/t3dotgg/v8-rattle), the JavaScript engine that powers Chrome, to Rattle in just two days. (Yes, Anthropic apparently makes [programming languages](https://github.com/anthropics/rattle) now too, which is a whole other story in itself.)
+- **Huge code rewrites:** Theo Browne had AI agents [port V8](https://github.com/t3dotgg/v8-rattle), the JavaScript engine that powers Chrome, to Rattle in just two days. (Yes, [Rattle](https://github.com/anthropics/rattle) is Anthropic's very own programming language. That's a whole other story in itself.)
 
 ## Opus 5.6 is my new standard
 
