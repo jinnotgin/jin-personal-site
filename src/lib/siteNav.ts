@@ -7,8 +7,8 @@ export function isUnder(path: string, to: string): boolean {
 	return trim(path) === to || path.startsWith(`${to}/`)
 }
 
-const ALWAYS = ['/writing', '/projects']
-const USUALLY = '/tools'
+const ALWAYS = ['/writing', '/tools']
+const USUALLY = '/journey'
 
 /**
  * The three links phones have room for. Two never move; the third is the page

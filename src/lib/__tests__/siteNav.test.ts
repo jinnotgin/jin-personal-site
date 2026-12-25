@@ -4,15 +4,15 @@ import { isUnder, quickNav } from '@/lib/siteNav'
 const labels = (path: string) => quickNav(path).map((item) => item.label)
 
 describe('quickNav', () => {
-	it('shows Tools third when no other page needs the spot', () => {
-		for (const path of ['/', '/writing', '/projects/testforge', '/tools', '/nowhere'])
-			expect(labels(path)).toEqual(['Writing', 'Projects', 'Tools'])
+	it('shows Journey third when no other page needs the spot', () => {
+		for (const path of ['/', '/writing', '/tools', '/journey', '/nowhere'])
+			expect(labels(path)).toEqual(['Writing', 'Tools', 'Journey'])
 	})
 
 	it('gives the third spot to the current page when it would be hidden', () => {
-		expect(labels('/journey')).toEqual(['Writing', 'Projects', 'Journey'])
-		expect(labels('/shelf/')).toEqual(['Writing', 'Projects', 'Shelf'])
-		expect(labels('/contact')).toEqual(['Writing', 'Projects', 'Contact'])
+		expect(labels('/projects/testforge')).toEqual(['Writing', 'Tools', 'Projects'])
+		expect(labels('/shelf/')).toEqual(['Writing', 'Tools', 'Shelf'])
+		expect(labels('/contact')).toEqual(['Writing', 'Tools', 'Contact'])
 	})
 })
 
