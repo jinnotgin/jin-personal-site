@@ -39,6 +39,8 @@ const progress = ref(0)
 /** Whether the dial has been used since arriving here. Opening on a project counts. */
 const used = ref(!isHome.value)
 const nudging = ref(false)
+/** The year the strip is passing on its run back to now, or null when it is not on one. */
+const passing = ref<string | null>(null)
 
 const root = ref<HTMLElement | null>(null)
 const stage = ref<HTMLElement | null>(null)
@@ -231,11 +233,13 @@ function frame(now: number) {
 		(position === HOME_STATION || nearestStation(position) !== HOME_STATION)
 	)
 		steady = false
-	grip = approach(grip, steady ? 0 : 1, 14, dt)
+	if (run) keepRunning(run, dt)
+	grip = approach(grip, steady || run ? 0 : 1, 14, dt)
 	// In the nudge the knob travels further than the picture, which only starts to break up.
 	const slip = small ? SLIP_BACK : 0.85
 	const needleTo = nudging.value ? HOME_STATION - slip : target + stretch
-	if (!pulling) needle = approach(needle, needleTo, small ? together : dragging ? 24 : 9, dt)
+	if (!pulling && !run)
+		needle = approach(needle, needleTo, small ? together : dragging ? 24 : 9, dt)
 	if (Math.abs(needle - needleTo) < 0.001) needle = needleTo
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
@@ -277,7 +281,7 @@ async function showStill() {
 	render()
 }
 
-type How = 'drag' | 'keys' | 'buttons' | 'swipe' | 'strip' | 'scan' | 'site_name'
+type How = 'drag' | 'keys' | 'buttons' | 'swipe' | 'strip' | 'scan' | 'site_name' | 'restart'
 
 /** One station along. The ends join up, so every step does something. */
 function step(by: 1 | -1, how: How) {
@@ -287,6 +291,7 @@ function step(by: 1 | -1, how: How) {
 
 function tuneTo(index: number, how: How) {
 	const to = nearestStation(index)
+	endRun()
 	used.value = true
 	// From far away, arrive from the next station over instead of flashing through all of them.
 	if (Math.abs(to - position) > 1.3) position = to - Math.sign(to - position) * 1.3
@@ -450,6 +455,51 @@ function onStripPick(index: number) {
 	if (index !== nearestStation(target) || target !== nearestStation(target)) tuneTo(index, 'strip')
 }
 
+/* ---- Starting again: the strip runs back to now, with static above it and the years going by ---- */
+
+const RUN = 1.7
+/** How far through the run "Now" starts to come in. */
+const ARRIVE = 0.8
+/** Far enough off a station for there to be only static. */
+const OFF = 0.46
+
+let run: { from: number; spent: number } | null = null
+
+function onRestart() {
+	pulling = false
+	const [at, from] = [position, needle]
+	tuneTo(HOME_STATION, 'restart')
+	if (reduced) return
+	// Stay on this project, lost in static, until the end of the run.
+	position = at
+	target = nearestStation(at) + OFF
+	run = { from, spent: 0 }
+}
+
+function keepRunning(r: { from: number; spent: number }, dt: number) {
+	r.spent += dt / RUN
+	const t = Math.min(1, r.spent)
+	const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
+	needle = r.from + (HOME_STATION - r.from) * eased
+	const { slug, year } = stations[nearestStation(needle)]!
+	passing.value = slug === 'jin' ? 'Now' : String(year)
+	if (t >= ARRIVE && target !== HOME_STATION) arrive()
+	if (t === 1) endRun()
+}
+
+function arrive() {
+	position = HOME_STATION - OFF
+	target = HOME_STATION
+}
+
+/** Cut short, a run still ends at now. */
+function endRun() {
+	if (!run) return
+	run = null
+	passing.value = null
+	if (target !== HOME_STATION) arrive()
+}
+
 /* ---- Swiping the picture ---- */
 
 /** The strip has two ends, so past them it gives a little, and springs back when let go. */
@@ -572,6 +622,7 @@ function endNudge() {
 
 /** Any input puts the dial back first, so it acts on where the dial really is. */
 function onInput() {
+	endRun()
 	endNudge()
 	planNudge(WAIT)
 }
@@ -700,6 +751,7 @@ onBeforeUnmount(() => {
 					</p>
 				</template>
 			</div>
+			<p v-if="passing" class="passing" aria-hidden="true">{{ passing }}</p>
 		</div>
 
 		<div class="deck">
@@ -795,6 +847,7 @@ onBeforeUnmount(() => {
 				@pick="onStripPick"
 				@pull="onStripPull"
 				@settle="onStripSettle"
+				@restart="onRestart"
 				@keydown="onKey"
 			/>
 		</div>
@@ -893,6 +946,20 @@ onBeforeUnmount(() => {
 .way--main:hover {
 	background: var(--bg);
 	color: var(--ink);
+}
+/* Stands where the words do, and gives way to them as they come in. */
+.passing {
+	position: absolute;
+	left: var(--gutter);
+	bottom: 1.5rem;
+	font-family: var(--font-display);
+	font-size: clamp(4rem, 22vw, 8rem);
+	font-weight: 800;
+	font-stretch: 75%;
+	font-variant-numeric: tabular-nums;
+	line-height: 0.9;
+	opacity: calc(1 - 2 * var(--text-signal));
+	pointer-events: none;
 }
 
 .project-strip {

@@ -582,4 +582,66 @@ describe('the picture strip on phones', () => {
 		await pass(2000)
 		expect(strip().element.scrollLeft).toBeLessThan(1)
 	})
+
+	describe('starting again from the oldest project', () => {
+		const again = () => wrapper.get('.again')
+		const year = () => wrapper.find('.passing')
+
+		it('runs the strip back to now through static, counting the years', async () => {
+			lastTuned.index = 0
+			openPhone(false)
+			await pass(1500)
+			expect(again().text()).toBe('Start again')
+			await again().trigger('click')
+			const [seen, years, places] = [new Set<number>(), new Set<string>(), [] as number[]]
+			for (let i = 0; i < 20; i++) {
+				await pass(100)
+				seen.add(dial())
+				if (year().exists()) years.add(year().text())
+				places.push(strip().element.scrollLeft)
+			}
+			// Only the two ends tune in, so the page never flashes through every colour.
+			expect([...seen]).toEqual([0, HOME_STATION])
+			expect(years.size).toBeGreaterThan(5)
+			expect(places).toEqual([...places].sort((a, b) => b - a))
+			expect(places[places.length - 1]).toBeCloseTo(0, 0)
+			expect(year().exists()).toBe(false)
+			expect(posthog.capture).toHaveBeenCalledTimes(1)
+			expect(posthog.capture).toHaveBeenLastCalledWith(
+				'project_browsed',
+				expect.objectContaining({ project_slug: 'jin', method: 'restart' }),
+			)
+		})
+
+		it('goes straight there with reduced motion', async () => {
+			lastTuned.index = 0
+			openPhone(true)
+			await again().trigger('click')
+			await pass(0)
+			expect(dial()).toBe(HOME_STATION)
+			expect(year().exists()).toBe(false)
+		})
+
+		it('gives way to a tap on a picture', async () => {
+			lastTuned.index = 0
+			openPhone(false)
+			await pass(1500)
+			await again().trigger('click')
+			await pass(700)
+			await tile(5).trigger('pointerdown')
+			await tile(5).trigger('click')
+			await pass(3000)
+			expect(dial()).toBe(5)
+			expect(strip().element.scrollLeft).toBeCloseTo((HOME_STATION - 5) * TILE, 0)
+			expect(year().exists()).toBe(false)
+		})
+
+		it('can be tabbed to only where it can be seen', async () => {
+			openPhone(true)
+			expect(again().attributes('tabindex')).toBe('-1')
+			await tile(0).trigger('click')
+			await pass(0)
+			expect(again().attributes('tabindex')).toBe('0')
+		})
+	})
 })

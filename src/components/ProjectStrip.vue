@@ -11,6 +11,8 @@ const emit = defineEmits<{
 	pull: [position: number]
 	/** The strip has come to rest after a pull. */
 	settle: []
+	/** The way back from the oldest picture was tapped. */
+	restart: []
 	keydown: [event: KeyboardEvent]
 }>()
 
@@ -89,10 +91,19 @@ function onScroll() {
 	waitForRest()
 }
 
-function pick(station: number) {
+function letGo() {
 	clearTimeout(rest)
 	theirs = touching = pulled = false
+}
+
+function pick(station: number) {
+	letGo()
 	emit('pick', station)
+}
+
+function restart() {
+	letGo()
+	emit('restart')
 }
 
 /** The arrow keys go the way they point, which here is the other way through time. */
@@ -147,6 +158,23 @@ onBeforeUnmount(() => clearTimeout(rest))
 			>
 				<SignalStamp :art="t.slug" :tone="t.tone" :dots="30" :scale="0.86" />
 			</button>
+			<div class="end">
+				<button type="button" class="again" :tabindex="station === 0 ? 0 : -1" @click="restart">
+					<svg
+						viewBox="0 0 26 26"
+						width="26"
+						height="26"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="3"
+						aria-hidden="true"
+					>
+						<path d="M6.2 7.2A9.5 9.5 0 1 1 3.6 15" />
+						<path d="M5.5 1v7.5H13" />
+					</svg>
+					Start again
+				</button>
+			</div>
 		</div>
 		<span class="line" aria-hidden="true"></span>
 	</div>
@@ -169,11 +197,29 @@ onBeforeUnmount(() => clearTimeout(rest))
 .strip::-webkit-scrollbar {
 	display: none;
 }
-/* Room for the last picture to reach the line. */
-.strip::after {
-	content: '';
+/* Room for the last picture to reach the line, and the way back to the first. */
+.end {
 	flex: none;
 	width: calc(100% - var(--tile));
+}
+.again {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	height: var(--tile);
+	padding: 0 1.1rem;
+	border: 0;
+	background: none;
+	color: var(--ink);
+	font-size: 1.1rem;
+	font-weight: 600;
+	white-space: nowrap;
+	cursor: pointer;
+	-webkit-tap-highlight-color: transparent;
+}
+.again:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: -3px;
 }
 .tile {
 	position: relative;
