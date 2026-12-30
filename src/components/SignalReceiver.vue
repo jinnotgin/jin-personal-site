@@ -224,7 +224,7 @@ function frame(now: number) {
 	warm = Math.min(1, warm + dt / 1.3)
 	// On phones the strip and the picture move as one, close behind the finger.
 	const small = phone?.matches
-	const together = pulling || swipe?.moved ? 24 : 6.5
+	const together = pulling || swipe?.moved || tugging.value ? 24 : 6.5
 	position = approach(position, target, small ? together : dragging ? 16 : 6.5, dt)
 	if (Math.abs(position - target) < 0.004) position = target
 	if (
@@ -241,6 +241,7 @@ function frame(now: number) {
 	if (!pulling && !run)
 		needle = approach(needle, needleTo, small ? together : dragging ? 24 : 9, dt)
 	if (Math.abs(needle - needleTo) < 0.001) needle = needleTo
+	if (pulling || run || swipe?.moved || !atOldest()) movedAt = now
 	pointer.strength = approach(pointer.strength, pointer.wanted, 6, dt)
 	settle()
 	// Colour follows slowly, so sweeping the dial never strobes the page.
@@ -270,6 +271,7 @@ function wake() {
 /** Without motion: change station outright and draw one still. */
 async function showStill() {
 	position = needle = target
+	movedAt = performance.now()
 	warm = 1
 	time = STILL_TIME
 	settle()
@@ -446,6 +448,7 @@ function onStripSettle() {
 	if (!pulling) return
 	const to = nearestStation(needle)
 	pulling = false
+	movedAt = performance.now()
 	if (to === pulledFrom) backTo(to)
 	else tuneTo(to, 'strip')
 }
@@ -467,13 +470,16 @@ let run: { from: number; spent: number } | null = null
 
 function onRestart() {
 	pulling = false
+	swipe = null
 	const [at, from] = [position, needle]
 	tuneTo(HOME_STATION, 'restart')
 	if (reduced) return
 	// Stay on this project, lost in static, until the end of the run.
 	position = at
-	target = nearestStation(at) + OFF
+	// Already pulled past the end, carry on that way, so the picture does not come back first.
+	target = nearestStation(at) + (at < 0 ? -OFF : OFF)
 	run = { from, spent: 0 }
+	passing.value = String(current.value.year)
 }
 
 function keepRunning(r: { from: number; spent: number }, dt: number) {
@@ -500,6 +506,43 @@ function endRun() {
 	if (target !== HOME_STATION) arrive()
 }
 
+/* ---- Pulling past the oldest project, which starts again ---- */
+
+/** How far to pull, in pixels. */
+const TUG = 90
+/** How long the strip must have been still first, so that arriving at the end never counts. */
+const STILL_FOR = 250
+
+const tug = ref(0)
+const tugging = ref(false)
+/** When the strip was last on its way somewhere, or away from the oldest project. */
+let movedAt = 0
+
+const atOldest = () =>
+	target === 0 && Math.abs(position) < 0.02 && Math.abs(needle) < 0.02 && station.value === 0
+
+const canTug = () =>
+	!!phone?.matches && !run && !pulling && atOldest() && performance.now() - movedAt >= STILL_FOR
+
+function onTug(by: number) {
+	if (!tugging.value) {
+		tugging.value = true
+		steady = false
+		stopScan()
+	}
+	tug.value = Math.max(0, Math.min(1, by / TUG))
+	target = give(-by / swipeLength(root.value!.clientWidth || TUG))
+}
+
+function onUntug(letGo: boolean) {
+	const all = tug.value === 1
+	tugging.value = false
+	tug.value = 0
+	movedAt = performance.now()
+	if (letGo && all) onRestart()
+	else backTo(0)
+}
+
 /* ---- Swiping the picture ---- */
 
 /** The strip has two ends, so past them it gives a little, and springs back when let go. */
@@ -511,11 +554,17 @@ function give(at: number) {
 /** Which way through time a swipe to the right goes. The strip runs the other way to the dial. */
 const swipeWay = () => (phone?.matches ? 1 : -1)
 
-let swipe: { x: number; id: number; from: number; moved: boolean } | null = null
+let swipe: { x: number; id: number; from: number; moved: boolean; tugs: boolean } | null = null
 
 function onStageDown(e: PointerEvent) {
 	if (e.button || (e.target as HTMLElement).closest('a, button')) return
-	swipe = { x: e.clientX, id: e.pointerId, from: nearestStation(target), moved: false }
+	swipe = {
+		x: e.clientX,
+		id: e.pointerId,
+		from: nearestStation(target),
+		moved: false,
+		tugs: canTug(),
+	}
 }
 
 function onStageMove(e: PointerEvent) {
@@ -532,6 +581,7 @@ function onStageMove(e: PointerEvent) {
 		stopScan()
 		;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
 	}
+	if (swipe.tugs && (dx < 0 || tugging.value)) return onTug(-dx)
 	const travel = (swipeWay() * dx) / swipeLength(box.width)
 	const to = swipe.from + Math.max(-1, Math.min(1, travel))
 	// On the dial there is only static past an end, until letting go lands on the other end.
@@ -543,6 +593,7 @@ function onStageUp(e: PointerEvent) {
 	const { moved, from, x } = swipe
 	swipe = null
 	if (!moved) return
+	if (tugging.value) return onUntug(true)
 	const dx = e.clientX - x
 	if (Math.abs(dx) <= 45) return backTo(from)
 	const way = (Math.sign(dx) * swipeWay()) as 1 | -1
@@ -556,7 +607,8 @@ function onStageLeave() {
 }
 
 function onStageCancel() {
-	if (swipe?.moved) target = swipe.from
+	if (tugging.value) onUntug(false)
+	else if (swipe?.moved) target = swipe.from
 	swipe = null
 }
 
@@ -844,10 +896,16 @@ onBeforeUnmount(() => {
 				ref="strip"
 				class="project-strip"
 				:station="station"
+				:tug="tug"
+				:tugging="tugging"
+				:running="passing !== null"
+				:can-tug="canTug"
 				@pick="onStripPick"
 				@pull="onStripPull"
 				@settle="onStripSettle"
 				@restart="onRestart"
+				@tug="onTug"
+				@untug="onUntug"
 				@keydown="onKey"
 			/>
 		</div>

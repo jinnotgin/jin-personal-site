@@ -487,7 +487,7 @@ describe('the picture strip on phones', () => {
 
 	it.each([
 		['now', HOME_STATION, 150],
-		['the oldest project', 0, -150],
+		['the oldest project', 0, -60],
 	])('gives a little past %s, then springs back', async (_, end, by) => {
 		lastTuned.index = end
 		openPhone(false)
@@ -642,6 +642,131 @@ describe('the picture strip on phones', () => {
 			await tile(0).trigger('click')
 			await pass(0)
 			expect(again().attributes('tabindex')).toBe('0')
+		})
+
+		describe('by pulling past the end', () => {
+			const receiver = () => wrapper.get('.receiver').element as HTMLElement
+			const drawn = () =>
+				Number(wrapper.get<HTMLElement>('.holder').element.style.getPropertyValue('--tug'))
+
+			async function openAt(index: number, reduced = false) {
+				lastTuned.index = index
+				openPhone(reduced)
+				receiver().getBoundingClientRect = () => ({ left: 0, top: 0, width: 390 }) as DOMRect
+				Object.defineProperty(receiver(), 'clientWidth', { value: 390 })
+				wrapper.get('.stage').element.setPointerCapture = () => {}
+				await pass(1500)
+			}
+
+			/** The same pull, made on the picture or on the strip. */
+			const send = {
+				picture: async (type: 'down' | 'move' | 'up' | 'cancel', x: number) => {
+					wrapper.get('.stage').element.dispatchEvent(
+						Object.assign(new MouseEvent(`pointer${type}`, { clientX: x, bubbles: true }), {
+							pointerId: 1,
+						}),
+					)
+					await pass(50)
+				},
+				strip: async (type: 'down' | 'move' | 'up' | 'cancel', x: number) => {
+					const name = { down: 'start', move: 'move', up: 'end', cancel: 'cancel' }[type]
+					const on = type === 'down' || type === 'move'
+					await strip().trigger(`touch${name}`, { touches: on ? [{ clientX: x, clientY: 0 }] : [] })
+					await pass(50)
+				},
+			}
+
+			describe.each(['picture', 'strip'] as const)('on the %s', (where) => {
+				const act = send[where]
+
+				it('stretches the line, asks to let go, then runs back', async () => {
+					await openAt(0)
+					await act('down', 300)
+					await act('move', 255)
+					expect(drawn()).toBeCloseTo(0.5, 1)
+					expect(again().text()).toBe('Start again')
+					await act('move', 200)
+					expect(drawn()).toBe(1)
+					expect(again().text()).toBe('Let go')
+					expect(posthog.capture).not.toHaveBeenCalled()
+					await act('up', 200)
+					expect(drawn()).toBe(0)
+					await pass(2500)
+					expect(dial()).toBe(HOME_STATION)
+					expect(strip().element.scrollLeft).toBeCloseTo(0, 0)
+				})
+
+				it.each([
+					['let go early', 'up', 240],
+					['slid back', 'up', 290],
+					['taken over by the browser', 'cancel', 180],
+				] as const)('does nothing when %s', async (_, how, x) => {
+					await openAt(0)
+					await act('down', 300)
+					await act('move', 180)
+					await act('move', x)
+					await act(how, x)
+					await pass(2500)
+					expect(dial()).toBe(0)
+					expect(drawn()).toBe(0)
+					expect(wrapper.get<HTMLElement>('.holder').element.style.transform).toBe('')
+					expect(posthog.capture).not.toHaveBeenCalled()
+				})
+
+				it('works with reduced motion', async () => {
+					await openAt(0, true)
+					await act('down', 300)
+					await act('move', 180)
+					expect(drawn()).toBe(1)
+					await act('up', 180)
+					expect(dial()).toBe(HOME_STATION)
+				})
+			})
+
+			it('ignores the swipe that arrives at the end, and one straight after it', async () => {
+				await openAt(1)
+				await send.picture('down', 380)
+				await send.picture('move', 20)
+				expect(drawn()).toBe(0)
+				await send.picture('up', 20)
+				await send.picture('down', 300)
+				await send.picture('move', 180)
+				expect(drawn()).toBe(0)
+				await send.picture('up', 180)
+				await pass(2000)
+				expect(dial()).toBe(0)
+			})
+
+			it('ignores the strip until it has glided to a stop', async () => {
+				await openAt(3)
+				await pull(HOME_STATION * TILE)
+				await send.strip('move', 100)
+				expect(drawn()).toBe(0)
+				await strip().trigger('touchend')
+				await send.strip('down', 300)
+				await send.strip('move', 180)
+				expect(drawn()).toBe(0)
+				await send.strip('up', 180)
+				await pass(2000)
+				expect(dial()).toBe(0)
+				await send.strip('down', 300)
+				await send.strip('move', 180)
+				expect(drawn()).toBe(1)
+			})
+
+			it('leaves scrolling the page and pulling the other way alone', async () => {
+				await openAt(0)
+				for (const [x, y] of [
+					[290, 80],
+					[340, 0],
+				]) {
+					await send.strip('down', 300)
+					await strip().trigger('touchmove', { touches: [{ clientX: x, clientY: y }] })
+					await send.strip('move', 150)
+					expect(drawn()).toBe(0)
+					await send.strip('up', 150)
+				}
+			})
 		})
 	})
 })

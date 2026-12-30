@@ -3,7 +3,17 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import SignalStamp from '@/components/SignalStamp.vue'
 import { clampPosition, HOME_STATION, stations } from '@/lib/tuner'
 
-const props = defineProps<{ station: number }>()
+const props = defineProps<{
+	station: number
+	/** How far past the end it is pulled: at 1, letting go starts again. */
+	tug: number
+	/** A finger is pulling past the end now. */
+	tugging: boolean
+	/** It is on its way back to now. */
+	running: boolean
+	/** Whether a finger that goes down now may pull past the end. */
+	canTug: () => boolean
+}>()
 const emit = defineEmits<{
 	/** A picture was tapped. */
 	pick: [station: number]
@@ -13,6 +23,10 @@ const emit = defineEmits<{
 	settle: []
 	/** The way back from the oldest picture was tapped. */
 	restart: []
+	/** Pulled past the end by this many pixels. */
+	tug: [by: number]
+	/** The pull past the end is over: let go, or taken away by the browser. */
+	untug: [letGo: boolean]
 	keydown: [event: KeyboardEvent]
 }>()
 
@@ -44,7 +58,9 @@ function follow(position: number, slide: number) {
 }
 
 const shift = (by: number) => {
-	if (holder.value) holder.value.style.transform = by ? `translateX(${by.toFixed(1)}px)` : ''
+	if (!holder.value) return
+	holder.value.style.transform = by ? `translateX(${by.toFixed(1)}px)` : ''
+	holder.value.style.setProperty('--shift', `${by.toFixed(1)}px`)
 }
 
 defineExpose({ follow })
@@ -55,13 +71,45 @@ function take() {
 	clearTimeout(rest)
 }
 
-function onTouchStart() {
+/** A finger that went down at rest on the oldest picture, and so may pull past the end. */
+let grab: { x: number; y: number } | null = null
+let tugged = false
+
+function onTouchStart(e: TouchEvent) {
+	if (tugged) return
+	const finger = e.touches?.length === 1 ? e.touches[0]! : null
+	grab = finger && props.canTug() ? { x: finger.clientX, y: finger.clientY } : null
 	touching = true
 	take()
 }
 
-function onTouchEnd() {
+/** There is nothing left to scroll, so a pull past the end is followed here instead. */
+function onTouchMove(e: TouchEvent) {
+	const finger = e.touches?.[0]
+	if (!grab || !finger) return
+	const by = grab.x - finger.clientX
+	if (!tugged) {
+		const down = Math.abs(finger.clientY - grab.y)
+		if (Math.max(Math.abs(by), down) < 6) return
+		if (by <= down) {
+			grab = null
+			return
+		}
+		tugged = true
+		theirs = false
+	}
+	if (e.cancelable) e.preventDefault()
+	emit('tug', by)
+}
+
+function onTouchEnd(e: TouchEvent) {
 	touching = false
+	grab = null
+	if (tugged) {
+		tugged = false
+		emit('untug', e.type === 'touchend')
+		return
+	}
 	waitForRest()
 }
 
@@ -133,13 +181,19 @@ onBeforeUnmount(() => clearTimeout(rest))
 </script>
 
 <template>
-	<div ref="holder" class="holder">
+	<div
+		ref="holder"
+		class="holder"
+		:class="{ 'is-tugged': tugging, 'is-ready': tug === 1 || running, 'is-running': running }"
+		:style="{ '--tug': tug }"
+	>
 		<div
 			ref="el"
 			class="strip"
 			role="group"
 			aria-label="Projects, newest first"
 			@touchstart.passive="onTouchStart"
+			@touchmove="onTouchMove"
 			@touchend.passive="onTouchEnd"
 			@touchcancel.passive="onTouchEnd"
 			@wheel.passive="onWheel"
@@ -159,20 +213,24 @@ onBeforeUnmount(() => clearTimeout(rest))
 				<SignalStamp :art="t.slug" :tone="t.tone" :dots="30" :scale="0.86" />
 			</button>
 			<div class="end">
-				<button type="button" class="again" :tabindex="station === 0 ? 0 : -1" @click="restart">
-					<svg
-						viewBox="0 0 26 26"
-						width="26"
-						height="26"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="3"
-						aria-hidden="true"
-					>
-						<path d="M6.2 7.2A9.5 9.5 0 1 1 3.6 15" />
-						<path d="M5.5 1v7.5H13" />
+				<button
+					type="button"
+					class="again"
+					:class="{ 'is-here': station === 0 }"
+					aria-label="Start again"
+					:tabindex="station === 0 ? 0 : -1"
+					@click="restart"
+				>
+					<svg viewBox="-10 -10 46 46" width="46" height="46" aria-hidden="true">
+						<circle class="disc" cx="13" cy="13" r="22.5" />
+						<g class="spin">
+							<g class="arrow" fill="none" stroke-width="3">
+								<path d="M6.2 7.2A9.5 9.5 0 1 1 3.6 15" />
+								<path d="M5.5 1v7.5H13" />
+							</g>
+						</g>
 					</svg>
-					Start again
+					{{ tug === 1 ? 'Let go' : 'Start again' }}
 				</button>
 			</div>
 		</div>
@@ -205,9 +263,9 @@ onBeforeUnmount(() => clearTimeout(rest))
 .again {
 	display: flex;
 	align-items: center;
-	gap: 0.6rem;
+	gap: 0.3rem;
 	height: var(--tile);
-	padding: 0 1.1rem;
+	padding: 0 1.1rem 0 0.6rem;
 	border: 0;
 	background: none;
 	color: var(--ink);
@@ -216,6 +274,43 @@ onBeforeUnmount(() => clearTimeout(rest))
 	white-space: nowrap;
 	cursor: pointer;
 	-webkit-tap-highlight-color: transparent;
+}
+/* As the line stretches the arrow turns with it, once round, and then the icon fills in. */
+.disc,
+.arrow,
+.spin {
+	transform-origin: 13px 13px;
+}
+.disc {
+	fill: var(--ink);
+	transform: scale(0);
+	transition: transform 0.2s var(--ease-out-quint);
+}
+.arrow {
+	stroke: var(--ink);
+	transform: rotate(calc(var(--tug) * -360deg));
+	transition: transform 0.3s var(--ease-out-quint);
+}
+.is-tugged .arrow {
+	transition: none;
+}
+.is-ready .disc {
+	transform: none;
+}
+.is-ready .arrow {
+	stroke: var(--bg);
+}
+/* One turn on arriving, to show that it does something. */
+.is-here .spin {
+	animation: turn 0.8s 0.3s var(--ease-out-quint);
+}
+.is-running .spin {
+	animation: turn 0.6s linear infinite;
+}
+@keyframes turn {
+	to {
+		transform: rotate(-360deg);
+	}
 }
 .again:focus-visible {
 	outline: 3px solid var(--ink);
@@ -250,9 +345,16 @@ onBeforeUnmount(() => clearTimeout(rest))
 	position: absolute;
 	top: calc(var(--tile) + 6px);
 	left: var(--gutter);
-	width: var(--tile);
+	/* Pulled past the end, it reaches for the far side, making up for the strip giving a little. */
+	width: calc(
+		var(--tile) + var(--tug) * (100% - 2 * var(--gutter) - var(--tile) - var(--shift, 0px))
+	);
 	height: 6px;
 	background: var(--ink);
 	pointer-events: none;
+	transition: width 0.35s var(--ease-out-quint);
+}
+.is-tugged .line {
+	transition: none;
 }
 </style>
