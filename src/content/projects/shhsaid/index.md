@@ -6,7 +6,7 @@ year: 2026
 status: active
 intent: Private transcription for meetings, voice memos and videos, running entirely in your browser.
 stack: [Vue 3, NVIDIA Parakeet, SenseVoice, Nemotron Diarization, ONNX Runtime Web, WebGPU, FFmpeg]
-links: [Open shhsaid::https://shhsaid.web.app, GitHub::https://github.com/jinnotgin/promptpal-transcribe]
+links: [Open shhsaid::https://shhsaid.web.app, GitHub::https://github.com/jinnotgin/shhsaid]
 images: [./shhsaid-transcript.png::shhsaid showing a timestamped transcript with two labelled speakers and audio playback below., ./shhsaid-start.png::shhsaid start screen with the line What's said stays here above a box for dropping in an audio or video file.]
 ---
 
