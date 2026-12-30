@@ -47,14 +47,15 @@ const tileWidth = () => (width ||= el.value?.querySelector<HTMLElement>('.tile')
 
 /**
  * Scrolls to a position on the dial, unless the visitor has hold of the strip. Past an end there
- * is nothing to scroll, so the strip and its line move by `slide`, as far as the words above.
+ * is nothing to scroll, so the strip and its line move by `slide`, as far as the words above, or
+ * without it by the position itself, so that a run starting there is one smooth movement.
  */
-function follow(position: number, slide: number) {
+function follow(position: number, slide?: number) {
 	if (theirs || position === shown || !el.value || !tileWidth()) return
 	shown = position
 	const within = clampPosition(position)
 	el.value.scrollLeft = (HOME_STATION - within) * tileWidth()
-	shift(position === within ? 0 : slide)
+	shift(position === within ? 0 : (slide ?? (position - within) * tileWidth()))
 }
 
 const shift = (by: number) => {
@@ -63,7 +64,10 @@ const shift = (by: number) => {
 	holder.value.style.setProperty('--shift', `${by.toFixed(1)}px`)
 }
 
-defineExpose({ follow })
+/** Pixels along the strip, in stations. */
+const inStations = (px: number) => px / (tileWidth() || 1)
+
+defineExpose({ follow, inStations })
 
 function take() {
 	theirs = true

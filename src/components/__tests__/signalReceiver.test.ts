@@ -696,6 +696,30 @@ describe('the picture strip on phones', () => {
 					expect(strip().element.scrollLeft).toBeCloseTo(0, 0)
 				})
 
+				it('springs off at once from where it was pulled to, and only slows down', async () => {
+					await openAt(0)
+					await act('down', 300)
+					await act('move', 180)
+					await pass(500)
+					const { style } = wrapper.get<HTMLElement>('.holder').element
+					/** How far to the left the pictures are, in pixels. */
+					const left = () =>
+						strip().element.scrollLeft -
+						parseFloat(/translateX\((.+)px\)/.exec(style.transform)?.[1] ?? '0')
+					const places = [left()]
+					expect(places[0]).toBeGreaterThan(HOME_STATION * TILE + 20)
+					await act('up', 180)
+					places.push(left())
+					for (let i = 0; i < 8; i++) {
+						// Five frames at a time.
+						await pass(80)
+						places.push(left())
+					}
+					const moved = places.slice(1).map((p, i) => places[i]! - p)
+					expect(moved[1]).toBeGreaterThan(TILE)
+					for (let i = 2; i < moved.length; i++) expect(moved[i]).toBeLessThan(moved[i - 1]!)
+				})
+
 				it.each([
 					['let go early', 'up', 240],
 					['slid back', 'up', 290],

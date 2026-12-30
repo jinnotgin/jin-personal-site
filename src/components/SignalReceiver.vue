@@ -181,7 +181,7 @@ function render() {
 	el.style.setProperty('--text-signal', textSignal.toFixed(3))
 	el.style.setProperty('--slide', `${slide.toFixed(1)}px`)
 	el.style.setProperty('--needle', `${((needle / HOME_STATION) * 100).toFixed(3)}%`)
-	if (phone?.matches) strip.value?.follow(needle, slide)
+	if (phone?.matches) strip.value?.follow(needle, run ? undefined : slide)
 	el.style.setProperty('--bg', toCss(bg))
 	el.style.setProperty('--ink', toCss(ink))
 	if (headerOver && chromeOverride.value?.bg !== toCss(bg)) wearDial()
@@ -461,35 +461,47 @@ function onStripPick(index: number) {
 /* ---- Starting again: the strip runs back to now, with static above it and the years going by ---- */
 
 const RUN = 1.7
-/** How far through the run "Now" starts to come in. */
-const ARRIVE = 0.8
+/** After a pull it springs off at full speed instead of gathering it, so it takes less time. */
+const SPRING = 1.4
+/** How much of the way the strip has gone when "Now" starts to come in. */
+const ARRIVE = 0.968
 /** Far enough off a station for there to be only static. */
 const OFF = 0.46
 
-let run: { from: number; spent: number } | null = null
+interface Run {
+	from: number
+	spent: number
+	sprung: boolean
+}
+let run: Run | null = null
 
 function onRestart() {
 	pulling = false
 	swipe = null
-	const [at, from] = [position, needle]
+	const at = position
+	const sprung = at < 0
+	// Past the end the strip moves less than the needle, so start from where it is seen to be.
+	const from = sprung
+		? (strip.value?.inStations(slideAt(root.value!.clientWidth)) ?? needle)
+		: needle
 	tuneTo(HOME_STATION, 'restart')
 	if (reduced) return
 	// Stay on this project, lost in static, until the end of the run.
 	position = at
 	// Already pulled past the end, carry on that way, so the picture does not come back first.
-	target = nearestStation(at) + (at < 0 ? -OFF : OFF)
-	run = { from, spent: 0 }
+	target = nearestStation(at) + (sprung ? -OFF : OFF)
+	run = { from, spent: 0, sprung }
 	passing.value = String(current.value.year)
 }
 
-function keepRunning(r: { from: number; spent: number }, dt: number) {
-	r.spent += dt / RUN
+function keepRunning(r: Run, dt: number) {
+	r.spent += dt / (r.sprung ? SPRING : RUN)
 	const t = Math.min(1, r.spent)
-	const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
+	const eased = r.sprung ? 1 - (1 - t) ** 3 : t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2
 	needle = r.from + (HOME_STATION - r.from) * eased
 	const { slug, year } = stations[nearestStation(needle)]!
 	passing.value = slug === 'jin' ? 'Now' : String(year)
-	if (t >= ARRIVE && target !== HOME_STATION) arrive()
+	if (eased >= ARRIVE && target !== HOME_STATION) arrive()
 	if (t === 1) endRun()
 }
 
