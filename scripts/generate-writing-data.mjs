@@ -1,6 +1,8 @@
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { createGeneratedFiles } from './lib/generatedFiles.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const contentRoot = path.join(root, 'src/content')
@@ -13,6 +15,7 @@ const writingPagesIndexPath = path.join(generatedRoot, 'writing/pagesIndex.ts')
 const projectSourcesRoot = path.join(generatedRoot, 'projects')
 const threadIds = ['applied-ai', 'public-platforms', 'signals', 'homegrown', 'human']
 const WRITING_PAGE_SIZE = 8
+const generated = createGeneratedFiles()
 
 async function walk(dir, matches) {
 	const entries = await readdir(dir, { withFileTypes: true })
@@ -218,8 +221,6 @@ async function generateProjectData() {
 	const markdownFiles = await walk(projectsRoot, (fileName) => fileName === 'index.md')
 	const projects = []
 
-	await mkdir(projectSourcesRoot, { recursive: true })
-
 	for (const file of markdownFiles) {
 		const raw = await readFile(file, 'utf8')
 		const { data, body } = parseFrontmatter(raw)
@@ -237,13 +238,13 @@ async function generateProjectData() {
 		}
 		const projectsRel = path.relative(projectsRoot, path.dirname(file))
 		const projectDir = toPosix(projectsRel)
-		await writeFile(
+		await generated.write(
 			path.join(projectSourcesRoot, `${meta.slug}.ts`),
 			renderProjectSource(source, { slug: projectDir }),
 		)
 	}
 
-	await writeFile(projectsIndexPath, renderProjectsIndex(projects))
+	await generated.write(projectsIndexPath, renderProjectsIndex(projects))
 	return projects.length
 }
 
@@ -251,8 +252,6 @@ async function generateWritingData() {
 	const writingRoot = path.join(contentRoot, 'writing')
 	const markdownFiles = await walk(writingRoot, (fileName) => fileName.endsWith('.md'))
 	const sources = []
-
-	await mkdir(writingPostsRoot, { recursive: true })
 
 	for (const file of markdownFiles) {
 		const raw = await readFile(file, 'utf8')
@@ -277,8 +276,6 @@ async function generateWritingData() {
 
 	const allMetas = sources.map((source) => source.meta)
 
-	await mkdir(writingPagesRoot, { recursive: true })
-
 	const categoryLabels = []
 	for (const meta of allMetas) {
 		if (!categoryLabels.includes(meta.category)) categoryLabels.push(meta.category)
@@ -302,18 +299,18 @@ async function generateWritingData() {
 			const start = (page - 1) * WRITING_PAGE_SIZE
 			const chunk = items.slice(start, start + WRITING_PAGE_SIZE)
 			pageWrites.push(
-				writeFile(path.join(writingPagesRoot, `${slug}-${page}.ts`), renderWritingPage(chunk)),
+				generated.write(path.join(writingPagesRoot, `${slug}-${page}.ts`), renderWritingPage(chunk)),
 			)
 		}
 	}
 	await Promise.all(pageWrites)
 
-	await writeFile(
+	await generated.write(
 		writingPagesIndexPath,
 		renderWritingPagesIndex({ pageSize: WRITING_PAGE_SIZE, categories, totalsByFilter }),
 	)
 
-	await writeFile(homeWritingPath, renderHomeWriting(allMetas))
+	await generated.write(homeWritingPath, renderHomeWriting(allMetas))
 
 	const neighbor = (source) => ({ slug: source.meta.slug, title: source.meta.title })
 	await Promise.all(
@@ -326,7 +323,7 @@ async function generateWritingData() {
 				...(prevSource ? { prev: neighbor(prevSource) } : {}),
 				...(nextSource ? { next: neighbor(nextSource) } : {}),
 			}
-			return writeFile(
+			return generated.write(
 				path.join(writingPostsRoot, `${source.meta.slug}.ts`),
 				renderWritingPostSource(withNeighbors, { contentDir }),
 			)
@@ -336,20 +333,14 @@ async function generateWritingData() {
 	return sources.length
 }
 
-async function cleanStaleOutputs() {
-	await Promise.all([
-		rm(writingPostsRoot, { recursive: true, force: true }),
-		rm(writingPagesRoot, { recursive: true, force: true }),
-		rm(projectSourcesRoot, { recursive: true, force: true }),
-		rm(path.join(generatedRoot, 'writingIndex.ts'), { force: true }),
-	])
-}
-
-await mkdir(generatedRoot, { recursive: true })
-
 try {
-	await cleanStaleOutputs()
 	const [postCount, projectCount] = await Promise.all([generateWritingData(), generateProjectData()])
+	await Promise.all([
+		generated.prune(path.join(generatedRoot, 'writing')),
+		generated.prune(projectSourcesRoot),
+		// The folders beside these files belong to optimize-images.mjs.
+		generated.prune(generatedRoot, { extension: '.ts', recursive: false }),
+	])
 	console.log(`Generated writing data for ${postCount} posts, ${projectCount} projects`)
 } catch (error) {
 	console.error(error)

@@ -2,7 +2,6 @@ import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, type UserConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import vueJsx from '@vitejs/plugin-vue-jsx'
 import vueDevTools from 'vite-plugin-vue-devtools'
 
 import { contentSlugs } from './ssg-routes'
@@ -24,7 +23,6 @@ export default defineConfig({
   },
   plugins: [
     vue(),
-    vueJsx(),
     vueDevTools(),
   ],
   server: {

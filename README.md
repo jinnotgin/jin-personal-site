@@ -61,6 +61,8 @@ Keep writing images simple in source Markdown:
 
 - The optional title string renders as a visible caption below the image. Use it when the source has a real caption or needs explanation; omit it for cover images and self-explanatory visuals.
 - Local `jpg`, `jpeg`, and `png` files under `src/content` are optimised automatically during `dev`, `test:unit`, and `build`. Generated assets are git-ignored.
+- An image is only encoded again when its contents or the encoding settings change. To start over, delete `.generated/`.
+- On Cloudflare Pages, encoded images are kept between deploys inside npm's cache folder. This needs **Settings > Build > Build cache** to be on for the Pages project. Without it, every deploy encodes all images. To check that it works, look for `Restored` and a number of image variants in a deploy log.
 
 ### Two-Column Images
 
