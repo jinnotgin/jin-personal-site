@@ -1009,7 +1009,7 @@ onBeforeUnmount(() => {
 .passing {
 	position: absolute;
 	left: var(--gutter);
-	bottom: 1.5rem;
+	bottom: 2rem;
 	font-family: var(--font-display);
 	font-size: clamp(4rem, 22vw, 8rem);
 	font-weight: 800;
@@ -1202,7 +1202,7 @@ onBeforeUnmount(() => {
 	}
 	.stage {
 		align-items: flex-end;
-		padding-bottom: 1.5rem;
+		padding-bottom: 2rem;
 	}
 	.readout {
 		width: 100%;
