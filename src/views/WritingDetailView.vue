@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
+import FootnotePreview from '@/components/FootnotePreview.vue'
 import ImageViewer from '@/components/ImageViewer.vue'
 import LoadFailed from '@/components/LoadFailed.vue'
 import PageSkeleton from '@/components/PageSkeleton.vue'
@@ -72,9 +73,11 @@ function trackPagerClick(direction: 'newer' | 'older', targetSlug: string, targe
 		</header>
 
 		<!-- Rendered from local Markdown via marked -->
-		<ImageViewer>
-			<div class="prose" v-html="post.html"></div>
-		</ImageViewer>
+		<FootnotePreview>
+			<ImageViewer>
+				<div class="prose" v-html="post.html"></div>
+			</ImageViewer>
+		</FootnotePreview>
 
 		<footer class="post-foot">
 			<ul class="tags">

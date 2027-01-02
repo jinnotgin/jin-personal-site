@@ -34,6 +34,15 @@ function markImages() {
 onMounted(markImages)
 onUpdated(markImages)
 
+/** Footnote marks stay behind, as they lead somewhere under the viewer. */
+function captionOf(img: HTMLImageElement) {
+	const caption = img.closest('figure')?.querySelector('figcaption')?.cloneNode(true) as
+		| HTMLElement
+		| undefined
+	caption?.querySelectorAll('.footnote-ref').forEach((mark) => mark.remove())
+	return caption?.innerHTML ?? ''
+}
+
 function open(event: Event) {
 	const img = (event.target as Element).closest<HTMLImageElement>('img[data-zoom]')
 	if (!img) return
@@ -49,7 +58,7 @@ function open(event: Event) {
 			type: s.type,
 			srcset: s.srcset,
 		})),
-		caption: img.closest('figure')?.querySelector('figcaption')?.innerHTML ?? '',
+		caption: captionOf(img),
 		size: {
 			'--on-page': `${img.getBoundingClientRect().width}px`,
 			...(width && height ? { '--own': `${width}px`, '--ratio': String(width / height) } : {}),

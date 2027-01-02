@@ -93,6 +93,17 @@ describe('image viewer', () => {
 		expect(wrapper.get('dialog .caption').text()).toBe('New view')
 	})
 
+	it('leaves footnote marks out of the larger caption', async () => {
+		html.value = captioned.replace(
+			'</figcaption>',
+			'<sup class="footnote-ref"><a href="#fn-1" id="fnref-1">1</a></sup></figcaption>',
+		)
+		await nextTick()
+		await image().trigger('click')
+		expect(wrapper.get('dialog .caption').text()).toBe('Chat. Work it through.')
+		expect(document.querySelectorAll('#fnref-1')).toHaveLength(1)
+	})
+
 	it('closes when the page changes', async () => {
 		await image().trigger('click')
 		await router.push('/b')

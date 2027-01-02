@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useHead } from '@unhead/vue'
 import { useRoute } from 'vue-router'
 import posthog from 'posthog-js'
+import FootnotePreview from '@/components/FootnotePreview.vue'
 import ImageViewer from '@/components/ImageViewer.vue'
 import LoadFailed from '@/components/LoadFailed.vue'
 import PageSkeleton from '@/components/PageSkeleton.vue'
@@ -136,6 +137,7 @@ function trackExternalLinkClick(label: string, href: string) {
 		</header>
 
 		<div class="shell shell--reading">
+		<FootnotePreview>
 		<ImageViewer>
 			<div v-if="project.images?.length" class="project-images">
 				<figure v-for="image in project.images" :key="image.src" class="content-media-frame">
@@ -170,6 +172,7 @@ function trackExternalLinkClick(label: string, href: string) {
 
 			<div class="prose" v-html="project.html"></div>
 		</ImageViewer>
+		</FootnotePreview>
 
 		<div class="meta">
 			<div>

@@ -1,6 +1,7 @@
 import { parse, SyntaxKind, walk } from 'html5parser'
-import { Renderer, marked, type Tokens } from 'marked'
+import { Lexer, Marked, Parser, Renderer, type Tokens } from 'marked'
 import type { ResponsiveImageMap } from '@/lib/contentAssets'
+import { createFootnotes } from '@/lib/footnotes'
 
 const escapeAttr = (value: string) =>
   value
@@ -27,7 +28,9 @@ function renderRawHtml(html: string) {
     enter(node) {
       if (node.type !== SyntaxKind.Tag || node.name !== 'a') return
       const attrs = node.attributes
-      if (!attrs.some((attr) => attr.name.value.toLowerCase() === 'href')) return
+      const hrefAttr = attrs.find((attr) => attr.name.value.toLowerCase() === 'href')
+      if (!hrefAttr) return
+      if (hrefAttr.value?.value.startsWith('#')) return
 
       const rel = attrs.find((attr) => attr.name.value.toLowerCase() === 'rel')
       const other = attrs
@@ -53,12 +56,20 @@ function expandColsDirective(markdown: string): string {
 
 export function renderMarkdown(markdown: string, responsiveImages: ResponsiveImageMap = {}): string {
   const renderer = new Renderer()
+  const footnotes = createFootnotes()
+  // Extensions go on their own instance, so one post's notes never reach another.
+  const { defaults } = new Marked({ extensions: footnotes.extensions })
+  const options = { ...defaults, async: false, gfm: true, breaks: false, renderer }
+  const parser = new Parser(options)
 
   renderer.html = ({ text }) => renderRawHtml(text)
 
   renderer.link = ({ href, title, tokens }: Tokens.Link) => {
     const text = renderer.parser.parseInline(tokens)
     const titleAttribute = title ? ` title="${escapeAttr(title)}"` : ''
+    if (href.startsWith('#')) {
+      return `<a href="${escapeAttr(href)}"${titleAttribute}>${text}</a>`
+    }
     return `<a href="${escapeAttr(href)}"${titleAttribute} ${linkAttributes()}>${text}</a>`
   }
 
@@ -74,20 +85,12 @@ export function renderMarkdown(markdown: string, responsiveImages: ResponsiveIma
           .join('')}<img${imageClass} src="${escapeAttr(responsiveImage.fallback)}" alt="${escapeAttr(text)}" loading="lazy" decoding="async" width="${responsiveImage.width}" height="${responsiveImage.height}" sizes="(min-width: 760px) 720px, 92vw" /></picture>`
       : `<img${imageClass} src="${escapeAttr(href)}" alt="${escapeAttr(text)}" loading="lazy" decoding="async" />`
     if (title) {
-      const caption = marked.parseInline(title, {
-        async: false,
-        gfm: true,
-        renderer,
-      }) as string
+      const caption = parser.parseInline(Lexer.lexInline(title, options))
       return `<figure class="content-figure">${img}<figcaption>${caption}</figcaption></figure>`
     }
     return img
   }
 
-  return marked.parse(expandColsDirective(markdown), {
-    async: false,
-    gfm: true,
-    breaks: false,
-    renderer,
-  }) as string
+  const html = parser.parse(Lexer.lex(expandColsDirective(markdown), options))
+  return html + footnotes.renderSection(parser)
 }
